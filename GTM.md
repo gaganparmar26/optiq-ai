@@ -10,7 +10,7 @@ The highest intent moment is shortly after an engineering or finance review reve
 
 ## Positioning
 
-Optiq AI is a transparent first pass, not a promise that every cheaper model is equivalent. It takes the team's current models, monthly request volume, input and output tokens, task type, quality preference, repeated prefix share, and batch eligible traffic. It then estimates costs from a dated pricing catalog and shows which assumptions are active. A model should only be recommended when relevant benchmark evidence is available. When benchmark evidence is missing, the product should say so.
+Optiq AI is a transparent first pass, not a promise that every cheaper model is equivalent. It takes the team's current models, monthly request volume, input and output tokens, task type, quality preference, repeated prefix share, and batch eligible traffic. It estimates costs from a dated pricing catalog and explains the assumptions behind model downgrade, routing, caching, batch, and committed capacity. Model alternatives use task-specific qualitative tiers from provider documentation; the UI shows the tier and trade off, and asks teams to validate candidates on their own evaluation set.
 
 ## First 100 users in 30 days without paid advertising
 
@@ -22,7 +22,7 @@ The plan is to use one founder led distribution loop:
 4. Contact engineers and engineering managers at seed and Series A SaaS companies through personal professional networks. Ask them to run one workload through the calculator and provide feedback; do not imply a prior customer relationship.
 5. Ask each tester whether the report is understandable and whether the assumptions match their production workload. Prioritize fixing confusing inputs and unsupported pricing before adding growth features.
 
-A reasonable 30 day target is 100 completed workload analyses, 20 feedback conversations, 10 shareable reports once sharing exists, and 5 qualified Meterline conversations. These are goals, not achieved metrics.
+A reasonable 30 day target is 100 completed workload analyses, 20 feedback conversations, 10 shared reports, and 5 qualified Meterline conversations. These are goals, not achieved metrics.
 
 ## One Meterline only channel
 
