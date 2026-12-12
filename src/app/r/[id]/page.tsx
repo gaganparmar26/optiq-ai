@@ -206,9 +206,14 @@ export default async function PublicReportPage({ params }: PageProps) {
                 </div>
 
                 {line.selectedOptimization && (
-                  <p className="mt-4 border-l-2 border-[#C17A50] bg-[#F7F8FA] p-3 text-sm">
-                    {line.selectedOptimization.type === "downgrade" ? "Suggested downgrade" : "Routing scenario"}: {line.selectedOptimization.provider} · {line.selectedOptimization.model} ({line.selectedOptimization.qualityTier})
-                  </p>
+                  <div className="mt-4 border-l-2 border-[#C17A50] bg-[#F7F8FA] p-3">
+                    <p className="text-sm font-semibold">
+                      {line.selectedOptimization.type === "downgrade" ? "Suggested downgrade" : "Routing scenario"}: {line.selectedOptimization.provider} · {line.selectedOptimization.model} ({line.selectedOptimization.qualityTier})
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-[#777B83]">
+                      {line.selectedOptimization.reason}
+                    </p>
+                  </div>
                 )}
 
                 {line.recommendations.length > 0 && (
