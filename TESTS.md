@@ -7,7 +7,7 @@ Run the complete automated suite:
 
 ## Current automated test inventory
 
-The current suite contains 32 tests across five test files.
+The current suite contains 35 tests across five test files.
 
 ### src/lib/__tests__/cost-engine.test.ts
 
@@ -25,27 +25,30 @@ The current suite contains 32 tests across five test files.
 10. Reports batch and committed capacity savings separately.
 11. Verifies that the sum of lever savings equals total monthly savings.
 12. Uses standard Claude Haiku pricing at exactly 100,000 input tokens.
-13. Uses the published Claude Haiku long context rate above 100,000 input tokens.
+13. Uses the published Claude Haiku long context price above 100,000 input tokens.
 
-The no double counting test is test 8. Batch and regular traffic are separated before the commitment discount is applied.
+Test 8 verifies that batch and regular traffic are separated before the commitment discount is applied.
 
 ### src/lib/__tests__/pricing-catalog.test.ts
 
-11 pricing catalog tests:
+14 pricing catalog tests:
 
 1. Checks GPT 6 Luna standard, cached, cache write, and batch prices.
 2. Checks current Groq GPT OSS 120B rates.
 3. Checks current Groq GPT OSS 20B rates.
-4. Checks GPT 5.4 Mini rates.
-5. Supports the Google Gemini provider alias.
-6. Supports the older Mistral Small model name through an alias and confirms no unsupported cache rate.
-7. Supports the older Mistral Large model name through an alias.
-8. Checks the official Ministral 3B, 8B, and 14B identifiers and prices.
-9. Records the Gemini 3.8 Flash price validity date.
-10. Checks standard and long context Claude Haiku 5.5 pricing.
-11. Requires an official source URL, check date, and finite non negative token rates for every catalog entry.
+4. Records the Groq Qwen 3.6 27B preview price and status.
+5. Checks GPT 5.4 Mini rates.
+6. Supports the Google Gemini provider alias.
+7. Supports the older Mistral Small model name through an alias and confirms no unsupported cache rate.
+8. Supports the older Mistral Large model name through an alias.
+9. Checks official Ministral 3B, 8B, and 14B identifiers and prices.
+10. Records the Gemini 3.8 Flash price validity date.
+11. Checks standard and long context Claude Haiku 5.5 pricing.
+12. Checks GPT 6.1 Terra standard and cache rates.
+13. Checks Claude Fable 5.2 pricing.
+14. Requires an official source URL, check date, and finite non negative token rates for every catalog entry.
 
-These tests protect the configured snapshot. They do not replace manual rechecking of provider documentation before a new pricing release.
+These tests verify the configured pricing snapshot. They do not replace manual rechecking of provider documentation before a new pricing release.
 
 ### src/lib/__tests__/recommendation-engine.test.ts
 
@@ -80,8 +83,6 @@ The GitHub Actions workflow runs:
     npx tsc --noEmit
     npm run test
     npm run build
-
-The latest successful CI run is linked from the repository's Actions tab. Each push to main runs the same checks.
 
 ## Known test gaps
 
