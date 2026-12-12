@@ -1,46 +1,40 @@
 # Optiq AI
 
-Optiq AI is a workload cost estimator for developers and small engineering teams using hosted LLM APIs. It turns a manually entered or plain English workload description into an editable workload form and estimates monthly token spend from a dated pricing catalog.
+Optiq AI estimates the monthly cost of real LLM workloads and shows where model choice, prompt caching, batch processing, routing, or committed capacity may change the bill. It keeps the arithmetic in TypeScript, shows the assumptions behind each estimate, and lets a team save a shareable report.
 
-> **Project status:** active MVP development. AI intake, schema validation, browser persistence, deterministic model downgrade or assumed 20% easy request routing, task specific documentation based quality tiers, prompt caching, batch pricing, the assumed 20% committed capacity discount, model alternatives, annual savings, and a lever contribution chart are implemented. Supabase lead/report storage, transactional email, a hard $5 daily LLM spend cap, public report URLs, dynamic Open Graph images, deployment, screenshots, demo recording, Lighthouse verification, and real customer interviews remain pending.
+## Current status
 
-## Product preview
-
-Screenshots and a demo recording are pending. Add at least three real screenshots before submission:
-
-| Screenshot | File to add |
-|---|---|
-| Landing page | docs/screenshots/landing.png |
-| Workload intake | docs/screenshots/workload-intake.png |
-| Cost analysis results | docs/screenshots/results.png |
-
-**Demo video:** Pending recording.
+The main analysis flow, Gemini intake, deterministic calculator, task based model alternatives, contribution breakdown, server side report calculation, Supabase storage routes, and dynamic report metadata are in the repository. The report and intake routes require a dedicated Supabase project and server secrets before they can be used. A production deployment, screenshots, demo recording, Lighthouse audit, live price alert job, and the three required customer conversations have not been completed.
 
 ## Run locally
 
-### Requirements
-
-- Node.js 22 or newer
-- npm
-- A Google Gemini API key for the optional AI intake feature
-
-### Install
+Requirements: Node.js 22 or newer and npm.
 
     git clone https://github.com/gaganparmar26/optiq-ai.git
     cd optiq-ai
     npm ci
 
-### Environment variables
+### Configure Supabase
 
-Create .env.local in the project root:
+Create a **new Supabase project for Optiq AI**. Do not point this app at a database used by another product. Open the SQL Editor for the new project and run the contents of `supabase/schema.sql`. The script creates the private report and lead tables, IP rate limit table, daily LLM budget table, and their server only RPC functions. RLS is enabled and public client access is revoked.
+
+### Configure environment variables
+
+Copy `.env.example` to `.env.local` and fill in the values:
 
     GEMINI_API_KEY=your_gemini_api_key
+    SUPABASE_URL=https://your-project.supabase.co
+    SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+    RATE_LIMIT_HASH_SECRET=use_a_random_secret_at_least_32_characters
+    RESEND_API_KEY=
+    EMAIL_FROM=
+    APP_BASE_URL=http://localhost:3000
 
-Keep this file private. It is ignored by Git. Never commit API keys or place them in browser code.
+Keep `.env.local` private. Never use a `NEXT_PUBLIC_` prefix for the service role key. The Supabase service role is used only by server routes. Generate a new random value for `RATE_LIMIT_HASH_SECRET`; do not reuse a password or an API key.
 
-AI intake uses the key on the server through src/app/api/intake/route.ts. The manual workload form and deterministic calculator can be used without the AI key.
+The manual workload form and calculator work without external credentials. AI intake is disabled unless Gemini and the Supabase spend guard are configured. Report saving is disabled unless Supabase is configured. Resend is optional: without it, the report is still saved and the public URL is shown for the visitor to copy. In production, set `APP_BASE_URL` to the deployed HTTPS origin.
 
-### Start the development server
+### Start the application
 
     npm run dev
 
@@ -53,61 +47,51 @@ Open http://localhost:3000.
     npm run test
     npm run build
 
-## Current functionality
+## What is in the MVP
 
-- Workload entry for OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Groq, and Together AI catalog entries.
-- Multiple workload rows and browser local storage persistence.
-- Plain English workload extraction through a server side Gemini endpoint.
-- Zod schema validation and manual entry fallback when AI intake fails.
-- Current input and output token cost calculation from a dated provider pricing catalog.
-- Deterministic model downgrade or a mutually exclusive 20% routing scenario for simple requests.
-- Prompt caching, batch pricing, and the assumed 20% committed capacity discount, applied to separate traffic buckets.
-- Per workload results, annual savings, top three lower cost alternatives when task tier evidence exists, and a savings contribution chart.
-- 42 automated tests across cost calculations, pricing, model recommendations, workload schema, and AI response validation.
+- Multiple workload rows for OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Groq, and Together AI, with monthly request volume, average input/output tokens, task, quality requirement, repeated prefix share, and batch eligible share.
+- Browser persistence for workload inputs.
+- Plain English workload extraction through a server side Gemini route. Extracted values are reviewed in the form, inferred values are marked, and unknown values stay blank.
+- A TypeScript cost engine that compares a full model downgrade with an assumed 20% easy request routing scenario. It chooses one strategy rather than stacking both.
+- Prompt caching, batch rates, and the assignment's assumed 20% committed capacity discount. Traffic buckets are separated to avoid counting the same discount twice.
+- Monthly and annual totals, per workload alternatives with quality tier, reason and trade off, and a savings contribution chart.
+- A Supabase backed report and lead route. Public reports contain workload and cost details, not the visitor's email, company, or role.
+- Dynamic Open Graph and Twitter metadata for report URLs.
 
-## Known limitations
+## Important assumptions
 
-These are intentionally listed so estimates are not mistaken for verified production recommendations:
+Model tiers are qualitative placements based on provider documentation and engineering judgement, not measured scores from one cross provider benchmark. They are shown as candidates, not a guarantee that a cheaper model will behave the same on production traffic. Test model changes on your own evaluation set.
 
-- Quality tiers are qualitative placements based on provider documentation and explicit judgement. They are not independent benchmark scores; users should validate candidate models on their own evaluation set.
-- Routing assumes that 20% of requests are simple enough for a lower cost model. The form does not measure request difficulty, so this is a scenario estimate rather than an observed split.
-- Cache behavior differs by provider. The calculator disables caching savings when required storage charges are not modelled, but does not yet model every provider's cache retention or storage fee.
-- The 20% committed capacity discount is an assignment assumption, not a live Meterline offer.
-- The AI endpoint has a process memory rate limit, but a persistent rate limit and a hard $5 daily provider spend cap still need to be implemented before public deployment.
-- Lead capture, transactional email, persistent report storage, public share URLs, and dynamic Open Graph images are pending.
-- No public production deployment or Lighthouse scores are claimed yet.
+The routing scenario assumes 20% of requests are simple enough for a lower cost model. Optiq AI does not inspect or classify each live request. The 20% committed capacity discount is an assignment assumption, not an actual Meterline offer. Cache write frequency is an explicit scenario assumption. Prices are a dated snapshot; check `PRICING_SOURCES.md` before relying on them for a real contract or invoice.
 
-## Architecture
+The price alert form stores the visitor's request and contact details privately. A recurring price monitoring job is not included yet, so no automatic alert delivery is promised.
 
-The Next.js App Router provides the landing page, workload interface, and server side AI intake route. TypeScript types and Zod schemas define workload boundaries. Cost calculation remains deterministic code in src/lib/cost-engine.ts; pricing data is stored in src/lib/pricing-catalog.ts; benchmark backed recommendations are isolated in src/lib/recommendation-engine.ts.
+## Screenshots and demo
 
-See ARCHITECTURE.md for the current flow and known scale considerations.
+The submission still needs three real screenshots and a short demo recording. Capture the running product after the dedicated Supabase project is configured:
 
-## Decisions and trade-offs
+- `docs/screenshots/landing.png`
+- `docs/screenshots/workload-analysis.png`
+- `docs/screenshots/shareable-report.png`
 
-1. **Next.js and TypeScript:** One application contains the landing page, analysis UI, and server route, while TypeScript keeps workload and pricing structures explicit.
-2. **AI only for intake:** The LLM extracts fields from prose. Pricing, cost calculations, and any future routing decisions remain deterministic and testable.
-3. **Manual fallback:** Users can enter workloads without configuring an AI key, so a provider outage does not block the calculator.
-4. **Dated pricing snapshots:** Each pricing record has a source and check date. This is easier to audit than silently treating prices as live, but it requires regular maintenance.
-5. **Conservative recommendations:** No benchmark profile means no quality equivalence claim. The app should show that evidence is unavailable rather than inventing a score.
+**Demo video:** Not recorded yet.
 
 ## Deployment
 
 **Production URL:** Not deployed yet.
 
-Deployment target and environment variables will be recorded here after the application has been deployed and verified.
+Before launch, configure the dedicated Supabase project and Resend sender, set production environment variables, deploy the app, and record mobile Lighthouse results. No deployment URL or Lighthouse score is claimed in this repository.
 
-## Assignment documentation
+## Five implementation decisions
 
-- ARCHITECTURE.md
-- BUILD_LOG.md
-- RETRO.md
-- TESTS.md
-- PRICING_SOURCES.md
-- MODEL_TIERS.md
-- PROMPTS.md
-- GTM.md
-- UNIT_ECONOMICS.md
-- CUSTOMER_CONVERSATIONS.md
-- LANDING_COPY.md
-- METRICS.md
+1. **AI stops at intake.** Gemini turns prose into editable workload data. Prices, costs, discounts, and recommendations stay in deterministic code.
+2. **Missing values stay missing.** The form does not silently invent request volume, quality requirement, or cache share when the prompt leaves them out.
+3. **No numeric benchmark is invented.** Task tiers use provider documentation and judgement. The interface shows their basis and trade off rather than presenting an unsupported score.
+4. **Discounts use separate traffic buckets.** Batch traffic does not also receive the regular traffic commitment discount or prompt cache estimate.
+5. **Fail closed around AI spend and private data.** Gemini calls require an atomic Supabase reservation before a request is sent. Reports are recalculated on the server and personal lead fields are stored separately from public report payloads.
+
+## Assignment notes
+
+The repository includes `ARCHITECTURE.md`, `BUILD_LOG.md`, `RETRO.md`, `TESTS.md`, `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, and `METRICS.md`.
+
+The customer conversation file is a template, not completed evidence. Fill it only after speaking to three real LLM API buyers. Build log hours and self ratings must also be completed by the author from their own records.
