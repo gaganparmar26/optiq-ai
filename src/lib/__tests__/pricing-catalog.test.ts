@@ -90,8 +90,28 @@ describe("Pricing catalog", () => {
     expect(pricing?.inputPerMillion).toBe(0.1);
     expect(pricing?.outputPerMillion).toBe(0.5);
     expect(pricing?.longContextThresholdInputTokens).toBe(100_000);
-    expect(pricing?.longContextInputPerMillion).toBe(0.25);
-    expect(pricing?.longContextOutputPerMillion).toBe(1.25);
+    expect(pricing?.longContextInputPerMillion).toBe(0.5);
+    expect(pricing?.longContextOutputPerMillion).toBe(2.5);
+  });
+
+
+  it("uses the current GPT 6.1 Terra standard and cache rates", () => {
+    const pricing = getModelPricing("OpenAI", "gpt-6.1-terra");
+
+    expect(pricing?.inputPerMillion).toBe(1);
+    expect(pricing?.outputPerMillion).toBe(5);
+    expect(pricing?.cachedInputPerMillion).toBe(0.05);
+    expect(pricing?.cacheWritePerMillion).toBe(1.25);
+  });
+
+  it("uses Claude Fable 5.2 as the current high capability model", () => {
+    const pricing = getModelPricing("Anthropic", "claude-fable-5-2");
+
+    expect(pricing?.inputPerMillion).toBe(8);
+    expect(pricing?.outputPerMillion).toBe(40);
+    expect(pricing?.cachedInputPerMillion).toBe(0.2);
+    expect(pricing?.cacheWritePerMillion).toBe(10);
+    expect(pricing?.batchMultiplier).toBe(0.5);
   });
 
   it("provides a source and check date for every catalog entry", () => {
