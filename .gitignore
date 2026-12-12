@@ -45,9 +45,4 @@ next-env.d.ts
 *.bak
 *.before-provider-pricing.bak
 
-# Local backups
-/backup/
-*.bak
-*.before-provider-pricing.bak
-
 /AGENTS.md
