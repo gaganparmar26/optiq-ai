@@ -1,4 +1,4 @@
-import type { ModelPricing } from "./cost-engine";
+import type { ModelPricing, QualityTier, TaskType } from "./cost-engine";
 
 /**
  * Dated provider price snapshot.
@@ -15,6 +15,108 @@ export type PricingCatalogEntry = ModelPricing & {
   priceValidThrough?: string;
 };
 
+
+/**
+ * Documentation-based qualitative tiers. These are not benchmark scores.
+ * The placements are explained with provider sources and judgement in
+ * MODEL_TIERS.md. Missing tasks stay unclassified and cannot be recommended.
+ */
+const MODEL_TASK_TIERS: Record<string, Partial<Record<TaskType, QualityTier>>> = {
+  "gpt-6.3-astra": {
+    chat: "frontier", classification: "frontier", summarisation: "frontier",
+    code: "frontier", rag: "frontier", agentic: "frontier",
+  },
+  "gpt-6.2-sol": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "balanced", rag: "balanced", agentic: "balanced",
+  },
+  "gpt-6.1-terra": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "balanced", rag: "balanced",
+  },
+  "gpt-6-luna": {
+    chat: "economical", classification: "economical", summarisation: "economical",
+  },
+  "gpt-5.4-mini": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "balanced", rag: "balanced",
+  },
+  "claude-fable-5-2": {
+    chat: "frontier", classification: "frontier", summarisation: "frontier",
+    code: "frontier", rag: "frontier", agentic: "frontier",
+  },
+  "claude-opus-5-5": {
+    chat: "frontier", classification: "frontier", summarisation: "frontier",
+    code: "frontier", rag: "frontier", agentic: "frontier",
+  },
+  "claude-sonnet-5-5": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "balanced", rag: "balanced", agentic: "balanced",
+  },
+  "claude-haiku-5-5": {
+    chat: "economical", classification: "economical", summarisation: "economical",
+  },
+  "gemini-3.8-flash": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "balanced", rag: "balanced",
+  },
+  "gemini-3.5-flash-lite": {
+    chat: "economical", classification: "economical", summarisation: "economical",
+  },
+  "gemini-3.1-flash-lite": {
+    chat: "economical", classification: "economical", summarisation: "economical",
+  },
+  "mistral-medium-3-5": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "frontier", rag: "balanced", agentic: "frontier",
+  },
+  "mistral-large-4-0": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "frontier", rag: "frontier", agentic: "balanced",
+  },
+  "mistral-small-2603": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "balanced", rag: "balanced",
+  },
+  "ministral-14b-2512": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "economical",
+  },
+  "ministral-8b-2512": {
+    chat: "economical", classification: "economical", summarisation: "economical",
+  },
+  "ministral-3b-2512": {
+    classification: "economical",
+  },
+  "deepseek-v4-pro": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "frontier", rag: "frontier", agentic: "frontier",
+  },
+  "deepseek-flash": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "balanced", rag: "balanced",
+  },
+  "openai/gpt-oss-120b": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "balanced", rag: "balanced",
+  },
+  "openai/gpt-oss-20b": {
+    chat: "economical", classification: "economical", summarisation: "economical",
+    code: "economical",
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "balanced", rag: "balanced",
+  },
+  "MiniMaxAI/MiniMax-M3.1-Flash": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "balanced",
+  },
+  "zai-org/GLM-5.3-Flash": {
+    chat: "economical", classification: "economical", summarisation: "economical",
+  },
+};
+
 const CHECKED_AT = "2026-12-12";
 const ASSUMED_CACHE_WRITE_FREQUENCY = 10;
 
@@ -22,13 +124,13 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
   {
     provider: "OpenAI",
     model: "gpt-5.4-mini",
+    qualityTiers: MODEL_TASK_TIERS["gpt-5.4-mini"],
     inputPerMillion: 0.75,
     outputPerMillion: 4.5,
     cachedInputPerMillion: 0.075,
     cacheWritePerMillion: 0.75,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://developers.openai.com/api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -37,13 +139,13 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
   {
     provider: "Anthropic",
     model: "claude-sonnet-5-5",
+    qualityTiers: MODEL_TASK_TIERS["claude-sonnet-5-5"],
     inputPerMillion: 2,
     outputPerMillion: 10,
     cachedInputPerMillion: 0.1,
     cacheWritePerMillion: 2.5,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -52,10 +154,10 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
   {
     provider: "Google",
     model: "gemini-3.1-flash-lite",
+    qualityTiers: MODEL_TASK_TIERS["gemini-3.1-flash-lite"],
     inputPerMillion: 0.25,
     outputPerMillion: 1.5,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -64,10 +166,10 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
   {
     provider: "Mistral",
     model: "mistral-small-2603",
+    qualityTiers: MODEL_TASK_TIERS["mistral-small-2603"],
     inputPerMillion: 0.15,
     outputPerMillion: 0.6,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://docs.mistral.ai/inference/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -76,12 +178,12 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
   {
     provider: "DeepSeek",
     model: "deepseek-flash",
+    qualityTiers: MODEL_TASK_TIERS["deepseek-flash"],
     inputPerMillion: 0.3,
     outputPerMillion: 1.2,
     cachedInputPerMillion: 0.006,
     cacheWritePerMillion: 0.3,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
-    qualityTiers: {},
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -90,12 +192,12 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
   {
     provider: "DeepSeek",
     model: "deepseek-v4-pro",
+    qualityTiers: MODEL_TASK_TIERS["deepseek-v4-pro"],
     inputPerMillion: 1.32,
     outputPerMillion: 3.96,
     cachedInputPerMillion: 0.044,
     cacheWritePerMillion: 1.32,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
-    qualityTiers: {},
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -104,13 +206,13 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
   {
     provider: "Groq",
     model: "openai/gpt-oss-20b",
+    qualityTiers: MODEL_TASK_TIERS["openai/gpt-oss-20b"],
     inputPerMillion: 0.17,
     outputPerMillion: 0.36,
     cachedInputPerMillion: 0.09,
     cacheWritePerMillion: 0.17,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://console.groq.com/docs/model/openai/gpt-oss-20b",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -119,13 +221,13 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
   {
     provider: "Groq",
     model: "openai/gpt-oss-120b",
+    qualityTiers: MODEL_TASK_TIERS["openai/gpt-oss-120b"],
     inputPerMillion: 0.33,
     outputPerMillion: 0.71,
     cachedInputPerMillion: 0.17,
     cacheWritePerMillion: 0.33,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://console.groq.com/docs/model/openai/gpt-oss-120b",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -134,12 +236,12 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
   {
     provider: "Together AI",
     model: "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    qualityTiers: MODEL_TASK_TIERS["deepseek-ai/DeepSeek-V4.1-Flash-1017"],
     inputPerMillion: 0.3,
     outputPerMillion: 1.2,
     cachedInputPerMillion: 0.006,
     cacheWritePerMillion: 0.3,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
-    qualityTiers: {},
     sourceUrl: "https://www.together.ai/models/deepseek-v4-1-flash-1017",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -148,12 +250,12 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
   {
     provider: "Together AI",
     model: "MiniMaxAI/MiniMax-M3.1-Flash",
+    qualityTiers: MODEL_TASK_TIERS["MiniMaxAI/MiniMax-M3.1-Flash"],
     inputPerMillion: 0.15,
     outputPerMillion: 0.6,
     cachedInputPerMillion: 0.015,
     cacheWritePerMillion: 0.15,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
-    qualityTiers: {},
     sourceUrl: "https://www.together.ai/models",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -162,12 +264,12 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
   {
     provider: "Together AI",
     model: "zai-org/GLM-5.3-Flash",
+    qualityTiers: MODEL_TASK_TIERS["zai-org/GLM-5.3-Flash"],
     inputPerMillion: 0.15,
     outputPerMillion: 0.5,
     cachedInputPerMillion: 0.03,
     cacheWritePerMillion: 0.15,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
-    qualityTiers: {},
     sourceUrl: "https://www.together.ai/models/glm-5-3-flash",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -184,13 +286,13 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "OpenAI",
     model: "gpt-6.3-astra",
+    qualityTiers: MODEL_TASK_TIERS["gpt-6.3-astra"],
     inputPerMillion: 8,
     outputPerMillion: 40,
     cachedInputPerMillion: 0.4,
     cacheWritePerMillion: 10,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://developers.openai.com/api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -199,13 +301,13 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "OpenAI",
     model: "gpt-6.2-sol",
+    qualityTiers: MODEL_TASK_TIERS["gpt-6.2-sol"],
     inputPerMillion: 2,
     outputPerMillion: 10,
     cachedInputPerMillion: 0.1,
     cacheWritePerMillion: 2.5,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://developers.openai.com/api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -214,13 +316,13 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "OpenAI",
     model: "gpt-6.1-terra",
+    qualityTiers: MODEL_TASK_TIERS["gpt-6.1-terra"],
     inputPerMillion: 1,
     outputPerMillion: 5,
     cachedInputPerMillion: 0.05,
     cacheWritePerMillion: 1.25,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://developers.openai.com/api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -229,13 +331,13 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "OpenAI",
     model: "gpt-6-luna",
+    qualityTiers: MODEL_TASK_TIERS["gpt-6-luna"],
     inputPerMillion: 0.1,
     outputPerMillion: 0.5,
     cachedInputPerMillion: 0.01,
     cacheWritePerMillion: 0.125,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://developers.openai.com/api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -246,13 +348,13 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "Anthropic",
     model: "claude-fable-5-2",
+    qualityTiers: MODEL_TASK_TIERS["claude-fable-5-2"],
     inputPerMillion: 8,
     outputPerMillion: 40,
     cachedInputPerMillion: 0.2,
     cacheWritePerMillion: 10,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://platform.claude.com/docs/en/models/fable-5-2/overview",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -261,13 +363,13 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "Anthropic",
     model: "claude-opus-5-5",
+    qualityTiers: MODEL_TASK_TIERS["claude-opus-5-5"],
     inputPerMillion: 4,
     outputPerMillion: 20,
     cachedInputPerMillion: 0.2,
     cacheWritePerMillion: 5,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -276,6 +378,7 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "Anthropic",
     model: "claude-haiku-5-5",
+    qualityTiers: MODEL_TASK_TIERS["claude-haiku-5-5"],
     inputPerMillion: 0.1,
     outputPerMillion: 0.5,
     cachedInputPerMillion: 0.01,
@@ -287,7 +390,6 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     longContextCachedInputPerMillion: 0.05,
     longContextCacheWritePerMillion: 0.625,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -298,10 +400,10 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "Google",
     model: "gemini-3.5-flash-lite",
+    qualityTiers: MODEL_TASK_TIERS["gemini-3.5-flash-lite"],
     inputPerMillion: 0.3,
     outputPerMillion: 2.5,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -310,10 +412,10 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "Google",
     model: "gemini-3.8-flash",
+    qualityTiers: MODEL_TASK_TIERS["gemini-3.8-flash"],
     inputPerMillion: 0.75,
     outputPerMillion: 3.75,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     checkedAt: CHECKED_AT,
     priceValidThrough: "2026-12-31",
@@ -327,7 +429,6 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     model: "qwen/qwen3.6-27b",
     inputPerMillion: 0.6,
     outputPerMillion: 3,
-    qualityTiers: {},
     sourceUrl: "https://console.groq.com/docs/models",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -338,10 +439,10 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "Mistral",
     model: "mistral-medium-3-5",
+    qualityTiers: MODEL_TASK_TIERS["mistral-medium-3-5"],
     inputPerMillion: 1.5,
     outputPerMillion: 7.5,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://docs.mistral.ai/models/model-cards/mistral-medium-3-5-26-04",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -350,13 +451,13 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "Mistral",
     model: "mistral-large-4-0",
+    qualityTiers: MODEL_TASK_TIERS["mistral-large-4-0"],
     inputPerMillion: 0.7,
     outputPerMillion: 2.1,
     cachedInputPerMillion: 0.07,
     cacheWritePerMillion: 0.7,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://docs.mistral.ai/inference/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -365,10 +466,10 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "Mistral",
     model: "ministral-14b-2512",
+    qualityTiers: MODEL_TASK_TIERS["ministral-14b-2512"],
     inputPerMillion: 0.2,
     outputPerMillion: 0.2,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://docs.mistral.ai/models/model-cards/ministral-3-14b-25-12",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -377,10 +478,10 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "Mistral",
     model: "ministral-8b-2512",
+    qualityTiers: MODEL_TASK_TIERS["ministral-8b-2512"],
     inputPerMillion: 0.15,
     outputPerMillion: 0.15,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://docs.mistral.ai/models/model-cards/ministral-3-8b-25-12",
     checkedAt: CHECKED_AT,
     pricingNotes:
@@ -389,10 +490,10 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "Mistral",
     model: "ministral-3b-2512",
+    qualityTiers: MODEL_TASK_TIERS["ministral-3b-2512"],
     inputPerMillion: 0.1,
     outputPerMillion: 0.1,
     batchMultiplier: 0.5,
-    qualityTiers: {},
     sourceUrl: "https://docs.mistral.ai/models/model-cards/ministral-3-3b-25-12",
     checkedAt: CHECKED_AT,
     pricingNotes:
