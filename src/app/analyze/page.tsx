@@ -143,11 +143,30 @@ export default function AnalyzePage() {
     setResults(null);
     setSavedReportUrl("");
     setLeadError("");
+    setInferredFields((current) =>
+      current?.map((item) =>
+        item.id === id
+          ? { ...item, fields: item.fields.filter((name) => name !== field) }
+          : item
+      ) ?? null
+    );
     setWorkloads((current) =>
       current.map((item) =>
         item.id === id ? { ...item, [field]: value } : item
       )
     );
+  }
+
+  function inferredBadge(id: number, field: keyof Workload) {
+    const wasInferred = inferredFields?.some(
+      (item) => item.id === id && item.fields.includes(field)
+    );
+
+    return wasInferred ? (
+      <span className="rounded-full bg-[#F7EEE7] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#A9653F]">
+        AI inferred
+      </span>
+    ) : null;
   }
 
   async function saveReport(monthlySavings: number) {
@@ -544,7 +563,7 @@ export default function AnalyzePage() {
 
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     <label className={labelClass}>
-                      Current provider
+                      <span className="flex items-center justify-between gap-2"><span>Current provider</span>{inferredBadge(workload.id, "provider")}</span>
                       <select
                         className={fieldClass}
                         required
@@ -564,7 +583,7 @@ export default function AnalyzePage() {
                     </label>
 
                     <label className={labelClass}>
-                      Current model
+                      <span className="flex items-center justify-between gap-2"><span>Current model</span>{inferredBadge(workload.id, "model")}</span>
                       <select
                         className={fieldClass}
                         required
@@ -583,7 +602,7 @@ export default function AnalyzePage() {
                     </label>
 
                     <label className={labelClass}>
-                      Requests per month
+                      <span className="flex items-center justify-between gap-2"><span>Requests per month</span>{inferredBadge(workload.id, "requests")}</span>
                       <input
                         className={fieldClass}
                         type="number"
@@ -598,7 +617,7 @@ export default function AnalyzePage() {
                     </label>
 
                     <label className={labelClass}>
-                      Average input tokens per request
+                      <span className="flex items-center justify-between gap-2"><span>Average input tokens per request</span>{inferredBadge(workload.id, "inputTokens")}</span>
                       <input
                         className={fieldClass}
                         type="number"
@@ -613,7 +632,7 @@ export default function AnalyzePage() {
                     </label>
 
                     <label className={labelClass}>
-                      Average output tokens per request
+                      <span className="flex items-center justify-between gap-2"><span>Average output tokens per request</span>{inferredBadge(workload.id, "outputTokens")}</span>
                       <input
                         className={fieldClass}
                         type="number"
@@ -628,7 +647,7 @@ export default function AnalyzePage() {
                     </label>
 
                     <label className={labelClass}>
-                      Task type
+                      <span className="flex items-center justify-between gap-2"><span>Task type</span>{inferredBadge(workload.id, "task")}</span>
                       <select
                         className={fieldClass}
                         required
@@ -648,7 +667,7 @@ export default function AnalyzePage() {
                     </label>
 
                     <label className={labelClass}>
-                      Quality requirement
+                      <span className="flex items-center justify-between gap-2"><span>Quality requirement</span>{inferredBadge(workload.id, "quality")}</span>
                       <select
                         className={fieldClass}
                         required
@@ -665,7 +684,7 @@ export default function AnalyzePage() {
                     </label>
 
                     <label className={labelClass}>
-                      Repeated input prefix share (%)
+                      <span className="flex items-center justify-between gap-2"><span>Repeated input prefix share (%)</span>{inferredBadge(workload.id, "repeatedPrefix")}</span>
                       <input
                         className={fieldClass}
                         type="number"
@@ -681,7 +700,7 @@ export default function AnalyzePage() {
                     </label>
 
                     <label className={labelClass}>
-                      Requests that can wait up to 24 hours (%)
+                      <span className="flex items-center justify-between gap-2"><span>Requests that can wait up to 24 hours (%)</span>{inferredBadge(workload.id, "batchShare")}</span>
                       <input
                         className={fieldClass}
                         type="number"
