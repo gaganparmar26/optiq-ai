@@ -394,7 +394,7 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Standard rates apply up to 100,000 input tokens per request: $0.10/$0.50. Requests above 100,000 input tokens use $0.25/$1.25, $0.025 cache reads, and $0.3125 five minute cache writes. This calculator selects the price using average input tokens per request.",
+      "Standard rates apply up to 100,000 input tokens per request: $0.10/$0.50. Requests above 100,000 input tokens use $0.50/$2.50, $0.05 cache reads, and $0.625 five minute cache writes. This calculator selects the rate using average input tokens per request; mixed prompt lengths around the threshold need a distribution input for exact billing.",
   },
 
   // Google
