@@ -178,7 +178,7 @@ describe("Cost engine", () => {
       quality: "good_enough",
       requests: 10_000,
       inputTokens: 1_000,
-      outputTokens: 300,
+      outputTokens: 0,
     });
 
     expect(result).not.toBeNull();
