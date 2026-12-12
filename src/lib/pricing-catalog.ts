@@ -37,10 +37,6 @@ const MODEL_TASK_TIERS: Record<string, Partial<Record<TaskType, QualityTier>>> =
   "gpt-6-luna": {
     chat: "economical", classification: "economical", summarisation: "economical",
   },
-  "gpt-5.4-mini": {
-    chat: "balanced", classification: "balanced", summarisation: "balanced",
-    code: "balanced", rag: "balanced",
-  },
   "claude-fable-5-2": {
     chat: "frontier", classification: "frontier", summarisation: "frontier",
     code: "frontier", rag: "frontier", agentic: "frontier",
@@ -122,21 +118,6 @@ const CHECKED_AT = "2026-12-12";
 const ASSUMED_CACHE_WRITE_FREQUENCY = 10;
 
 export const PRICING_CATALOG: PricingCatalogEntry[] = [
-  {
-    provider: "OpenAI",
-    model: "gpt-5.4-mini",
-    qualityTiers: MODEL_TASK_TIERS["gpt-5.4-mini"],
-    inputPerMillion: 0.75,
-    outputPerMillion: 4.5,
-    cachedInputPerMillion: 0.075,
-    cacheWritePerMillion: 0.75,
-    cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
-    batchMultiplier: 0.5,
-    sourceUrl: "https://developers.openai.com/api/docs/pricing",
-    checkedAt: CHECKED_AT,
-    pricingNotes:
-      "Standard text pricing. Batch is 50% of standard rates. Cache writes are priced at standard input rate; the 10% write frequency is an application assumption.",
-  },
   {
     provider: "Anthropic",
     model: "claude-sonnet-5-5",
@@ -435,17 +416,33 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
       "Current standard text rates are $1.50 input / $9.00 output. Batch rates are $0.75 / $4.50. Context caching adds $0.15 per million cached tokens plus $1 per million tokens per hour of storage; caching savings are disabled because storage duration is not captured.",
   },
 
+  {
+    provider: "Google",
+    model: "gemini-3.1-pro-preview",
+    qualityTiers: {},
+    inputPerMillion: 2,
+    outputPerMillion: 12,
+    longContextThresholdInputTokens: 200_000,
+    longContextInputPerMillion: 4,
+    longContextOutputPerMillion: 18,
+    batchMultiplier: 0.5,
+    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    checkedAt: CHECKED_AT,
+    pricingNotes:
+      "Preview model. Standard rates are $2 input / $12 output up to 200k prompt tokens and $4 / $18 above 200k. Cache and storage charges are excluded from the optimizer because cache storage duration is not captured. Kept out of automatic recommendations while Preview.",
+  },
+
   // Groq preview model: available for evaluation, not a production tier.
   {
     provider: "Groq",
-    model: "qwen/qwen3.6-27b",
+    model: "qwen/qwen3.8-27b",
     qualityTiers: {},
-    inputPerMillion: 0.6,
-    outputPerMillion: 3,
+    inputPerMillion: 0.8,
+    outputPerMillion: 4,
     sourceUrl: "https://console.groq.com/docs/models",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Preview model listed by Groq at $0.60 input / $3.00 output per MTok. Groq states preview models are for evaluation and may be discontinued at short notice; do not treat this as a production recommendation.",
+      "Preview model listed by Groq at $0.80 input / $4.00 output per MTok. Groq states Preview models are for evaluation and may be changed or discontinued; it has no task quality tier and is excluded from automatic recommendations.",
   },
 
   // Mistral
