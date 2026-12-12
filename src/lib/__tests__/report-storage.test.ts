@@ -3,7 +3,7 @@ import { createReportAndLead } from "../report-storage";
 import type { PublicReportPayload } from "../report-payload";
 import type { LeadCaptureInput } from "../report-schema";
 
-const sqlMock = vi.fn();
+const { sqlMock } = vi.hoisted(() => ({ sqlMock: vi.fn() }));
 
 vi.mock("../neon", () => ({
   getNeonSql: () => sqlMock,
