@@ -2,7 +2,7 @@
 
 Optiq AI is a workload cost estimator for developers and small engineering teams using hosted LLM APIs. It turns a manually entered or plain English workload description into an editable workload form and estimates monthly token spend from a dated pricing catalog.
 
-> **Project status:** active MVP development. AI intake, schema validation, browser persistence, deterministic base cost calculations, and the currently supported pricing levers are implemented. Model downgrade and routing calculations, verified benchmark profiles, persistent lead capture, the daily LLM spend cap, public report URLs, deployment, and Lighthouse verification are not complete yet.
+> **Project status:** active MVP development. AI intake, schema validation, browser persistence, deterministic model downgrade or assumed 20% easy request routing, task specific documentation based quality tiers, prompt caching, batch pricing, the assumed 20% committed capacity discount, model alternatives, annual savings, and a lever contribution chart are implemented. Supabase lead/report storage, transactional email, a hard $5 daily LLM spend cap, public report URLs, dynamic Open Graph images, deployment, screenshots, demo recording, Lighthouse verification, and real customer interviews remain pending.
 
 ## Product preview
 
@@ -59,10 +59,11 @@ Open http://localhost:3000.
 - Multiple workload rows and browser local storage persistence.
 - Plain English workload extraction through a server side Gemini endpoint.
 - Zod schema validation and manual entry fallback when AI intake fails.
-- Current input and output token cost calculation.
-- Supported prompt caching, batch, and committed capacity assumptions.
-- Per workload cost results and annualized savings display.
-- Vitest coverage for pricing, workload validation, cost calculations, and recommendation behavior.
+- Current input and output token cost calculation from a dated provider pricing catalog.
+- Deterministic model downgrade or a mutually exclusive 20% routing scenario for simple requests.
+- Prompt caching, batch pricing, and the assumed 20% committed capacity discount, applied to separate traffic buckets.
+- Per workload results, annual savings, top three lower cost alternatives when task tier evidence exists, and a savings contribution chart.
+- 42 automated tests across cost calculations, pricing, model recommendations, workload schema, and AI response validation.
 
 ## Known limitations
 
