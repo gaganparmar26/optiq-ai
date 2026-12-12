@@ -3,7 +3,7 @@ import { workloadSchema, workloadIntakeSchema } from "../workload-schema";
 
 const validWorkload = {
   provider: "OpenAI",
-  model: "gpt-5.4-mini",
+  model: "gpt-6-luna",
   requests: 1000,
   inputTokens: 500,
   outputTokens: 200,
