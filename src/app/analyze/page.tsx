@@ -595,7 +595,7 @@ export default function AnalyzePage() {
                         <option value="">Select a model</option>
                         {(modelOptions[workload.provider] || []).map((model) => (
                           <option key={model} value={model}>
-                            {model}
+                            {model}{model.toLowerCase().includes("preview") || model === "qwen/qwen3.8-27b" ? " (Preview)" : ""}
                           </option>
                         ))}
                       </select>
@@ -873,6 +873,9 @@ export default function AnalyzePage() {
                               </p>
                               <p className="mt-1 text-xs text-[#62666E]">
                                 {item.result.selectedOptimization.provider} · {item.result.selectedOptimization.model} · {item.result.selectedOptimization.qualityTier}
+                              </p>
+                              <p className="mt-2 text-xs leading-5 text-[#777B83]">
+                                {item.result.selectedOptimization.reason}
                               </p>
                             </div>
                           )}
