@@ -87,10 +87,26 @@ describe("Pricing catalog", () => {
     expect(model14b?.inputPerMillion).toBe(0.2);
   });
 
-  it("records Gemini 3.8 Flash price validity", () => {
-    const pricing = getModelPricing("Google", "gemini-3.8-flash");
+  it("uses current Gemini 3.6 Flash standard and batch prices", () => {
+    const pricing = getModelPricing("Google", "gemini-3.6-flash");
 
-    expect(pricing?.priceValidThrough).toBe("2026-12-31");
+    expect(pricing?.inputPerMillion).toBe(1.5);
+    expect(pricing?.outputPerMillion).toBe(7.5);
+    expect(pricing?.batchMultiplier).toBe(0.5);
+    expect(pricing?.cachedInputPerMillion).toBeUndefined();
+  });
+
+  it("uses current Gemini 3.5 Flash standard and batch prices", () => {
+    const pricing = getModelPricing("Google", "gemini-3.5-flash");
+
+    expect(pricing?.inputPerMillion).toBe(1.5);
+    expect(pricing?.outputPerMillion).toBe(9);
+    expect(pricing?.batchMultiplier).toBe(0.5);
+    expect(pricing?.cachedInputPerMillion).toBeUndefined();
+  });
+
+  it("does not list the superseded Gemini 3.8 Flash catalog entry", () => {
+    expect(getModelPricing("Google", "gemini-3.8-flash")).toBeUndefined();
   });
 
   it("uses standard and long context Claude Haiku 5.5 rates", () => {
