@@ -335,7 +335,7 @@ begin
      or jsonb_typeof(p_public_payload) <> 'object'
      or p_email is null
      or length(p_email) > 254
-     or p_email !~* '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'
+     or p_email !~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
      or p_lead_intent not in ('report', 'meterline_call', 'price_alert') then
     raise exception 'Invalid report or lead payload';
   end if;
