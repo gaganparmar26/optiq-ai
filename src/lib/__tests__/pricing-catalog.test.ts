@@ -63,6 +63,15 @@ describe("Pricing catalog", () => {
     expect(pricing?.outputPerMillion).toBe(1.5);
   });
 
+  it("uses Mistral Medium 3.5 as a current flagship model", () => {
+    const pricing = getModelPricing("Mistral", "mistral-medium-3-5");
+
+    expect(pricing?.inputPerMillion).toBe(1.5);
+    expect(pricing?.outputPerMillion).toBe(7.5);
+    expect(pricing?.batchMultiplier).toBe(0.5);
+    expect(pricing?.qualityTiers?.code).toBe("frontier");
+  });
+
   it("supports the older Mistral Small model name", () => {
     const pricing = getModelPricing("Mistral", "mistral-small-4");
 
