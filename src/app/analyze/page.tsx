@@ -248,6 +248,9 @@ export default function AnalyzePage() {
   }
 
   function addWorkload() {
+    setResults(null);
+    setSavedReportUrl("");
+    setLeadError("");
     setWorkloads((current) => [
       ...current,
       createWorkload(Math.max(0, ...current.map((item) => item.id)) + 1),
@@ -255,7 +258,13 @@ export default function AnalyzePage() {
   }
 
   function removeWorkload(id: number) {
+    setResults(null);
+    setSavedReportUrl("");
+    setLeadError("");
     setWorkloads((current) => current.filter((item) => item.id !== id));
+    setInferredFields((current) =>
+      current?.filter((item) => item.id !== id) ?? null
+    );
   }
 
   async function extractWithAI() {
@@ -382,11 +391,14 @@ export default function AnalyzePage() {
 
       if (
         numericValues.some((value) => !Number.isFinite(value) || value < 0) ||
+        workload.requests > 1_000_000_000_000 ||
+        workload.inputTokens > 2_000_000 ||
+        workload.outputTokens > 2_000_000 ||
         workload.repeatedPrefix > 100 ||
         workload.batchShare > 100
       ) {
         setAnalysisError(
-          "Enter valid numbers. Percentages must be between 0 and 100."
+          "Enter valid values. Requests are limited to 1 trillion per month, tokens to 2 million per request, and percentages to 0 through 100."
         );
         return;
       }
