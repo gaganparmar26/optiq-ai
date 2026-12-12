@@ -213,6 +213,21 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   },
   {
     provider: "OpenAI",
+    model: "gpt-6.1-terra",
+    inputPerMillion: 1,
+    outputPerMillion: 5,
+    cachedInputPerMillion: 0.05,
+    cacheWritePerMillion: 1.25,
+    cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
+    batchMultiplier: 0.5,
+    qualityTiers: {},
+    sourceUrl: "https://developers.openai.com/api/docs/pricing",
+    checkedAt: CHECKED_AT,
+    pricingNotes:
+      "Standard short-context rate: $1 input / $5 output. Cached input is $0.05 and 30 minute cache writes are $1.25. Long-context rates are higher; the workload form does not yet capture context-length distributions.",
+  },
+  {
+    provider: "OpenAI",
     model: "gpt-6-luna",
     inputPerMillion: 0.1,
     outputPerMillion: 0.5,
@@ -228,6 +243,21 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   },
 
   // Anthropic
+  {
+    provider: "Anthropic",
+    model: "claude-fable-5-2",
+    inputPerMillion: 8,
+    outputPerMillion: 40,
+    cachedInputPerMillion: 0.2,
+    cacheWritePerMillion: 10,
+    cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
+    batchMultiplier: 0.5,
+    qualityTiers: {},
+    sourceUrl: "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+    checkedAt: CHECKED_AT,
+    pricingNotes:
+      "Claude Fable 5.2. Five minute cache write $10, one hour cache write $16, cache read $0.20, and batch input/output $4/$20 per MTok. The calculator uses the five minute write price and a 10% write-frequency assumption.",
+  },
   {
     provider: "Anthropic",
     model: "claude-opus-5-5",
@@ -252,10 +282,10 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     cacheWritePerMillion: 0.125,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     longContextThresholdInputTokens: 100_000,
-    longContextInputPerMillion: 0.25,
-    longContextOutputPerMillion: 1.25,
-    longContextCachedInputPerMillion: 0.025,
-    longContextCacheWritePerMillion: 0.3125,
+    longContextInputPerMillion: 0.5,
+    longContextOutputPerMillion: 2.5,
+    longContextCachedInputPerMillion: 0.05,
+    longContextCacheWritePerMillion: 0.625,
     batchMultiplier: 0.5,
     qualityTiers: {},
     sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
