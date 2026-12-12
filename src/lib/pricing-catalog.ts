@@ -56,23 +56,24 @@ const MODEL_TASK_TIERS: Record<string, Partial<Record<TaskType, QualityTier>>> =
   "claude-haiku-5-5": {
     chat: "economical", classification: "economical", summarisation: "economical",
   },
-  "gemini-3.8-flash": {
+  "gemini-3.6-flash": {
+    chat: "frontier", classification: "balanced", summarisation: "frontier",
+    code: "frontier", rag: "frontier", agentic: "frontier",
+  },
+  "gemini-3.5-flash": {
     chat: "balanced", classification: "balanced", summarisation: "balanced",
-    code: "balanced", rag: "balanced",
+    code: "balanced", rag: "balanced", agentic: "balanced",
   },
   "gemini-3.5-flash-lite": {
     chat: "economical", classification: "economical", summarisation: "economical",
+    agentic: "economical",
   },
   "gemini-3.1-flash-lite": {
     chat: "economical", classification: "economical", summarisation: "economical",
   },
-  "mistral-medium-3-5": {
-    chat: "balanced", classification: "balanced", summarisation: "balanced",
-    code: "frontier", rag: "balanced", agentic: "frontier",
-  },
   "mistral-large-4-0": {
-    chat: "balanced", classification: "balanced", summarisation: "balanced",
-    code: "frontier", rag: "frontier", agentic: "balanced",
+    chat: "frontier", classification: "balanced", summarisation: "frontier",
+    code: "frontier", rag: "frontier", agentic: "frontier",
   },
   "mistral-small-2603": {
     chat: "balanced", classification: "balanced", summarisation: "balanced",
@@ -407,20 +408,31 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Standard paid text rates are $0.30 input / $2.50 output. Batch rates are $0.15 / $1.25. Context caching storage fees are not included, so caching savings are disabled.",
+      "Standard paid text rates are $0.30 input / $2.50 output. Batch rates are $0.15 / $1.25. Context caching costs $0.03 per million cached tokens plus $1 per million tokens per hour of storage; caching savings are disabled because storage duration is not captured.",
   },
   {
     provider: "Google",
-    model: "gemini-3.8-flash",
-    qualityTiers: MODEL_TASK_TIERS["gemini-3.8-flash"],
-    inputPerMillion: 0.75,
-    outputPerMillion: 3.75,
+    model: "gemini-3.6-flash",
+    qualityTiers: MODEL_TASK_TIERS["gemini-3.6-flash"],
+    inputPerMillion: 1.5,
+    outputPerMillion: 7.5,
     batchMultiplier: 0.5,
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     checkedAt: CHECKED_AT,
-    priceValidThrough: "2026-12-31",
     pricingNotes:
-      "Standard rate through December 31, 2026: $0.75 input / $3.75 output. From January 1, 2027 the standard rates become $1.50 / $7.50. Context cache storage fees are not included.",
+      "Current standard text rates are $1.50 input / $7.50 output. Batch rates are $0.75 / $3.75. Context caching adds $0.15 per million cached tokens plus $1 per million tokens per hour of storage; caching savings are disabled because storage duration is not captured.",
+  },
+  {
+    provider: "Google",
+    model: "gemini-3.5-flash",
+    qualityTiers: MODEL_TASK_TIERS["gemini-3.5-flash"],
+    inputPerMillion: 1.5,
+    outputPerMillion: 9,
+    batchMultiplier: 0.5,
+    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    checkedAt: CHECKED_AT,
+    pricingNotes:
+      "Current standard text rates are $1.50 input / $9.00 output. Batch rates are $0.75 / $4.50. Context caching adds $0.15 per million cached tokens plus $1 per million tokens per hour of storage; caching savings are disabled because storage duration is not captured.",
   },
 
   // Groq preview model: available for evaluation, not a production tier.
@@ -437,18 +449,6 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   },
 
   // Mistral
-  {
-    provider: "Mistral",
-    model: "mistral-medium-3-5",
-    qualityTiers: MODEL_TASK_TIERS["mistral-medium-3-5"],
-    inputPerMillion: 1.5,
-    outputPerMillion: 7.5,
-    batchMultiplier: 0.5,
-    sourceUrl: "https://docs.mistral.ai/models/model-cards/mistral-medium-3-5-26-04",
-    checkedAt: CHECKED_AT,
-    pricingNotes:
-      "Mistral Medium 3.5 model card lists $1.50 input / $7.50 output per million tokens. The model card documents batching.",
-  },
   {
     provider: "Mistral",
     model: "mistral-large-4-0",
