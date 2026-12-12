@@ -20,7 +20,7 @@ Create the Optiq AI project in Neon and use the `optiq_ai` database in the Singa
 
 Apply the SQL in `neon/schema.sql` once in the Neon SQL Editor. It creates the private report and lead tables, IP rate limit table, daily Gemini budget table, and atomic database functions used by the server routes.
 
-The server only Neon client is in `src/lib/neon.ts`. The existing intake and report routes still use the legacy Supabase helper until the route migration steps are completed. Do not configure the app to use an unrelated Supabase project.
+The server only Neon client is in `src/lib/neon.ts`. The AI intake endpoint and persistent rate limiter now use Neon. Report creation is the remaining API route migration step; its report and lead persistence still uses the legacy Supabase helper until Step 3. Do not configure the app to use an unrelated Supabase project.
 
 ### Configure environment variables
 
