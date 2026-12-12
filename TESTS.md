@@ -5,64 +5,72 @@ Run the complete automated suite:
     npm ci
     npm run test
 
-## Test files
+## Current automated test inventory
+
+The current suite contains 32 tests across five test files.
 
 ### src/lib/__tests__/cost-engine.test.ts
 
-Covers 11 cost engine cases:
+13 cost engine tests:
 
 1. Resolves the Google Gemini provider alias to Google pricing.
 2. Calculates input and output token costs.
 3. Calculates prompt caching savings.
-4. Includes both cache writes and cache reads in the caching estimate.
+4. Includes cache writes and cache reads in the prompt caching estimate.
 5. Discounts only the eligible batch share.
 6. Applies the assumed committed capacity discount.
-7. Calculates annual savings without returning negative savings.
-8. Prevents the batch share from also receiving the committed capacity discount.
+7. Calculates annual savings safely without negative savings.
+8. Prevents batch traffic from also receiving the committed capacity discount.
 9. Reports prompt caching savings separately.
 10. Reports batch and committed capacity savings separately.
-11. Verifies that the sum of reported lever savings equals total monthly savings.
+11. Verifies that the sum of lever savings equals total monthly savings.
+12. Uses standard Claude Haiku pricing at exactly 100,000 input tokens.
+13. Uses the published Claude Haiku long context rate above 100,000 input tokens.
 
-The no double counting test is the batch and commitment interaction test. The calculator separates batch traffic before applying the commitment discount.
+The no double counting test is test 8. Batch and regular traffic are separated before the commitment discount is applied.
 
 ### src/lib/__tests__/pricing-catalog.test.ts
 
-Covers 9 pricing catalog cases:
+11 pricing catalog tests:
 
-1. Checks the configured GPT 6 Luna rates.
-2. Checks the configured Groq GPT OSS 120B rates.
-3. Checks the configured GPT 5.4 Mini rates.
-4. Supports the Google Gemini provider alias.
-5. Supports the older Mistral Small model name through an alias.
-6. Supports the older Mistral Large model name through an alias.
-7. Checks the configured Ministral 3B rates.
-8. Records the configured Gemini 3.8 Flash price validity date.
-9. Requires a source URL, check date, and finite non negative input and output rates for every catalog entry.
+1. Checks GPT 6 Luna standard, cached, cache write, and batch prices.
+2. Checks current Groq GPT OSS 120B rates.
+3. Checks current Groq GPT OSS 20B rates.
+4. Checks GPT 5.4 Mini rates.
+5. Supports the Google Gemini provider alias.
+6. Supports the older Mistral Small model name through an alias and confirms no unsupported cache rate.
+7. Supports the older Mistral Large model name through an alias.
+8. Checks the official Ministral 3B, 8B, and 14B identifiers and prices.
+9. Records the Gemini 3.8 Flash price validity date.
+10. Checks standard and long context Claude Haiku 5.5 pricing.
+11. Requires an official source URL, check date, and finite non negative token rates for every catalog entry.
 
-These tests verify catalog values and internal consistency. They do not replace periodic manual verification against provider pricing pages.
+These tests protect the configured snapshot. They do not replace manual rechecking of provider documentation before a new pricing release.
 
 ### src/lib/__tests__/recommendation-engine.test.ts
 
-Covers 2 recommendation cases:
+2 recommendation tests:
 
 1. Does not invent recommendations when verified benchmark profiles are unavailable.
 2. Returns no recommendations for zero, negative, or invalid current cost.
 
 ### src/lib/__tests__/workload-schema.test.ts
 
-Covers 2 workload input validation cases:
+2 workload input validation tests:
 
 1. Accepts a valid workload.
 2. Rejects negative request volume and an invalid task type.
 
 ### src/lib/__tests__/ai-intake-schema.test.ts
 
-Covers 4 AI response validation cases:
+4 AI response validation tests:
 
 1. Accepts a valid structured AI extraction.
 2. Rejects percentages outside the allowed 0 to 100 range.
 3. Rejects unknown task and quality enum values.
-4. Allows absent workload information only when represented as null.
+4. Allows unknown information only when represented as null.
+
+These are schema tests, not live Gemini API integration tests.
 
 ## Additional quality checks
 
@@ -73,9 +81,12 @@ The GitHub Actions workflow runs:
     npm run test
     npm run build
 
+The latest successful CI run is linked from the repository's Actions tab. Each push to main runs the same checks.
+
 ## Known test gaps
 
-- The AI route does not yet have integration tests for provider timeouts, HTTP errors, and rate limiting.
-- The daily $5 LLM spend cap is not implemented yet, so there is no spend cap test.
-- Model downgrade and routing are not part of the cost engine yet, so there are no tests for those levers.
+- The AI route does not yet have integration tests for provider timeouts, HTTP errors, or rate limiting.
+- The hard $5 daily LLM spend cap is not implemented yet, so there is no spend cap test.
+- Model downgrade and routing are not part of the current cost engine, so there are no tests for those levers.
 - Lead capture, database persistence, email delivery, report privacy, and public share URLs are not implemented and therefore are not yet covered.
+- Browser level accessibility and responsive UI checks are not automated yet.
