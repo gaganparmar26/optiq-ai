@@ -103,6 +103,36 @@ function resolvePricingForWorkload(
   };
 }
 
+function getTaskLabel(task: TaskType): string {
+  const labels: Record<TaskType, string> = {
+    chat: "chat",
+    classification: "classification and extraction",
+    summarisation: "summarisation",
+    code: "code generation",
+    rag: "retrieval augmented Q&A",
+    agentic: "agentic multi-step work",
+  };
+  return labels[task];
+}
+
+function getTierReason(task: TaskType, tier: QualityTier): string {
+  if (tier === "frontier") {
+    return "Provider documentation positions this model for demanding " +
+      getTaskLabel(task) +
+      " workloads. Validate it against your own evaluation set.";
+  }
+
+  if (tier === "balanced") {
+    return "Provider documentation describes this as a balanced candidate for " +
+      getTaskLabel(task) +
+      ". Check task accuracy before moving production traffic.";
+  }
+
+  return "Provider documentation positions this smaller model for simpler " +
+    getTaskLabel(task) +
+    " workloads. Test failure rates before using it for complex requests.";
+}
+
 function getAllowedQualityTiers(
   requirement: QualityRequirement
 ): QualityTier[] {
@@ -270,6 +300,7 @@ export type WorkloadCostResult = {
     provider: string;
     model: string;
     qualityTier: QualityTier;
+    reason: string;
   };
   savingsBreakdown: {
     modelDowngrade: number;
@@ -394,11 +425,13 @@ export function calculateCatalogWorkloadCost(
       downgradeCost <= routingCost) {
     segments = [{ share: 1, pricing: downgradeCandidate }];
     modelDowngradeSavings = currentBase.total - downgradeCost;
+    const qualityTier = downgradeCandidate.qualityTiers[workload.task] as QualityTier;
     selectedOptimization = {
       type: "downgrade",
       provider: downgradeCandidate.provider,
       model: downgradeCandidate.model,
-      qualityTier: downgradeCandidate.qualityTiers[workload.task] as QualityTier,
+      qualityTier,
+      reason: getTierReason(workload.task, qualityTier),
     };
   } else if (routingCandidate && routingCost < currentBase.total) {
     segments = [
@@ -406,11 +439,13 @@ export function calculateCatalogWorkloadCost(
       { share: ROUTING_SHARE, pricing: routingCandidate },
     ];
     modelRoutingSavings = currentBase.total - routingCost;
+    const qualityTier = routingCandidate.qualityTiers[workload.task] as QualityTier;
     selectedOptimization = {
       type: "routing",
       provider: routingCandidate.provider,
       model: routingCandidate.model,
-      qualityTier: routingCandidate.qualityTiers[workload.task] as QualityTier,
+      qualityTier,
+      reason: getTierReason(workload.task, qualityTier),
     };
   }
 
