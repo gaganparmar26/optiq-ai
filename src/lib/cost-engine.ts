@@ -1,4 +1,8 @@
-import { getModelPricing } from "./pricing-catalog";
+import {
+  BENCHMARK_MODEL_PRICING,
+  getModelPricing,
+  PRICING_CATALOG,
+} from "./pricing-catalog";
 
 export type TaskType =
   | "chat"
@@ -13,6 +17,8 @@ export type QualityRequirement =
   | "good_enough"
   | "cheapest";
 
+export type QualityTier = "frontier" | "balanced" | "economical";
+
 export type ModelPricing = {
   provider: string;
   model: string;
@@ -22,16 +28,12 @@ export type ModelPricing = {
   cacheWritePerMillion?: number;
   cacheWriteFrequency?: number;
   batchMultiplier?: number;
-  qualityTiers: Partial<Record<TaskType, number>>;
+  qualityTiers: Partial<Record<TaskType, QualityTier>>;
+  qualityNotes?: string;
 
   /**
    * Optional per-request prompt length threshold for providers that
    * publish different prices above a context threshold.
-   *
-   * The current workload form records average input tokens, so this
-   * estimate selects the applicable rate using that average. Mixed
-   * workloads that straddle the threshold need a distribution field
-   * before their billing can be modelled exactly.
    */
   longContextThresholdInputTokens?: number;
   longContextInputPerMillion?: number;
@@ -61,6 +63,11 @@ export type CostBreakdown = {
 
 export const ROUTING_SHARE = 0.2;
 export const COMMITTED_DISCOUNT = 0.2;
+
+const ALL_CATALOG_MODELS: ModelPricing[] = [
+  ...PRICING_CATALOG,
+  ...BENCHMARK_MODEL_PRICING,
+];
 
 function safeShare(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -94,6 +101,79 @@ function resolvePricingForWorkload(
       pricing.longContextCacheWritePerMillion ??
       pricing.cacheWritePerMillion,
   };
+}
+
+function getAllowedQualityTiers(
+  requirement: QualityRequirement
+): QualityTier[] {
+  switch (requirement) {
+    case "frontier":
+      return ["frontier"];
+    case "good_enough":
+      return ["frontier", "balanced"];
+    case "cheapest":
+      return ["frontier", "balanced", "economical"];
+  }
+}
+
+function isCheaperCandidate(
+  workload: CostWorkload,
+  currentPricing: ModelPricing,
+  candidate: ModelPricing
+): boolean {
+  if (
+    currentPricing.provider.toLowerCase() === candidate.provider.toLowerCase() &&
+    currentPricing.model.toLowerCase() === candidate.model.toLowerCase()
+  ) {
+    return false;
+  }
+
+  const currentCost = calculateBaseCost(workload, currentPricing).total;
+  const candidateCost = calculateBaseCost(workload, candidate).total;
+  return candidateCost > 0 && candidateCost < currentCost;
+}
+
+function findDowngradeCandidate(
+  workload: CostWorkload,
+  currentPricing: ModelPricing
+): ModelPricing | undefined {
+  const allowedTiers = getAllowedQualityTiers(workload.quality);
+
+  return ALL_CATALOG_MODELS
+    .filter((candidate) => {
+      const tier = candidate.qualityTiers[workload.task];
+      return tier !== undefined &&
+        allowedTiers.includes(tier) &&
+        isCheaperCandidate(workload, currentPricing, candidate);
+    })
+    .sort(
+      (a, b) =>
+        calculateBaseCost(workload, a).total -
+        calculateBaseCost(workload, b).total
+    )[0];
+}
+
+function findRoutingCandidate(
+  workload: CostWorkload,
+  currentPricing: ModelPricing
+): ModelPricing | undefined {
+  // Routing to an economical model is only considered when the visitor
+  // permits a balanced quality level. The 20% easy request share is an
+  // explicit scenario assumption, not a measured request classification.
+  if (workload.quality !== "good_enough" || ROUTING_SHARE <= 0) {
+    return undefined;
+  }
+
+  return ALL_CATALOG_MODELS
+    .filter((candidate) =>
+      candidate.qualityTiers[workload.task] === "economical" &&
+      isCheaperCandidate(workload, currentPricing, candidate)
+    )
+    .sort(
+      (a, b) =>
+        calculateBaseCost(workload, a).total -
+        calculateBaseCost(workload, b).total
+    )[0];
 }
 
 export function calculateBaseCost(
@@ -185,118 +265,214 @@ export type WorkloadCostResult = {
   monthlySavings: number;
   annualSavings: number;
   appliedLevers: string[];
+  selectedOptimization?: {
+    type: "downgrade" | "routing";
+    provider: string;
+    model: string;
+    qualityTier: QualityTier;
+  };
   savingsBreakdown: {
+    modelDowngrade: number;
     promptCaching: number;
     batchProcessing: number;
-    committedCapacity: number;
     modelRouting: number;
+    committedCapacity: number;
   };
 };
 
-export function calculateCatalogWorkloadCost(
-  workload: CostWorkload
-): WorkloadCostResult | null {
-  const catalogPricing = getModelPricing(workload.provider, workload.model);
+type CostSegment = {
+  share: number;
+  pricing: ModelPricing;
+};
 
-  if (!catalogPricing) return null;
-
-  const pricing = resolvePricingForWorkload(workload, catalogPricing);
-  const base = calculateBaseCost(workload, pricing);
+function calculateSegmentOptimizedCost(
+  workload: CostWorkload,
+  segment: CostSegment
+): {
+  optimized: number;
+  promptCachingSavings: number;
+  batchProcessingSavings: number;
+  committedCapacitySavings: number;
+} {
+  const segmentWorkload: CostWorkload = {
+    ...workload,
+    requests: workload.requests * segment.share,
+  };
+  const pricing = resolvePricingForWorkload(segmentWorkload, segment.pricing);
+  const base = calculateBaseCost(segmentWorkload, pricing);
   const batchShare = safeShare(workload.batchShare);
 
-  // Batch and regular traffic are separated before applying any discounts.
-  const batchInputCost = base.inputCost * batchShare;
-  const batchOutputCost = base.outputCost * batchShare;
+  // Batch and regular traffic are separate buckets. No traffic receives
+  // both the cache and batch discounts.
+  const batchInput = base.inputCost * batchShare;
+  const batchOutput = base.outputCost * batchShare;
+  const regularInput = base.inputCost * (1 - batchShare);
+  const regularOutput = base.outputCost * (1 - batchShare);
 
-  const regularInputCost = base.inputCost * (1 - batchShare);
-  const regularOutputCost = base.outputCost * (1 - batchShare);
-
-  let optimizedRegularInput = regularInputCost;
+  let optimizedRegularInput = regularInput;
   let promptCachingSavings = 0;
-  let batchProcessingSavings = 0;
-  let committedCapacitySavings = 0;
-  const appliedLevers: string[] = [];
 
-  // Prompt caching is applied only to regular traffic. The assumed write
-  // frequency is an application assumption, not a provider metric.
   if (
     pricing.cachedInputPerMillion !== undefined &&
     safeShare(workload.repeatedPrefix) > 0
   ) {
     optimizedRegularInput = calculateCachedInputCost(
-      regularInputCost,
+      regularInput,
       workload.repeatedPrefix,
       pricing.inputPerMillion,
       pricing.cachedInputPerMillion,
       pricing.cacheWritePerMillion,
       pricing.cacheWriteFrequency ?? 10
     );
-
     promptCachingSavings = Math.max(
       0,
-      regularInputCost - optimizedRegularInput
+      regularInput - optimizedRegularInput
     );
-    if (promptCachingSavings > 0) {
-      appliedLevers.push("Prompt caching");
-    }
   }
 
-  // Batch discount applies only to batch eligible traffic.
-  let optimizedBatchCost = batchInputCost + batchOutputCost;
+  let optimizedBatch = batchInput + batchOutput;
+  let batchProcessingSavings = 0;
 
   if (pricing.batchMultiplier !== undefined && batchShare > 0) {
-    optimizedBatchCost = applyBatchDiscount(
-      optimizedBatchCost,
+    optimizedBatch = applyBatchDiscount(
+      optimizedBatch,
       100,
       pricing.batchMultiplier
     );
-
     batchProcessingSavings = Math.max(
       0,
-      batchInputCost + batchOutputCost - optimizedBatchCost
+      batchInput + batchOutput - optimizedBatch
     );
-    if (batchProcessingSavings > 0) {
-      appliedLevers.push("Batch processing");
-    }
   }
 
-  // Commitment is an assignment assumption and applies only to regular
-  // traffic. Batch traffic does not receive the commitment discount.
-  const regularCostBeforeCommitment =
-    optimizedRegularInput + regularOutputCost;
-
-  const optimizedRegularCost =
-    applyCommittedDiscount(regularCostBeforeCommitment);
-
-  committedCapacitySavings = Math.max(
+  const regularBeforeCommitment = optimizedRegularInput + regularOutput;
+  const regularAfterCommitment =
+    applyCommittedDiscount(regularBeforeCommitment);
+  const committedCapacitySavings = Math.max(
     0,
-    regularCostBeforeCommitment - optimizedRegularCost
+    regularBeforeCommitment - regularAfterCommitment
   );
+
+  return {
+    optimized: regularAfterCommitment + optimizedBatch,
+    promptCachingSavings,
+    batchProcessingSavings,
+    committedCapacitySavings,
+  };
+}
+
+export function calculateCatalogWorkloadCost(
+  workload: CostWorkload
+): WorkloadCostResult | null {
+  const currentPricing = getModelPricing(workload.provider, workload.model);
+  if (!currentPricing) return null;
+
+  const currentBase = calculateBaseCost(workload, currentPricing);
+  const downgradeCandidate = findDowngradeCandidate(workload, currentPricing);
+  const routingCandidate = findRoutingCandidate(workload, currentPricing);
+
+  const downgradeCost = downgradeCandidate
+    ? calculateBaseCost(workload, downgradeCandidate).total
+    : currentBase.total;
+
+  const routingCost = routingCandidate
+    ? calculateBaseCost(
+        workload,
+        currentPricing
+      ).total * (1 - ROUTING_SHARE) +
+      calculateBaseCost(workload, routingCandidate).total * ROUTING_SHARE
+    : currentBase.total;
+
+  // Downgrade and routing are alternative strategies. Select the lower
+  // cost strategy; never apply both to the same workload.
+  let segments: CostSegment[] = [{ share: 1, pricing: currentPricing }];
+  let modelDowngradeSavings = 0;
+  let modelRoutingSavings = 0;
+  let selectedOptimization: WorkloadCostResult["selectedOptimization"];
+
+  if (downgradeCandidate && downgradeCost < currentBase.total &&
+      downgradeCost <= routingCost) {
+    segments = [{ share: 1, pricing: downgradeCandidate }];
+    modelDowngradeSavings = currentBase.total - downgradeCost;
+    selectedOptimization = {
+      type: "downgrade",
+      provider: downgradeCandidate.provider,
+      model: downgradeCandidate.model,
+      qualityTier: downgradeCandidate.qualityTiers[workload.task] as QualityTier,
+    };
+  } else if (routingCandidate && routingCost < currentBase.total) {
+    segments = [
+      { share: 1 - ROUTING_SHARE, pricing: currentPricing },
+      { share: ROUTING_SHARE, pricing: routingCandidate },
+    ];
+    modelRoutingSavings = currentBase.total - routingCost;
+    selectedOptimization = {
+      type: "routing",
+      provider: routingCandidate.provider,
+      model: routingCandidate.model,
+      qualityTier: routingCandidate.qualityTiers[workload.task] as QualityTier,
+    };
+  }
+
+  let optimizedMonthlyCost = 0;
+  let promptCachingSavings = 0;
+  let batchProcessingSavings = 0;
+  let committedCapacitySavings = 0;
+
+  for (const segment of segments) {
+    const result = calculateSegmentOptimizedCost(workload, segment);
+    optimizedMonthlyCost += result.optimized;
+    promptCachingSavings += result.promptCachingSavings;
+    batchProcessingSavings += result.batchProcessingSavings;
+    committedCapacitySavings += result.committedCapacitySavings;
+  }
+
+  optimizedMonthlyCost = Math.max(0, optimizedMonthlyCost);
+  const monthlySavings = Math.max(
+    0,
+    currentBase.total - optimizedMonthlyCost
+  );
+
+  const appliedLevers: string[] = [];
+  if (modelDowngradeSavings > 0 && selectedOptimization) {
+    appliedLevers.push(
+      "Model downgrade to " +
+        selectedOptimization.provider +
+        " / " +
+        selectedOptimization.model
+    );
+  }
+  if (modelRoutingSavings > 0 && selectedOptimization) {
+    appliedLevers.push(
+      "Intelligent routing (20% easy request share to " +
+        selectedOptimization.provider +
+        " / " +
+        selectedOptimization.model +
+        " assumption)"
+    );
+  }
+  if (promptCachingSavings > 0) appliedLevers.push("Prompt caching");
+  if (batchProcessingSavings > 0) appliedLevers.push("Batch processing");
   if (committedCapacitySavings > 0) {
     appliedLevers.push("Committed capacity (20% assumption)");
   }
 
-  const optimizedMonthlyCost = Math.max(
-    0,
-    optimizedRegularCost + optimizedBatchCost
-  );
-
-  const monthlySavings = Math.max(0, base.total - optimizedMonthlyCost);
-
   return {
-    currentMonthlyCost: base.total,
+    currentMonthlyCost: currentBase.total,
     optimizedMonthlyCost,
     monthlySavings,
     annualSavings: calculateAnnualSavings(
-      base.total,
+      currentBase.total,
       optimizedMonthlyCost
     ),
     appliedLevers,
+    selectedOptimization,
     savingsBreakdown: {
+      modelDowngrade: modelDowngradeSavings,
       promptCaching: promptCachingSavings,
       batchProcessing: batchProcessingSavings,
+      modelRouting: modelRoutingSavings,
       committedCapacity: committedCapacitySavings,
-      modelRouting: 0,
     },
   };
 }
