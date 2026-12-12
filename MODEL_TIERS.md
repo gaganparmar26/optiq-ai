@@ -4,7 +4,7 @@
 
 This document records qualitative model candidates using current provider descriptions and official model documentation. It does not claim that model scores across vendors are directly comparable.
 
-The recommendation engine remains conservative. MODEL_BENCHMARKS is empty until task level benchmark scores, benchmark version, evaluation settings, dates, and source links have been checked. The current UI therefore does not invent top three recommendations.
+The current recommender uses the qualitative task tiers below. Each placement is based on provider documentation plus explicit engineering judgement, not an independent numeric benchmark score. It returns up to three lower cost alternatives that satisfy the selected tier and shows the reason and trade off. Users must validate candidates against their own evaluation set before changing production traffic.
 
 ## Selectable provider coverage
 
