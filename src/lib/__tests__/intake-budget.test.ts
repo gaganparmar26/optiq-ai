@@ -42,6 +42,16 @@ describe("Gemini intake budget", () => {
     );
   });
 
+  it("includes thinking tokens in billable Gemini output", () => {
+    expect(
+      calculateGeminiUsageUsd({
+        promptTokenCount: 1000,
+        candidatesTokenCount: 500,
+        thoughtsTokenCount: 200,
+      })
+    ).toBeCloseTo((1000 * 0.3 + 700 * 2.5) / 1_000_000);
+  });
+
   it("returns null when provider usage data is missing", () => {
     expect(calculateGeminiUsageUsd(undefined)).toBeNull();
     expect(calculateGeminiUsageUsd({ promptTokenCount: 100 })).toBeNull();
