@@ -35,21 +35,21 @@ describe("Pricing catalog", () => {
     expect(pricing?.batchMultiplier).toBe(0.5);
   });
 
-  it("records the Groq Qwen 3.6 27B model as preview priced", () => {
-    const pricing = getModelPricing("Groq", "qwen/qwen3.6-27b");
+  it("records the Groq Qwen 3.8 27B model as preview priced", () => {
+    const pricing = getModelPricing("Groq", "qwen/qwen3.8-27b");
 
-    expect(pricing?.inputPerMillion).toBe(0.6);
-    expect(pricing?.outputPerMillion).toBe(3);
+    expect(pricing?.inputPerMillion).toBe(0.8);
+    expect(pricing?.outputPerMillion).toBe(4);
     expect(pricing?.cachedInputPerMillion).toBeUndefined();
     expect(pricing?.pricingNotes).toContain("Preview model");
   });
 
-  it("uses the standard GPT 5.4 Mini price", () => {
-    const pricing = getModelPricing("OpenAI", "gpt-5.4-mini");
+  it("uses the GPT 6.3 Astra flagship price", () => {
+    const pricing = getModelPricing("OpenAI", "gpt-6.3-astra");
 
-    expect(pricing?.inputPerMillion).toBe(0.75);
-    expect(pricing?.outputPerMillion).toBe(4.5);
-    expect(pricing?.cachedInputPerMillion).toBe(0.075);
+    expect(pricing?.inputPerMillion).toBe(8);
+    expect(pricing?.outputPerMillion).toBe(40);
+    expect(pricing?.cachedInputPerMillion).toBe(0.4);
     expect(pricing?.batchMultiplier).toBe(0.5);
   });
 
@@ -137,6 +137,17 @@ describe("Pricing catalog", () => {
     expect(pricing?.cachedInputPerMillion).toBe(0.2);
     expect(pricing?.cacheWritePerMillion).toBe(10);
     expect(pricing?.batchMultiplier).toBe(0.5);
+  });
+
+  it("uses Gemini 3.1 Pro Preview standard and long context prices", () => {
+    const pricing = getModelPricing("Google", "gemini-3.1-pro-preview");
+
+    expect(pricing?.inputPerMillion).toBe(2);
+    expect(pricing?.outputPerMillion).toBe(12);
+    expect(pricing?.longContextThresholdInputTokens).toBe(200_000);
+    expect(pricing?.longContextInputPerMillion).toBe(4);
+    expect(pricing?.longContextOutputPerMillion).toBe(18);
+    expect(pricing?.qualityTiers).toEqual({});
   });
 
   it("provides a source and check date for every catalog entry", () => {
