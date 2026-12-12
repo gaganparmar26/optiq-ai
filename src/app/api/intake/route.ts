@@ -2,19 +2,20 @@ import { NextResponse } from "next/server";
 import { aiIntakeResponseSchema } from "@/lib/ai-intake-schema";
 import { hashRequestIp, isServerSecurityConfigured } from "@/lib/server-security";
 import { supabaseAdminRpc } from "@/lib/supabase-admin";
+import {
+  calculateGeminiUsageUsd,
+  calculateIntakeReservationUsd,
+  GEMINI_INTAKE_MODEL,
+  GEMINI_MAX_OUTPUT_TOKENS,
+} from "@/lib/intake-budget";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_INPUT_LENGTH = 5000;
-const MAX_OUTPUT_TOKENS = 1024;
 const DAILY_LLM_SPEND_CAP_USD = 5;
 const IP_RATE_LIMIT = 10;
 const IP_RATE_WINDOW_SECONDS = 60;
-const INPUT_PRICE_PER_MILLION = 0.30;
-const OUTPUT_PRICE_PER_MILLION = 2.50;
-const RESERVATION_SAFETY_FACTOR = 2;
-
 const extractionPrompt = [
   "You extract LLM workload information from plain English.",
   "Return only valid JSON with a workloads array.",
@@ -33,38 +34,6 @@ type Reservation = {
   reason?: string;
   request_id?: string;
 };
-
-type Usage = {
-  promptTokenCount?: number;
-  candidatesTokenCount?: number;
-};
-
-function reserveAmount(prompt: string): number {
-  const inputTokenUpperBound = Buffer.byteLength(prompt, "utf8");
-  const upperBoundUsd =
-    (inputTokenUpperBound * INPUT_PRICE_PER_MILLION +
-      MAX_OUTPUT_TOKENS * OUTPUT_PRICE_PER_MILLION) /
-    1_000_000;
-
-  return Math.ceil(upperBoundUsd * RESERVATION_SAFETY_FACTOR * 100_000_000) /
-    100_000_000;
-}
-
-function actualUsageUsd(usage?: Usage): number | null {
-  if (
-    usage?.promptTokenCount === undefined ||
-    usage.candidatesTokenCount === undefined ||
-    !Number.isFinite(usage.promptTokenCount) ||
-    !Number.isFinite(usage.candidatesTokenCount)
-  ) {
-    return null;
-  }
-
-  return (
-    usage.promptTokenCount * INPUT_PRICE_PER_MILLION +
-    usage.candidatesTokenCount * OUTPUT_PRICE_PER_MILLION
-  ) / 1_000_000;
-}
 
 async function settle(requestId: string, actualUsd: number | null) {
   try {
@@ -159,7 +128,7 @@ export async function POST(request: Request) {
   try {
     reservation = await supabaseAdminRpc<Reservation>("optiq_reserve_ai_intake", {
       p_ip_hash: ipHash,
-      p_reserved_usd: reserveAmount(prompt),
+      p_reserved_usd: calculateIntakeReservationUsd(prompt),
       p_daily_cap_usd: DAILY_LLM_SPEND_CAP_USD,
       p_ip_limit: IP_RATE_LIMIT,
       p_window_seconds: IP_RATE_WINDOW_SECONDS
@@ -190,7 +159,7 @@ export async function POST(request: Request) {
 
   try {
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_INTAKE_MODEL}:generateContent",
       {
         method: "POST",
         headers: {
@@ -202,7 +171,7 @@ export async function POST(request: Request) {
           generationConfig: {
             responseMimeType: "application/json",
             temperature: 0.1,
-            maxOutputTokens: MAX_OUTPUT_TOKENS
+            maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS
           }
         }),
         signal: AbortSignal.timeout(60_000),
@@ -211,7 +180,7 @@ export async function POST(request: Request) {
     );
 
     const result = await response.json().catch(() => ({}));
-    actualUsd = actualUsageUsd(result.usageMetadata as Usage | undefined);
+    actualUsd = calculateGeminiUsageUsd(result.usageMetadata);
 
     if (!response.ok) {
       console.error("Gemini API error:", response.status, JSON.stringify(result).slice(0, 1200));
