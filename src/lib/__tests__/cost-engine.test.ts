@@ -81,8 +81,8 @@ describe("Cost engine", () => {
   it("does not stack batch and commitment discounts on batch traffic", () => {
     const result = calculateCatalogWorkloadCost({
       ...workload,
-      provider: "Anthropic",
-      model: "claude-opus-5-5",
+      provider: "Mistral",
+      model: "mistral-large-4-0",
       quality: "frontier",
       requests: 1,
       inputTokens: 1_000_000,
@@ -91,12 +91,12 @@ describe("Cost engine", () => {
     });
 
     expect(result).not.toBeNull();
-    expect(result!.currentMonthlyCost).toBeCloseTo(4);
+    expect(result!.currentMonthlyCost).toBeCloseTo(0.7);
     expect(result!.savingsBreakdown.modelDowngrade).toBe(0);
     expect(result!.savingsBreakdown.modelRouting).toBe(0);
-    expect(result!.savingsBreakdown.batchProcessing).toBeCloseTo(1);
-    expect(result!.savingsBreakdown.committedCapacity).toBeCloseTo(0.4);
-    expect(result!.optimizedMonthlyCost).toBeCloseTo(2.6);
+    expect(result!.savingsBreakdown.batchProcessing).toBeCloseTo(0.175);
+    expect(result!.savingsBreakdown.committedCapacity).toBeCloseTo(0.07);
+    expect(result!.optimizedMonthlyCost).toBeCloseTo(0.455);
   });
 
   it("reports prompt caching savings separately", () => {
@@ -117,8 +117,8 @@ describe("Cost engine", () => {
   it("reports batch and commitment savings separately", () => {
     const result = calculateCatalogWorkloadCost({
       ...workload,
-      provider: "Anthropic",
-      model: "claude-opus-5-5",
+      provider: "Mistral",
+      model: "mistral-large-4-0",
       quality: "frontier",
       requests: 1,
       inputTokens: 1_000_000,
@@ -127,15 +127,15 @@ describe("Cost engine", () => {
     });
 
     expect(result).not.toBeNull();
-    expect(result!.savingsBreakdown.batchProcessing).toBeCloseTo(1);
-    expect(result!.savingsBreakdown.committedCapacity).toBeCloseTo(0.4);
+    expect(result!.savingsBreakdown.batchProcessing).toBeCloseTo(0.175);
+    expect(result!.savingsBreakdown.committedCapacity).toBeCloseTo(0.07);
   });
 
   it("keeps total lever savings equal to total monthly savings", () => {
     const result = calculateCatalogWorkloadCost({
       ...workload,
-      provider: "Anthropic",
-      model: "claude-opus-5-5",
+      provider: "Mistral",
+      model: "mistral-large-4-0",
       quality: "frontier",
       requests: 1,
       inputTokens: 1_000_000,
