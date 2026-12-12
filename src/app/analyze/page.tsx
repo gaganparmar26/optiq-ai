@@ -53,7 +53,6 @@ const providers = [
   "Google Gemini",
   "Mistral",
   "DeepSeek",
-  "Groq",
   "Together AI",
 ];
 
