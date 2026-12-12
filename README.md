@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Optiq AI
 
-## Getting Started
+Optiq AI is a workload cost estimator for developers and small engineering teams using hosted LLM APIs. It turns a manually entered or plain English workload description into an editable workload form and estimates monthly token spend from a dated pricing catalog.
 
-First, run the development server:
+> **Project status:** active MVP development. AI intake, schema validation, browser persistence, deterministic base cost calculations, and the currently supported pricing levers are implemented. Model downgrade and routing calculations, verified benchmark profiles, persistent lead capture, the daily LLM spend cap, public report URLs, deployment, and Lighthouse verification are not complete yet.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Product preview
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Screenshots and a demo recording are pending. Add at least three real screenshots before submission:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Screenshot | File to add |
+|---|---|
+| Landing page | docs/screenshots/landing.png |
+| Workload intake | docs/screenshots/workload-intake.png |
+| Cost analysis results | docs/screenshots/results.png |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Demo video:** Pending recording.
 
-## Learn More
+## Run locally
 
-To learn more about Next.js, take a look at the following resources:
+### Requirements
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Node.js 22 or newer
+- npm
+- A Google Gemini API key for the optional AI intake feature
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Install
 
-## Deploy on Vercel
+    git clone https://github.com/gaganparmar26/optiq-ai.git
+    cd optiq-ai
+    npm ci
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Environment variables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Create .env.local in the project root:
+
+    GEMINI_API_KEY=your_gemini_api_key
+
+Keep this file private. It is ignored by Git. Never commit API keys or place them in browser code.
+
+AI intake uses the key on the server through src/app/api/intake/route.ts. The manual workload form and deterministic calculator can be used without the AI key.
+
+### Start the development server
+
+    npm run dev
+
+Open http://localhost:3000.
+
+### Quality checks
+
+    npm run lint
+    npx tsc --noEmit
+    npm run test
+    npm run build
+
+## Current functionality
+
+- Workload entry for OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Groq, and Together AI catalog entries.
+- Multiple workload rows and browser local storage persistence.
+- Plain English workload extraction through a server side Gemini endpoint.
+- Zod schema validation and manual entry fallback when AI intake fails.
+- Current input and output token cost calculation.
+- Supported prompt caching, batch, and committed capacity assumptions.
+- Per workload cost results and annualized savings display.
+- Vitest coverage for pricing, workload validation, cost calculations, and recommendation behavior.
+
+## Known limitations
+
+These are intentionally listed so estimates are not mistaken for verified production recommendations:
+
+- Model downgrade and intelligent routing savings are not included in the cost engine yet.
+- The benchmark profile list is empty, so no top model recommendation is currently asserted.
+- Cache behavior differs by provider. The current calculator does not model every provider's cache retention or storage fee.
+- The 20% committed capacity discount is an assignment assumption, not a live Meterline offer.
+- The AI endpoint has a process memory rate limit, but a persistent rate limit and a hard $5 daily provider spend cap still need to be implemented before public deployment.
+- Lead capture, transactional email, persistent report storage, public share URLs, and dynamic Open Graph images are pending.
+- No public production deployment or Lighthouse scores are claimed yet.
+
+## Architecture
+
+The Next.js App Router provides the landing page, workload interface, and server side AI intake route. TypeScript types and Zod schemas define workload boundaries. Cost calculation remains deterministic code in src/lib/cost-engine.ts; pricing data is stored in src/lib/pricing-catalog.ts; benchmark backed recommendations are isolated in src/lib/recommendation-engine.ts.
+
+See ARCHITECTURE.md for the current flow and known scale considerations.
+
+## Decisions and trade-offs
+
+1. **Next.js and TypeScript:** One application contains the landing page, analysis UI, and server route, while TypeScript keeps workload and pricing structures explicit.
+2. **AI only for intake:** The LLM extracts fields from prose. Pricing, cost calculations, and any future routing decisions remain deterministic and testable.
+3. **Manual fallback:** Users can enter workloads without configuring an AI key, so a provider outage does not block the calculator.
+4. **Dated pricing snapshots:** Each pricing record has a source and check date. This is easier to audit than silently treating prices as live, but it requires regular maintenance.
+5. **Conservative recommendations:** No benchmark profile means no quality equivalence claim. The app should show that evidence is unavailable rather than inventing a score.
+
+## Deployment
+
+**Production URL:** Not deployed yet.
+
+Deployment target and environment variables will be recorded here after the application has been deployed and verified.
+
+## Assignment documentation
+
+- ARCHITECTURE.md
+- BUILD_LOG.md
+- RETRO.md
+- TESTS.md
+- PRICING_SOURCES.md
+- MODEL_TIERS.md
+- PROMPTS.md
+- GTM.md
+- UNIT_ECONOMICS.md
+- CUSTOMER_CONVERSATIONS.md
+- LANDING_COPY.md
+- METRICS.md
