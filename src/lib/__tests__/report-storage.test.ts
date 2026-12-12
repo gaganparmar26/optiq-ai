@@ -5,6 +5,8 @@ import type { LeadCaptureInput } from "../report-schema";
 
 const { sqlMock } = vi.hoisted(() => ({ sqlMock: vi.fn() }));
 
+vi.mock("server-only", () => ({}));
+
 vi.mock("../neon", () => ({
   getNeonSql: () => sqlMock,
 }));
