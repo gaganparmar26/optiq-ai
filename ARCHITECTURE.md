@@ -44,8 +44,9 @@ The application does not use an LLM for pricing, cost calculations, or model rec
 3. The intake route enforces a maximum description length, calls Gemini using a server side environment variable, parses the returned JSON, and validates it with Zod.
 4. Extracted fields are placed into the same editable form as manual input. Values inferred by the model are listed for review. Unknown values remain blank and must be supplied by the visitor.
 5. The visitor submits the reviewed workload rows.
-6. The cost engine looks up the selected model and calculates input and output token costs, then applies only supported catalog levers according to the documented order.
-7. The results UI shows current spend, estimated optimized spend, monthly savings, annualized savings, applied levers, and available benchmark based alternatives.
+6. The cost engine looks up the selected model and calculates input and output token costs. It selects either a full model downgrade or an assumed 20% easy request routing scenario, never both for the same workload.
+7. Caching is applied only to regular traffic with a published cache price, batch discounts only to batch eligible traffic, and the assumed 20% committed capacity discount only to regular traffic. These traffic buckets are kept separate to avoid double counting.
+8. The results UI shows current spend, optimized spend, monthly and annual savings, per lever contributions, selected optimization strategy, and up to three cheaper alternatives whose documented task tier meets the quality requirement.
 
 Workloads are currently persisted in browser local storage. They are not saved to a server database.
 
@@ -76,13 +77,15 @@ The current rate limit is stored in process memory and is not shared between ser
 ## Current cost engine order
 
 1. Calculate list input and output token cost for the selected model.
-2. Split traffic into batch eligible and regular traffic.
-3. Apply prompt caching to the repeated input prefix on regular traffic only, where a supported cache price exists.
-4. Apply the batch multiplier to batch eligible traffic only.
-5. Apply the assumed 20% committed capacity discount to regular traffic only. Batch traffic is excluded so the same traffic does not receive both batch and commitment discounts.
-6. Sum the resulting regular and batch traffic costs.
+2. Find the lowest cost alternative whose documentation based task tier meets the visitor's quality requirement.
+3. Compare the full workload downgrade against a routing scenario that sends an assumed 20% of simple requests to an economical model. Choose only one strategy for the workload; the two strategies are never stacked.
+4. Split each selected model traffic segment into batch eligible and regular traffic.
+5. Apply prompt caching to the repeated input prefix on regular traffic only, and only when the provider has a supported cache token rate and the calculator can model its cost.
+6. Apply the batch multiplier to batch eligible traffic only.
+7. Apply the assumed 20% committed capacity discount to regular traffic only. Batch traffic is excluded so the same request does not receive both batch and commitment discounts.
+8. Sum the traffic segments. The savings breakdown records model downgrade or routing, caching, batch, and commitment savings as separate non overlapping contributions.
 
-Model downgrade and intelligent routing are not currently included in the optimized total. Benchmark backed recommendations are also unavailable because the benchmark profile list is empty.
+Quality tiers are qualitative placements based on provider documentation and explicit judgement, not independent numeric benchmark scores. The product does not claim that models are equivalent; users should evaluate candidates on their own task data.
 
 ## Scaling to 10,000 reports per day
 
