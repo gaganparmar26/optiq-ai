@@ -31,7 +31,8 @@ function getApplicationBaseUrl(request: Request): string {
 
 async function sendReportEmail(
   email: string,
-  reportUrl: string
+  reportUrl: string,
+  intent: "report" | "meterline_call" | "price_alert"
 ): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.EMAIL_FROM?.trim();
@@ -47,15 +48,29 @@ async function sendReportEmail(
     body: JSON.stringify({
       from,
       to: [email],
-      subject: "Your Optiq AI cost report",
+      subject:
+        intent === "price_alert"
+          ? "Your Optiq AI price update request"
+          : intent === "meterline_call"
+            ? "Your Optiq AI capacity review request"
+            : "Your Optiq AI cost report",
       text:
-        "Your Optiq AI report is ready. Open your report: " +
+        (intent === "price_alert"
+          ? "Your request for price drop updates has been saved with your workload report. Automatic price monitoring is not active yet."
+          : intent === "meterline_call"
+            ? "Your request for a Meterline capacity conversation has been saved with your workload report. This is not a confirmed meeting."
+            : "Your Optiq AI report is ready.") +
+        "\n\nOpen your report: " +
         reportUrl +
-        "\n\nThe report contains workload and savings information only. Your contact details are not included in the public report.",
+        "\n\nThe public report shows workload and cost information only. Your email and company details are stored privately.",
       html:
-        '<p>Your Optiq AI report is ready.</p>' +
+        (intent === "price_alert"
+          ? "<p>Your request for price drop updates has been saved. Automatic price monitoring is not active yet.</p>"
+          : intent === "meterline_call"
+            ? "<p>Your request for a Meterline capacity conversation has been saved. This is not a confirmed meeting.</p>"
+            : "<p>Your Optiq AI report is ready.</p>") +
         '<p><a href="' + reportUrl + '">View your cost report</a></p>' +
-        "<p>Your contact details are not included in the public report.</p>",
+        "<p>Your email and company details are stored privately and are not included in the public report.</p>",
     }),
     signal: AbortSignal.timeout(12_000),
     cache: "no-store",
@@ -204,7 +219,11 @@ export async function POST(request: Request) {
     let emailSent = false;
 
     try {
-      emailSent = await sendReportEmail(parsed.data.lead.email, reportUrl);
+      emailSent = await sendReportEmail(
+        parsed.data.lead.email,
+        reportUrl,
+        intent
+      );
     } catch (error) {
       console.error(
         "Report email delivery failed:",
