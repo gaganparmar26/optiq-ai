@@ -20,10 +20,14 @@ ChatGPT was used as a coding assistant for debugging, implementation planning, t
 
 ## 5. Self rating
 
-Complete these scores personally before submission. Use a score from 1 to 10 and add one sentence of evidence for each.
+I have left the scores open rather than assigning myself marks without the author's judgement. The score should reflect the work that was actually completed during the six day window, not the size of the feature list or the number of commits. A score of 1 means the skill was rarely demonstrated in this build; a score of 10 means it was demonstrated consistently and supported by concrete evidence. The evidence sentence should name one decision, implementation, test, user observation, or missed target. Avoid using the same example for every category.
 
-- Discipline: [author score] — [author reasoning]
-- Code quality: [author score] — [author reasoning]
-- Design sense: [author score] — [author reasoning]
-- Problem solving: [author score] — [author reasoning]
-- Product thinking: [author score] — [author reasoning]
+Before submitting, replace each bracketed field with a personal score from 1 to 10 and one specific sentence. The reviewer should be able to check the evidence against the repository or the build log.
+
+- **Discipline:** [score / 10] — [evidence from actual daily build log, issue tracking, and follow through]
+- **Code quality:** [score / 10] — [evidence from TypeScript structure, input validation, cost engine tests, security review, and known gaps]
+- **Design sense:** [score / 10] — [evidence from the real landing page and analyzer screens, responsive behaviour, and any Lighthouse or accessibility checks completed]
+- **Problem solving:** [score / 10] — [evidence from one concrete bug, the investigation, the fix, and the regression test]
+- **Product thinking:** [score / 10] — [evidence from one user problem, the trade off chosen, the report or lead flow, and any genuine customer feedback]
+
+Do not claim a Lighthouse score, customer insight, or test result unless it was actually measured. A lower score with a clear reason is more credible than a high score without evidence.
