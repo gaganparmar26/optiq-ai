@@ -5,7 +5,7 @@ const validResponse = {
   workloads: [
     {
       provider: "OpenAI",
-      model: "gpt-5.4-mini",
+      model: "gpt-6-luna",
       requests: 10000,
       inputTokens: 1200,
       outputTokens: 350,
