@@ -98,9 +98,6 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-3">
-            <a href="/analyze" className="hidden text-sm font-semibold text-[#242A35] transition hover:text-[#C17A50] sm:block">
-              Sign in
-            </a>
             <a href="/analyze" className="inline-flex items-center gap-2 rounded-full bg-[#242A35] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#343B46]">
               Get started <ArrowRight size={16} />
             </a>
@@ -310,16 +307,18 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#E6E1D9] bg-white px-5 py-10 sm:px-8">
+      <footer className="border-t border-[#DADCE0] bg-white px-5 py-10 sm:px-8">
         <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-between gap-6 sm:flex-row">
           <Logo />
           <p className="text-center text-xs text-slate-400">
             © 2026 Optiq AI. Built for smarter AI spending.
           </p>
-          <div className="flex gap-6 text-xs font-medium text-slate-500">
-            <a href="#features" className="hover:text-[#C17A50]">Features</a>
-            <a href="#how-it-works" className="hover:text-[#C17A50]">How it works</a>
-          </div>
+          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-6 text-xs font-medium text-slate-500">
+            <a href="#features" className="hover:text-[#1A73E8]">Features</a>
+            <a href="#how-it-works" className="hover:text-[#1A73E8]">How it works</a>
+            <Link href="/privacy" className="hover:text-[#1A73E8]">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-[#1A73E8]">Terms &amp; Conditions</Link>
+          </nav>
         </div>
       </footer>
     </main>
