@@ -60,7 +60,8 @@ const providers = [
   "Google Gemini",
   "Mistral",
   "DeepSeek",
-  "Llama",
+  "Groq",
+  "Together AI",
 ];
 
 function Logo() {
