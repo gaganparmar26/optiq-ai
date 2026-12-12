@@ -1,6 +1,6 @@
 import "server-only";
 
-import { supabaseAdminRequest } from "./supabase-admin";
+import { getNeonSql } from "./neon";
 import type { PublicReportPayload } from "./report-payload";
 
 const UUID_PATTERN =
@@ -15,13 +15,13 @@ export async function getPublicReport(
 ): Promise<PublicReportPayload | null> {
   if (!isPublicReportId(publicId)) return null;
 
-  const rows = await supabaseAdminRequest<
-    Array<{ public_payload: PublicReportPayload }>
-  >(
-    "optiq_reports?select=public_payload&public_id=eq." +
-      encodeURIComponent(publicId) +
-      "&limit=1"
-  );
+  const sql = getNeonSql();
+  const rows = (await sql`
+    select public_payload
+      from public.optiq_reports
+     where public_id = ${publicId}::uuid
+     limit 1
+  `) as Array<{ public_payload: PublicReportPayload }>;
 
   return rows[0]?.public_payload ?? null;
 }
