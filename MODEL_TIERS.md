@@ -24,7 +24,7 @@ The DeepSeek model count is an acknowledged provider coverage gap. It is safer t
 
 ## Task level qualitative map
 
-These are evaluation candidates, not machine enforced tier assignments. No model is automatically recommended until task specific benchmark evidence is added.
+These task specific tiers are used by the deterministic recommender. They are qualitative documentation based placements, not measured benchmark scores. Each placement is a judgement about intended capability and cost fit, and must be validated against the user's own evaluation set before a production model change.
 
 | Task | Higher capability candidates | Balanced candidates | Lower cost candidates | Evidence and judgment |
 |---|---|---|---|---|
