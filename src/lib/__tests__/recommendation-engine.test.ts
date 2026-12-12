@@ -65,7 +65,7 @@ describe("Model recommendation engine", () => {
     }, 100);
 
     expect(
-      recommendations.some((item) => item.model === "qwen/qwen3.6-27b")
+      recommendations.some((item) => item.model === "qwen/qwen3.8-27b")
     ).toBe(false);
   });
 
