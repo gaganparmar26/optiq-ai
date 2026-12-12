@@ -25,6 +25,6 @@ export function getNeonSql() {
 /** Lightweight connectivity check for health checks and smoke tests. */
 export async function checkNeonConnection(): Promise<boolean> {
   const sql = getNeonSql();
-  const rows = await sql`select 1 as connected`;
+  const rows = (await sql`select 1 as connected`) as Array<{ connected: number }>;
   return rows[0]?.connected === 1;
 }
