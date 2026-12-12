@@ -38,13 +38,13 @@ type Reservation = {
 async function settle(requestId: string, actualUsd: number | null) {
   try {
     const sql = getNeonSql();
-    const rows = await sql`
+    const rows = (await sql`
       select public.optiq_settle_ai_intake(
         ${requestId}::uuid,
         ${actualUsd}::numeric
       ) as result
-    `;
-    const result = rows[0]?.result as { settled: boolean; reason?: string } | undefined;
+    `) as Array<{ result: { settled: boolean; reason?: string } }>;
+    const result = rows[0]?.result;
 
     if (!result.settled) {
       console.error("Gemini budget settlement was not completed:", result.reason);
@@ -131,7 +131,7 @@ export async function POST(request: Request) {
   let reservation: Reservation;
   try {
     const sql = getNeonSql();
-    const rows = await sql`
+    const rows = (await sql`
       select public.optiq_reserve_ai_intake(
         ${ipHash}::text,
         ${calculateIntakeReservationUsd(prompt)}::numeric,
@@ -139,7 +139,7 @@ export async function POST(request: Request) {
         ${IP_RATE_LIMIT}::integer,
         ${IP_RATE_WINDOW_SECONDS}::integer
       ) as result
-    `;
+    `) as Array<{ result: Reservation }>;
     reservation = rows[0]?.result as Reservation;
   } catch (error) {
     console.error(
