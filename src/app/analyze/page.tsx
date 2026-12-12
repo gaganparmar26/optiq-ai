@@ -103,6 +103,14 @@ export default function AnalyzePage() {
     Array<{ id: number; fields: string[] }> | null
   >(null);
   const [results, setResults] = useState<ResultRow[] | null>(null);
+  const [leadEmail, setLeadEmail] = useState("");
+  const [leadCompany, setLeadCompany] = useState("");
+  const [leadRole, setLeadRole] = useState("");
+  const [leadSpendBand, setLeadSpendBand] = useState("not_sure");
+  const [leadLoading, setLeadLoading] = useState(false);
+  const [leadError, setLeadError] = useState("");
+  const [savedReportUrl, setSavedReportUrl] = useState("");
+  const [reportEmailSent, setReportEmailSent] = useState(false);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -132,11 +140,92 @@ export default function AnalyzePage() {
     field: keyof Workload,
     value: string
   ) {
+    setResults(null);
+    setSavedReportUrl("");
+    setLeadError("");
     setWorkloads((current) =>
       current.map((item) =>
         item.id === id ? { ...item, [field]: value } : item
       )
     );
+  }
+
+  async function saveReport(monthlySavings: number) {
+    setLeadError("");
+    setSavedReportUrl("");
+
+    if (!leadEmail.trim()) {
+      setLeadError("Enter your email address to save the report.");
+      return;
+    }
+
+    const reportWorkloads = workloads.map((item) => ({
+      provider: item.provider === "Google Gemini" ? "Google" : item.provider,
+      model: item.model.trim(),
+      requests: Number(item.requests),
+      inputTokens: Number(item.inputTokens),
+      outputTokens: Number(item.outputTokens),
+      task: item.task,
+      quality: item.quality,
+      repeatedPrefix: Number(item.repeatedPrefix),
+      batchShare: Number(item.batchShare),
+    }));
+
+    const intent =
+      monthlySavings > 1000
+        ? "meterline_call"
+        : monthlySavings < 50
+          ? "price_alert"
+          : "report";
+
+    setLeadLoading(true);
+    try {
+      const response = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          workloads: reportWorkloads,
+          lead: {
+            email: leadEmail.trim(),
+            companyName: leadCompany.trim(),
+            role: leadRole.trim(),
+            monthlySpendBand: leadSpendBand,
+            intent,
+          },
+        }),
+      });
+
+      const data: {
+        success?: boolean;
+        error?: string;
+        reportUrl?: string;
+        emailSent?: boolean;
+        message?: string;
+      } = await response.json();
+
+      if (!response.ok || !data.success || !data.reportUrl) {
+        throw new Error(data.error || "The report could not be saved.");
+      }
+
+      setSavedReportUrl(data.reportUrl);
+      setReportEmailSent(Boolean(data.emailSent));
+    } catch (error) {
+      setLeadError(
+        error instanceof Error ? error.message : "The report could not be saved."
+      );
+    } finally {
+      setLeadLoading(false);
+    }
+  }
+
+  async function copyReportLink() {
+    if (!savedReportUrl) return;
+
+    try {
+      await navigator.clipboard.writeText(savedReportUrl);
+    } catch {
+      setLeadError("Copy was blocked by the browser. Select the report link and copy it manually.");
+    }
   }
 
   function addWorkload() {
@@ -813,6 +902,152 @@ export default function AnalyzePage() {
                           </div>
                         </div>
                       ))}
+                    </div>
+
+                    <div className="mt-8 border-t border-[#E6E1D9] pt-6">
+                      {savings > 1000 ? (
+                        <div className="mb-5 border border-[#D9C7B6] bg-[#FCF8F4] p-4 sm:p-5">
+                          <p className="text-sm font-semibold text-[#242A35]">
+                            A larger workload may benefit from Meterline capacity.
+                          </p>
+                          <p className="mt-1 text-xs leading-6 text-[#777B83]">
+                            Your estimate is above $1,000 in monthly savings. Request a conversation about committed capacity. The 20% discount shown in this calculator is an assignment assumption, not a live offer.
+                          </p>
+                        </div>
+                      ) : savings < 50 ? (
+                        <div className="mb-5 border border-[#E6E1D9] bg-[#F7F8FA] p-4 sm:p-5">
+                          <p className="text-sm font-semibold text-[#242A35]">
+                            Your current setup looks fairly efficient.
+                          </p>
+                          <p className="mt-1 text-xs leading-6 text-[#777B83]">
+                            Estimated savings are below $50 per month. Rather than invent a larger opportunity, save this stack and receive a note when relevant model prices change.
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="mb-5">
+                          <p className="text-sm font-semibold text-[#242A35]">
+                            Save and share this report
+                          </p>
+                          <p className="mt-1 text-xs leading-6 text-[#777B83]">
+                            We will email you a public link. Your email and company details are stored privately and are not included in the shared report.
+                          </p>
+                        </div>
+                      )}
+
+                      <form
+                        className="grid gap-4 sm:grid-cols-2"
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void saveReport(savings);
+                        }}
+                      >
+                        <label className={labelClass}>
+                          Email address
+                          <input
+                            className={fieldClass}
+                            type="email"
+                            autoComplete="email"
+                            maxLength={254}
+                            required
+                            value={leadEmail}
+                            onChange={(event) => setLeadEmail(event.target.value)}
+                            placeholder="you@company.com"
+                          />
+                        </label>
+                        <label className={labelClass}>
+                          Company name (optional)
+                          <input
+                            className={fieldClass}
+                            type="text"
+                            maxLength={150}
+                            autoComplete="organization"
+                            value={leadCompany}
+                            onChange={(event) => setLeadCompany(event.target.value)}
+                            placeholder="Company"
+                          />
+                        </label>
+                        <label className={labelClass}>
+                          Your role (optional)
+                          <input
+                            className={fieldClass}
+                            type="text"
+                            maxLength={80}
+                            autoComplete="organization-title"
+                            value={leadRole}
+                            onChange={(event) => setLeadRole(event.target.value)}
+                            placeholder="Engineering lead, founder..."
+                          />
+                        </label>
+                        <label className={labelClass}>
+                          Monthly LLM spend (optional)
+                          <select
+                            className={fieldClass}
+                            value={leadSpendBand}
+                            onChange={(event) => setLeadSpendBand(event.target.value)}
+                          >
+                            <option value="not_sure">Prefer not to say</option>
+                            <option value="under_50">Under $50</option>
+                            <option value="50_250">$50 to $250</option>
+                            <option value="250_1000">$250 to $1,000</option>
+                            <option value="1000_5000">$1,000 to $5,000</option>
+                            <option value="5000_plus">$5,000 or more</option>
+                          </select>
+                        </label>
+
+                        <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
+                          <p className="max-w-xl text-xs leading-5 text-[#92949A]">
+                            By submitting, you ask Optiq AI to save this report and send the report email. We do not publish your email or company name.
+                          </p>
+                          <button
+                            type="submit"
+                            disabled={leadLoading || Boolean(savedReportUrl)}
+                            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#242A35] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#3A414D] disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {leadLoading
+                              ? "Saving report..."
+                              : savings > 1000
+                                ? "Save report and request a call"
+                                : savings < 50
+                                  ? "Email me when prices drop"
+                                  : "Email me my report"}
+                            <ArrowRight size={16} />
+                          </button>
+                        </div>
+                      </form>
+
+                      {leadError && (
+                        <p role="alert" className="mt-4 border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                          {leadError}
+                        </p>
+                      )}
+
+                      {savedReportUrl && (
+                        <div className="mt-5 border border-[#E6E1D9] bg-[#F7F8FA] p-4">
+                          <p className="text-sm font-semibold text-[#242A35]">
+                            Your report is saved.
+                          </p>
+                          <p className="mt-1 text-xs text-[#777B83]">
+                            {reportEmailSent
+                              ? "A copy has been sent to your email."
+                              : "Email delivery is not configured or is temporarily unavailable. Keep this public link."}
+                          </p>
+                          <a
+                            href={savedReportUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mt-3 block break-all text-sm font-medium text-[#A9653F] underline"
+                          >
+                            {savedReportUrl}
+                          </a>
+                          <button
+                            type="button"
+                            onClick={copyReportLink}
+                            className="mt-3 rounded-full border border-[#D9D3CA] px-4 py-2 text-xs font-semibold text-[#242A35] hover:bg-white"
+                          >
+                            Copy report link
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </>
                 );
