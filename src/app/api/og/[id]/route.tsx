@@ -3,10 +3,6 @@ import { formatUsd, getPublicReport } from "@/lib/public-reports";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const alt = "Optiq AI LLM cost report";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
-
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
@@ -117,6 +113,6 @@ export async function GET(_request: Request, { params }: RouteContext) {
         </div>
       </div>
     ),
-    { ...size }
+    { width: 1200, height: 630 }
   );
 }
