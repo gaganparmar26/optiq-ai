@@ -46,14 +46,14 @@ export async function checkPersistentRateLimit(
   windowSeconds: number
 ): Promise<RateLimitResult> {
   const sql = getNeonSql();
-  const rows = await sql`
+  const rows = (await sql`
     select public.optiq_check_ip_rate_limit(
       ${ipHash}::text,
       ${routeKey}::text,
       ${limit}::integer,
       ${windowSeconds}::integer
     ) as result
-  `;
+  `) as Array<{ result: RateLimitResult }>;
 
-  return rows[0]?.result as RateLimitResult;
+  return rows[0]?.result;
 }
