@@ -105,18 +105,20 @@ export default function AnalyzePage() {
   const [results, setResults] = useState<ResultRow[] | null>(null);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("optiq-workloads");
-      if (saved) {
-        const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setWorkloads(parsed as Workload[]);
+    queueMicrotask(() => {
+      try {
+        const saved = localStorage.getItem("optiq-workloads");
+        if (saved) {
+          const parsed: unknown = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setWorkloads(parsed as Workload[]);
+          }
         }
+      } catch {
+        localStorage.removeItem("optiq-workloads");
       }
-    } catch {
-      localStorage.removeItem("optiq-workloads");
-    }
-    setLoaded(true);
+      setLoaded(true);
+    });
   }, []);
 
   useEffect(() => {
