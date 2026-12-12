@@ -9,6 +9,7 @@ import {
   type CostWorkload,
   type ModelPricing,
 } from "../cost-engine";
+import { getModelPricing } from "../pricing-catalog";
 
 const workload: CostWorkload = {
   id: 1,
@@ -41,12 +42,14 @@ describe("Cost engine", () => {
       inputTokens: 1_000_000,
       outputTokens: 0,
     });
+
     expect(result).not.toBeNull();
     expect(result!.currentMonthlyCost).toBeCloseTo(0.25);
   });
 
   it("calculates input and output costs", () => {
     const result = calculateBaseCost(workload, pricing);
+
     expect(result.inputCost).toBeCloseTo(0.1);
     expect(result.outputCost).toBeCloseTo(0.1);
     expect(result.total).toBeCloseTo(0.2);
@@ -139,4 +142,39 @@ describe("Cost engine", () => {
     expect(totalBreakdown).toBeCloseTo(result!.monthlySavings);
   });
 
+  it("uses standard Claude Haiku pricing at exactly 100,000 input tokens", () => {
+    const pricing = getModelPricing("Anthropic", "claude-haiku-5-5");
+    expect(pricing).toBeDefined();
+
+    const result = calculateBaseCost(
+      {
+        ...workload,
+        requests: 1,
+        inputTokens: 100_000,
+        outputTokens: 10_000,
+      },
+      pricing!
+    );
+
+    expect(result.inputCost).toBeCloseTo(0.01);
+    expect(result.outputCost).toBeCloseTo(0.005);
+  });
+
+  it("uses the published Claude Haiku long context price above 100,000 input tokens", () => {
+    const pricing = getModelPricing("Anthropic", "claude-haiku-5-5");
+    expect(pricing).toBeDefined();
+
+    const result = calculateBaseCost(
+      {
+        ...workload,
+        requests: 1,
+        inputTokens: 100_001,
+        outputTokens: 10_000,
+      },
+      pricing!
+    );
+
+    expect(result.inputCost).toBeCloseTo(0.02500025);
+    expect(result.outputCost).toBeCloseTo(0.0125);
+  });
 });
