@@ -61,8 +61,28 @@ create table if not exists public.optiq_leads (
   company_name text,
   role text,
   monthly_spend_band text,
+  lead_intent text not null default 'report'
+    check (lead_intent in ('report', 'meterline_call', 'price_alert')),
   created_at timestamptz not null default now()
 );
+
+alter table public.optiq_leads
+  add column if not exists lead_intent text not null default 'report';
+
+do $
+begin
+  if not exists (
+    select 1
+      from pg_constraint
+     where conname = 'optiq_leads_lead_intent_check'
+       and conrelid = 'public.optiq_leads'::regclass
+  ) then
+    alter table public.optiq_leads
+      add constraint optiq_leads_lead_intent_check
+      check (lead_intent in ('report', 'meterline_call', 'price_alert'));
+  end if;
+end;
+$;
 
 create index if not exists optiq_leads_report_idx
   on public.optiq_leads (report_id, created_at desc);
@@ -204,9 +224,18 @@ begin
     return jsonb_build_object('settled', false, 'reason', 'already_settled');
   end if;
 
-  -- The caller passes the measured provider usage when available. If
-  -- usage metadata is missing, the full reservation is charged so the
-  -- daily cap remains conservative.
+  -- If measured usage is above the reservation, keep the reservation
+  -- locked for manual reconciliation instead of releasing budget early.
+  if p_actual_usd is not null and p_actual_usd > v_request.reserved_usd then
+    return jsonb_build_object(
+      'settled', false,
+      'reason', 'actual_exceeds_reservation',
+      'reserved_usd', v_request.reserved_usd,
+      'actual_usd', p_actual_usd
+    );
+  end if;
+
+  -- Missing usage metadata consumes the full reservation conservatively.
   v_final_actual := greatest(
     0,
     coalesce(p_actual_usd, v_request.reserved_usd)
@@ -281,3 +310,62 @@ grant execute on function public.optiq_settle_ai_intake(uuid, numeric) to servic
 grant execute on function public.optiq_check_ip_rate_limit(text, text, integer, integer) to service_role;
 
 -- Review the schema and run Supabase Advisors after applying it.
+
+
+-- Create the report and its private lead row in one transaction. The public
+-- payload is supplied by the server after recomputing costs; it must never
+-- contain the lead's email, company name, or role.
+create or replace function public.optiq_create_report_and_lead(
+  p_public_payload jsonb,
+  p_email text,
+  p_company_name text default null,
+  p_role text default null,
+  p_monthly_spend_band text default null,
+  p_lead_intent text default 'report'
+)
+returns uuid
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_public_id uuid;
+begin
+  if p_public_payload is null
+     or jsonb_typeof(p_public_payload) <> 'object'
+     or p_email is null
+     or length(p_email) > 254
+     or p_email !~* '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'
+     or p_lead_intent not in ('report', 'meterline_call', 'price_alert') then
+    raise exception 'Invalid report or lead payload';
+  end if;
+
+  insert into public.optiq_reports (public_payload)
+  values (p_public_payload)
+  returning public_id into v_public_id;
+
+  insert into public.optiq_leads (
+    report_id,
+    email,
+    company_name,
+    role,
+    monthly_spend_band,
+    lead_intent
+  )
+  values (
+    v_public_id,
+    lower(trim(p_email)),
+    nullif(trim(p_company_name), ''),
+    nullif(trim(p_role), ''),
+    nullif(trim(p_monthly_spend_band), ''),
+    p_lead_intent
+  );
+
+  return v_public_id;
+end;
+$$;
+
+revoke all on function public.optiq_create_report_and_lead(jsonb, text, text, text, text, text)
+  from public, anon, authenticated;
+grant execute on function public.optiq_create_report_and_lead(jsonb, text, text, text, text, text)
+  to service_role;
