@@ -174,7 +174,7 @@ describe("Cost engine", () => {
       pricing!
     );
 
-    expect(result.inputCost).toBeCloseTo(0.02500025);
-    expect(result.outputCost).toBeCloseTo(0.0125);
+    expect(result.inputCost).toBeCloseTo(0.0500005);
+    expect(result.outputCost).toBeCloseTo(0.025);
   });
 });
