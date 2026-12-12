@@ -4,7 +4,7 @@ import type { ValidatedWorkload } from "../workload-schema";
 
 const workload: ValidatedWorkload = {
   provider: "OpenAI",
-  model: "gpt-5.4-mini",
+  model: "gpt-6.3-astra",
   requests: 10_000,
   inputTokens: 1200,
   outputTokens: 350,
@@ -26,7 +26,7 @@ describe("Public report payload", () => {
     expect(report.createdAt).toBe("2026-12-12T12:00:00.000Z");
     expect(report.lines).toHaveLength(1);
     expect(report.lines[0].provider).toBe("OpenAI");
-    expect(report.lines[0].model).toBe("gpt-5.4-mini");
+    expect(report.lines[0].model).toBe("gpt-6.3-astra");
     expect(report.totals.currentMonthlyCost).toBeGreaterThan(0);
     expect(report.totals.optimizedMonthlyCost).toBeGreaterThanOrEqual(0);
     expect(report.totals.annualSavings).toBeCloseTo(
