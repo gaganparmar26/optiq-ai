@@ -7,14 +7,14 @@ Run the complete automated suite:
 
 ## Current automated test inventory
 
-The current suite contains 35 tests across five test files.
+The current suite contains 42 tests across five test files.
 
 ### src/lib/__tests__/cost-engine.test.ts
 
-13 cost engine tests:
+16 cost engine tests:
 
 1. Resolves the Google Gemini provider alias to Google pricing.
-2. Calculates input and output token costs.
+2. Calculates input and output costs.
 3. Calculates prompt caching savings.
 4. Includes cache writes and cache reads in the prompt caching estimate.
 5. Discounts only the eligible batch share.
@@ -24,10 +24,13 @@ The current suite contains 35 tests across five test files.
 9. Reports prompt caching savings separately.
 10. Reports batch and committed capacity savings separately.
 11. Verifies that the sum of lever savings equals total monthly savings.
-12. Uses standard Claude Haiku pricing at exactly 100,000 input tokens.
-13. Uses the published Claude Haiku long context price above 100,000 input tokens.
+12. Selects a cheaper documented balanced model for a good enough workload.
+13. Routes an assumed 20% easy request share when no cheaper balanced downgrade is available.
+14. Verifies model downgrade and routing are never applied to the same traffic.
+15. Uses standard Claude Haiku pricing at exactly 100,000 input tokens.
+16. Uses the published Claude Haiku long context price above 100,000 input tokens.
 
-Test 8 verifies that batch and regular traffic are separated before the commitment discount is applied.
+Test 8 verifies that batch and regular traffic are separated before the commitment discount is applied. Tests 12 to 14 cover model downgrade and routing strategy selection.
 
 ### src/lib/__tests__/pricing-catalog.test.ts
 
@@ -52,10 +55,14 @@ These tests verify the configured pricing snapshot. They do not replace manual r
 
 ### src/lib/__tests__/recommendation-engine.test.ts
 
-2 recommendation tests:
+6 recommendation tests:
 
-1. Does not invent recommendations when verified benchmark profiles are unavailable.
-2. Returns no recommendations for zero, negative, or invalid current cost.
+1. Returns no recommendations for invalid or zero current cost.
+2. Returns at most three cheaper frontier candidates with task tier evidence.
+3. Does not recommend economical models when the visitor selects good enough.
+4. Allows economical models when the visitor selects cheapest that works.
+5. Excludes preview models that have no task quality tier.
+6. Sorts recommendations by monthly cost ascending.
 
 ### src/lib/__tests__/workload-schema.test.ts
 
@@ -86,8 +93,7 @@ The GitHub Actions workflow runs:
 
 ## Known test gaps
 
-- The AI route does not yet have integration tests for provider timeouts, HTTP errors, or rate limiting.
+- The AI route does not yet have integration tests for provider timeouts, HTTP errors, or persistent rate limiting.
 - The hard $5 daily LLM spend cap is not implemented yet, so there is no spend cap test.
-- Model downgrade and routing are not part of the current cost engine, so there are no tests for those levers.
 - Lead capture, database persistence, email delivery, report privacy, and public share URLs are not implemented and therefore are not yet covered.
 - Browser level accessibility and responsive UI checks are not automated yet.
