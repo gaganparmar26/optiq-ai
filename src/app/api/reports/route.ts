@@ -6,7 +6,7 @@ import {
   hashRequestIp,
   isServerSecurityConfigured,
 } from "@/lib/server-security";
-import { supabaseAdminRpc } from "@/lib/supabase-admin";
+import { createReportAndLead } from "@/lib/report-storage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -199,17 +199,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const publicId = await supabaseAdminRpc<string>(
-      "optiq_create_report_and_lead",
-      {
-        p_public_payload: publicPayload,
-        p_email: parsed.data.lead.email,
-        p_company_name: parsed.data.lead.companyName || null,
-        p_role: parsed.data.lead.role || null,
-        p_monthly_spend_band: parsed.data.lead.monthlySpendBand || null,
-        p_lead_intent: intent,
-      }
-    );
+    const publicId = await createReportAndLead(publicPayload, parsed.data.lead);
 
     if (typeof publicId !== "string" || !/^[0-9a-f-]{36}$/i.test(publicId)) {
       throw new Error("The database returned an invalid public report ID.");
