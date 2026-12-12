@@ -1,15 +1,12 @@
-
 import type { ModelPricing } from "./cost-engine";
 
 /**
- * Provider pricing snapshot.
- * Every price is USD per 1 million tokens.
+ * Dated provider price snapshot.
+ * All token prices are USD per 1 million tokens.
  *
- * Important:
- * Cache write frequency is an application assumption.
- * It is not a provider published workload statistic.
- *
- * This is a dated snapshot, not a live pricing feed.
+ * cacheWriteFrequency is an explicit application assumption used to
+ * estimate how often repeated prefixes are written versus read.
+ * It is not a provider supplied statistic.
  */
 export type PricingCatalogEntry = ModelPricing & {
   sourceUrl: string;
@@ -21,9 +18,6 @@ export type PricingCatalogEntry = ModelPricing & {
 const CHECKED_AT = "2026-12-12";
 const ASSUMED_CACHE_WRITE_FREQUENCY = 10;
 
-/**
- * Main workload models.
- */
 export const PRICING_CATALOG: PricingCatalogEntry[] = [
   {
     provider: "OpenAI",
@@ -35,10 +29,10 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
     qualityTiers: {},
-    sourceUrl: "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+    sourceUrl: "https://developers.openai.com/api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Standard input and output rates. Batch API is 50% discounted. Cache miss frequency is modelled at 10% as an application assumption.",
+      "Standard text pricing. Batch is 50% of standard rates. Cache writes are priced at standard input rate; the 10% write frequency is an application assumption.",
   },
   {
     provider: "Anthropic",
@@ -53,7 +47,7 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
     sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Uses the 5 minute prompt cache write rate. The one hour write rate is higher. Batch API receives a 50% discount.",
+      "5 minute cache write price. One hour cache writes are 2x base input. Batch API is 50% discounted. The write frequency is an application assumption.",
   },
   {
     provider: "Google",
@@ -65,7 +59,7 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Standard paid text token rates. Caching savings are disabled because the current cost engine does not include cache storage duration charges.",
+      "Standard paid text token rates. Batch rates are 50% of standard. Context caching also incurs token-hour storage fees, which this calculator does not yet model, so caching savings are disabled.",
   },
   {
     provider: "Mistral",
@@ -77,7 +71,7 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
     sourceUrl: "https://docs.mistral.ai/inference/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Mistral Small 4. Official pricing does not list a cached input rate for this model. Batch API has a 50% discount.",
+      "Mistral Small 4. The published cached input field is not available for this model, so prompt caching savings are disabled. Batch endpoint support is documented.",
   },
   {
     provider: "DeepSeek",
@@ -91,7 +85,7 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Conservative peak rates. Off peak rates are lower. Cache miss frequency is an application assumption.",
+      "Conservative peak rate. Off peak rate is $0.15 input / $0.60 output and $0.003 per million cache hit tokens. Peak periods are defined by DeepSeek. The write frequency is an application assumption.",
   },
   {
     provider: "DeepSeek",
@@ -105,7 +99,7 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Conservative peak rates. Off peak rates are lower. Cache miss frequency is an application assumption.",
+      "Conservative peak rate. Off peak rate is $0.66 input / $1.98 output and $0.022 per million cache hit tokens. The write frequency is an application assumption.",
   },
   {
     provider: "Groq",
@@ -115,25 +109,27 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
     cachedInputPerMillion: 0.09,
     cacheWritePerMillion: 0.17,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
+    batchMultiplier: 0.5,
     qualityTiers: {},
     sourceUrl: "https://console.groq.com/docs/model/openai/gpt-oss-20b",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Groq hosted GPT OSS 20B pricing. Cache miss frequency is an application assumption.",
+      "Groq hosted OpenAI GPT OSS 20B. Batch API is 50% of synchronous pricing and does not stack with prompt caching. Cache write frequency is an application assumption.",
   },
   {
     provider: "Groq",
     model: "openai/gpt-oss-120b",
-    inputPerMillion: 0.15,
-    outputPerMillion: 0.6,
-    cachedInputPerMillion: 0.075,
-    cacheWritePerMillion: 0.15,
+    inputPerMillion: 0.33,
+    outputPerMillion: 0.71,
+    cachedInputPerMillion: 0.17,
+    cacheWritePerMillion: 0.33,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
+    batchMultiplier: 0.5,
     qualityTiers: {},
     sourceUrl: "https://console.groq.com/docs/model/openai/gpt-oss-120b",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Groq hosted GPT OSS 120B pricing. Cache miss frequency is an application assumption.",
+      "Groq hosted OpenAI GPT OSS 120B. Correct current listed rates are $0.33 input, $0.71 output, and $0.17 cached input. Batch API is 50% of synchronous pricing and does not stack with prompt caching.",
   },
   {
     provider: "Together AI",
@@ -147,7 +143,7 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
     sourceUrl: "https://www.together.ai/models/deepseek-v4-1-flash-1017",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Together AI hosted pricing. This is not the direct DeepSeek API price schedule.",
+      "Together AI serverless hosted DeepSeek V4.1 Flash. These are Together AI rates, not direct DeepSeek API rates. Cache miss frequency is an application assumption.",
   },
   {
     provider: "Together AI",
@@ -158,10 +154,10 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
     cacheWritePerMillion: 0.15,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     qualityTiers: {},
-    sourceUrl: "https://www.together.ai/pricing",
+    sourceUrl: "https://www.together.ai/models",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Together AI serverless pricing. Cache miss frequency is an application assumption.",
+      "Together AI serverless MiniMax M3.1 Flash. Cache miss frequency is an application assumption.",
   },
   {
     provider: "Together AI",
@@ -175,15 +171,13 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
     sourceUrl: "https://www.together.ai/models/glm-5-3-flash",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Together AI serverless pricing. Cache miss frequency is an application assumption.",
+      "Together AI serverless GLM 5.3 Flash. Cache miss frequency is an application assumption.",
   },
 ];
 
 /**
- * Additional models available for comparisons.
- *
- * Empty qualityTiers means no benchmark verified recommendation
- * is being claimed for these models yet.
+ * Additional comparison models.
+ * Empty qualityTiers deliberately prevents unsupported benchmark claims.
  */
 export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   // OpenAI
@@ -200,7 +194,7 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     sourceUrl: "https://developers.openai.com/api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Standard pricing. Uses the 30 minute cache write rate. Batch API pricing is discounted.",
+      "Standard text rates: $8 input / $40 output. The 30 minute cache write rate is $10 and cached input is $0.40. Batch/Flex rates are shown separately by OpenAI.",
   },
   {
     provider: "OpenAI",
@@ -215,7 +209,7 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     sourceUrl: "https://developers.openai.com/api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Standard pricing. Uses the 30 minute cache write rate. Batch API pricing is discounted.",
+      "Standard text rates: $2 input / $10 output. The 30 minute cache write rate is $2.50 and cached input is $0.10.",
   },
   {
     provider: "OpenAI",
@@ -230,7 +224,7 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     sourceUrl: "https://developers.openai.com/api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Standard pricing. Uses the 30 minute cache write rate. Batch API pricing is discounted.",
+      "Standard text rates: $0.10 input / $0.50 output. The 30 minute cache write rate is $0.125 and cached input is $0.01.",
   },
 
   // Anthropic
@@ -244,25 +238,30 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
     qualityTiers: {},
-    sourceUrl: "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Uses 5 minute prompt cache write pricing. One hour cache write is more expensive. Batch API is 50% discounted.",
+      "Standard price is $4 input / $20 output. Five minute cache writes are $5, one hour writes are $8, and cache hits are $0.20. Batch API is 50% discounted.",
   },
   {
     provider: "Anthropic",
     model: "claude-haiku-5-5",
-    inputPerMillion: 0.25,
-    outputPerMillion: 1.25,
-    cachedInputPerMillion: 0.025,
-    cacheWritePerMillion: 0.3125,
+    inputPerMillion: 0.1,
+    outputPerMillion: 0.5,
+    cachedInputPerMillion: 0.01,
+    cacheWritePerMillion: 0.125,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
+    longContextThresholdInputTokens: 100_000,
+    longContextInputPerMillion: 0.25,
+    longContextOutputPerMillion: 1.25,
+    longContextCachedInputPerMillion: 0.025,
+    longContextCacheWritePerMillion: 0.3125,
     batchMultiplier: 0.5,
     qualityTiers: {},
     sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Conservative long context price used for all requests. Actual price is $0.10/$0.50 up to 100,000 prompt tokens and $0.25/$1.25 above that. The current engine does not yet switch price at the threshold.",
+      "Standard rates apply up to 100,000 input tokens per request: $0.10/$0.50. Requests above 100,000 input tokens use $0.25/$1.25, $0.025 cache reads, and $0.3125 five minute cache writes. This calculator selects the price using average input tokens per request.",
   },
 
   // Google
@@ -276,20 +275,7 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Standard paid text pricing. Context cache storage costs are not included in the current engine.",
-  },
-  {
-    provider: "Google",
-    model: "gemini-3.6-flash",
-    inputPerMillion: 0.75,
-    outputPerMillion: 3.75,
-    batchMultiplier: 0.5,
-    qualityTiers: {},
-    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
-    checkedAt: CHECKED_AT,
-    priceValidThrough: "2026-12-31",
-    pricingNotes:
-      "Standard pricing snapshot. Recheck the rate from January 1, 2027.",
+      "Standard paid text rates are $0.30 input / $2.50 output. Batch rates are $0.15 / $1.25. Context caching storage fees are not included, so caching savings are disabled.",
   },
   {
     provider: "Google",
@@ -302,10 +288,22 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     checkedAt: CHECKED_AT,
     priceValidThrough: "2026-12-31",
     pricingNotes:
-      "Standard rate through December 31, 2026. From January 1, 2027, standard pricing becomes $1.50 input and $7.50 output per MTok. Context cache storage fees are not included.",
+      "Standard rate through December 31, 2026: $0.75 input / $3.75 output. From January 1, 2027 the standard rates become $1.50 / $7.50. Context cache storage fees are not included.",
   },
 
   // Mistral
+  {
+    provider: "Mistral",
+    model: "mistral-medium-3-5",
+    inputPerMillion: 1.5,
+    outputPerMillion: 7.5,
+    batchMultiplier: 0.5,
+    qualityTiers: {},
+    sourceUrl: "https://docs.mistral.ai/models/model-cards/mistral-medium-3-5-26-04",
+    checkedAt: CHECKED_AT,
+    pricingNotes:
+      "Mistral Medium 3.5 model card lists $1.50 input / $7.50 output per million tokens. The model card documents batching.",
+  },
   {
     provider: "Mistral",
     model: "mistral-large-4-0",
@@ -319,7 +317,31 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     sourceUrl: "https://docs.mistral.ai/inference/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Mistral Large 4 API model ID. Cache miss frequency is an application assumption. Batch API is 50% discounted.",
+      "Mistral Large 4: $0.70 input / $2.10 output / $0.07 cached input. Cache write frequency is an application assumption.",
+  },
+  {
+    provider: "Mistral",
+    model: "ministral-14b-2512",
+    inputPerMillion: 0.2,
+    outputPerMillion: 0.2,
+    batchMultiplier: 0.5,
+    qualityTiers: {},
+    sourceUrl: "https://docs.mistral.ai/models/model-cards/ministral-3-14b-25-12",
+    checkedAt: CHECKED_AT,
+    pricingNotes:
+      "Ministral 3 14B official model card lists $0.20 input / $0.20 output. Cached input pricing is not published.",
+  },
+  {
+    provider: "Mistral",
+    model: "ministral-8b-2512",
+    inputPerMillion: 0.15,
+    outputPerMillion: 0.15,
+    batchMultiplier: 0.5,
+    qualityTiers: {},
+    sourceUrl: "https://docs.mistral.ai/models/model-cards/ministral-3-8b-25-12",
+    checkedAt: CHECKED_AT,
+    pricingNotes:
+      "Ministral 3 8B official model card lists $0.15 input / $0.15 output. Cached input pricing is not published.",
   },
   {
     provider: "Mistral",
@@ -328,16 +350,18 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     outputPerMillion: 0.1,
     batchMultiplier: 0.5,
     qualityTiers: {},
-    sourceUrl: "https://docs.mistral.ai/models/ministral-3-3b-25-12",
+    sourceUrl: "https://docs.mistral.ai/models/model-cards/ministral-3-3b-25-12",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Smallest Ministral 3 model. Batch API is discounted by 50%.",
+      "Ministral 3 3B official model card lists $0.10 input / $0.10 output. Cached input pricing is not published.",
   },
 ];
 
 const MODEL_ID_ALIASES: Record<string, string> = {
   "mistral-small-4": "mistral-small-2603",
   "mistral-large-4": "mistral-large-4-0",
+  "ministral-3-14b-2512": "ministral-14b-2512",
+  "ministral-3-8b-2512": "ministral-8b-2512",
 };
 
 export function getModelPricing(
