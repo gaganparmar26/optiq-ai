@@ -67,6 +67,10 @@ const MODEL_TASK_TIERS: Record<string, Partial<Record<TaskType, QualityTier>>> =
   "gemini-3.1-flash-lite": {
     chat: "economical", classification: "economical", summarisation: "economical",
   },
+  "mistral-medium-3-5": {
+    chat: "frontier", classification: "balanced", summarisation: "frontier",
+    code: "frontier", rag: "frontier", agentic: "frontier",
+  },
   "mistral-large-4-0": {
     chat: "frontier", classification: "balanced", summarisation: "frontier",
     code: "frontier", rag: "frontier", agentic: "frontier",
@@ -446,6 +450,18 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   },
 
   // Mistral
+  {
+    provider: "Mistral",
+    model: "mistral-medium-3-5",
+    qualityTiers: MODEL_TASK_TIERS["mistral-medium-3-5"],
+    inputPerMillion: 1.5,
+    outputPerMillion: 7.5,
+    batchMultiplier: 0.5,
+    sourceUrl: "https://docs.mistral.ai/models/model-cards/mistral-medium-3-5-26-04",
+    checkedAt: CHECKED_AT,
+    pricingNotes:
+      "Mistral Medium 3.5 official model card lists $1.50 input / $7.50 output per MTok. The provider describes it as a frontier-class model for demanding coding and agentic work. Batch multiplier follows Mistral's documented 50% discount.",
+  },
   {
     provider: "Mistral",
     model: "mistral-large-4-0",
