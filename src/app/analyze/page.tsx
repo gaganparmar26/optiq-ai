@@ -688,9 +688,58 @@ export default function AnalyzePage() {
                       </div>
                     </div>
 
-                    <p className="mt-3 text-xs text-[#92949A]">
-                      Estimates use catalog pricing and the supported caching, batch, and committed capacity assumptions. Model downgrade and routing savings are not included yet.
+                    <p className="mt-3 text-xs leading-6 text-[#92949A]">
+                      Estimates use the dated pricing catalog. Model tiers are qualitative provider documentation based placements, not independent benchmark scores. Routing assumes 20% of requests are simple enough for a smaller model and must be validated on your own evaluation set.
                     </p>
+
+                    <div className="mt-7 border-t border-[#E6E1D9] pt-5">
+                      <h3 className="text-sm font-semibold text-[#242A35]">
+                        Where the estimated savings come from
+                      </h3>
+                      {(() => {
+                        const leverRows = [
+                          { key: "modelDowngrade" as const, label: "Model downgrade" },
+                          { key: "promptCaching" as const, label: "Prompt caching" },
+                          { key: "batchProcessing" as const, label: "Batch processing" },
+                          { key: "modelRouting" as const, label: "Intelligent routing" },
+                          { key: "committedCapacity" as const, label: "Committed capacity (assumed 20%)" },
+                        ];
+                        const totals = leverRows.map((lever) => ({
+                          ...lever,
+                          value: results.reduce(
+                            (sum, item) => sum + item.result.savingsBreakdown[lever.key],
+                            0
+                          ),
+                        }));
+                        const total = totals.reduce((sum, item) => sum + item.value, 0);
+
+                        return (
+                          <div className="mt-4 space-y-4">
+                            {totals.map((lever) => (
+                              <div key={lever.key}>
+                                <div className="mb-1 flex items-center justify-between gap-3 text-xs">
+                                  <span className="text-[#62666E]">{lever.label}</span>
+                                  <span className="font-semibold tabular-nums text-[#242A35]">
+                                    {money(lever.value)}
+                                  </span>
+                                </div>
+                                <div className="h-2 overflow-hidden bg-[#F0EEE9]">
+                                  <div
+                                    className="h-full bg-[#C17A50]"
+                                    style={{
+                                      width: total > 0 ? String((lever.value / total) * 100) + "%" : "0%",
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                            <p className="text-xs text-[#92949A]">
+                              The bar chart allocates the calculated savings to each non overlapping lever. Routing and full model downgrade are alternatives and are never applied to the same traffic.
+                            </p>
+                          </div>
+                        );
+                      })()}
+                    </div>
 
                     <div className="mt-6 space-y-4">
                       {results.map((item) => (
@@ -702,11 +751,23 @@ export default function AnalyzePage() {
                             {item.provider} · {item.model}
                           </p>
                           <p className="mt-1 text-sm text-[#777B83]">
-                            Current: {money(item.result.currentMonthlyCost)} · Optimized: {money(item.result.optimizedMonthlyCost)}
+                            Current: {money(item.result.currentMonthlyCost)} · Optimized: {money(item.result.optimizedMonthlyCost)} · Savings: {money(item.result.monthlySavings)}
                           </p>
                           <p className="mt-1 text-xs text-[#92949A]">
                             Applied: {item.result.appliedLevers.join(", ") || "No applicable optimization levers"}
                           </p>
+                          {item.result.selectedOptimization && (
+                            <div className="mt-3 border-l-2 border-[#C17A50] bg-[#F7F8FA] p-3">
+                              <p className="text-xs font-semibold text-[#242A35]">
+                                {item.result.selectedOptimization.type === "downgrade"
+                                  ? "Lowest cost documented quality tier"
+                                  : "Routing scenario: 20% of simple requests"}
+                              </p>
+                              <p className="mt-1 text-xs text-[#62666E]">
+                                {item.result.selectedOptimization.provider} · {item.result.selectedOptimization.model} · {item.result.selectedOptimization.qualityTier}
+                              </p>
+                            </div>
+                          )}
 
                           <div className="mt-4">
                             <p className="text-xs font-semibold uppercase tracking-wide text-[#C17A50]">
@@ -723,8 +784,14 @@ export default function AnalyzePage() {
                                       <p className="font-medium text-[#242A35]">
                                         {option.provider} · {option.model}
                                       </p>
-                                      <p className="text-xs text-[#777B83]">
-                                        Benchmark score: {option.qualityScore}/10
+                                      <p className="text-xs font-medium capitalize text-[#777B83]">
+                                        Quality tier: {option.qualityTier}
+                                      </p>
+                                      <p className="mt-1 max-w-xl text-xs leading-5 text-[#777B83]">
+                                        {option.reason}
+                                      </p>
+                                      <p className="mt-1 max-w-xl text-xs leading-5 text-[#92949A]">
+                                        Trade off: {option.tradeoff}
                                       </p>
                                     </div>
                                     <div className="text-right">
@@ -740,7 +807,7 @@ export default function AnalyzePage() {
                               </div>
                             ) : (
                               <p className="mt-2 text-xs leading-5 text-[#777B83]">
-                                No verified task level benchmark match is available yet. Recommendations will appear when comparable benchmark data is added.
+                                No cheaper model with a documented task quality tier is available for this workload and quality requirement. Keep the current model or evaluate another provider yourself.
                               </p>
                             )}
                           </div>
