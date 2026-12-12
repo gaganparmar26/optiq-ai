@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 
 import {
@@ -14,18 +13,29 @@ describe("Pricing catalog", () => {
     expect(pricing?.inputPerMillion).toBe(0.1);
     expect(pricing?.outputPerMillion).toBe(0.5);
     expect(pricing?.cachedInputPerMillion).toBe(0.01);
+    expect(pricing?.cacheWritePerMillion).toBe(0.125);
     expect(pricing?.batchMultiplier).toBe(0.5);
   });
 
-  it("uses the official Groq GPT OSS 120B pricing", () => {
+  it("uses the current Groq GPT OSS 120B rates", () => {
     const pricing = getModelPricing("Groq", "openai/gpt-oss-120b");
 
-    expect(pricing?.inputPerMillion).toBe(0.15);
-    expect(pricing?.outputPerMillion).toBe(0.6);
-    expect(pricing?.cachedInputPerMillion).toBe(0.075);
+    expect(pricing?.inputPerMillion).toBe(0.33);
+    expect(pricing?.outputPerMillion).toBe(0.71);
+    expect(pricing?.cachedInputPerMillion).toBe(0.17);
+    expect(pricing?.batchMultiplier).toBe(0.5);
   });
 
-  it("uses the standard GPT 5.4 mini price", () => {
+  it("uses the current Groq GPT OSS 20B rates", () => {
+    const pricing = getModelPricing("Groq", "openai/gpt-oss-20b");
+
+    expect(pricing?.inputPerMillion).toBe(0.17);
+    expect(pricing?.outputPerMillion).toBe(0.36);
+    expect(pricing?.cachedInputPerMillion).toBe(0.09);
+    expect(pricing?.batchMultiplier).toBe(0.5);
+  });
+
+  it("uses the standard GPT 5.4 Mini price", () => {
     const pricing = getModelPricing("OpenAI", "gpt-5.4-mini");
 
     expect(pricing?.inputPerMillion).toBe(0.75);
@@ -41,26 +51,31 @@ describe("Pricing catalog", () => {
     );
 
     expect(pricing?.inputPerMillion).toBe(0.25);
+    expect(pricing?.outputPerMillion).toBe(1.5);
   });
 
   it("supports the older Mistral Small model name", () => {
     const pricing = getModelPricing("Mistral", "mistral-small-4");
 
     expect(pricing?.model).toBe("mistral-small-2603");
+    expect(pricing?.cachedInputPerMillion).toBeUndefined();
   });
 
   it("supports the older Mistral Large model name", () => {
     const pricing = getModelPricing("Mistral", "mistral-large-4");
 
     expect(pricing?.model).toBe("mistral-large-4-0");
+    expect(pricing?.cachedInputPerMillion).toBe(0.07);
   });
 
-  it("uses official Ministral 3B pricing", () => {
-    const pricing = getModelPricing("Mistral", "ministral-3b-2512");
+  it("uses official Ministral 3B, 8B, and 14B model identifiers", () => {
+    const model3b = getModelPricing("Mistral", "ministral-3b-2512");
+    const model8b = getModelPricing("Mistral", "ministral-8b-2512");
+    const model14b = getModelPricing("Mistral", "ministral-14b-2512");
 
-    expect(pricing?.inputPerMillion).toBe(0.1);
-    expect(pricing?.outputPerMillion).toBe(0.1);
-    expect(pricing?.batchMultiplier).toBe(0.5);
+    expect(model3b?.inputPerMillion).toBe(0.1);
+    expect(model8b?.inputPerMillion).toBe(0.15);
+    expect(model14b?.inputPerMillion).toBe(0.2);
   });
 
   it("records Gemini 3.8 Flash price validity", () => {
@@ -69,7 +84,17 @@ describe("Pricing catalog", () => {
     expect(pricing?.priceValidThrough).toBe("2026-12-31");
   });
 
-  it("provides an official source and check date for every model", () => {
+  it("uses standard and long context Claude Haiku 5.5 rates", () => {
+    const pricing = getModelPricing("Anthropic", "claude-haiku-5-5");
+
+    expect(pricing?.inputPerMillion).toBe(0.1);
+    expect(pricing?.outputPerMillion).toBe(0.5);
+    expect(pricing?.longContextThresholdInputTokens).toBe(100_000);
+    expect(pricing?.longContextInputPerMillion).toBe(0.25);
+    expect(pricing?.longContextOutputPerMillion).toBe(1.25);
+  });
+
+  it("provides a source and check date for every catalog entry", () => {
     const allModels = [
       ...PRICING_CATALOG,
       ...BENCHMARK_MODEL_PRICING,
