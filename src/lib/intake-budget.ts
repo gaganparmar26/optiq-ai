@@ -7,6 +7,7 @@ export const GEMINI_RESERVATION_SAFETY_FACTOR = 2;
 export type GeminiUsage = {
   promptTokenCount?: number;
   candidatesTokenCount?: number;
+  thoughtsTokenCount?: number;
 };
 
 export function calculateIntakeReservationUsd(prompt: string): number {
@@ -30,14 +31,20 @@ export function calculateGeminiUsageUsd(
     usage?.promptTokenCount === undefined ||
     usage.candidatesTokenCount === undefined ||
     !Number.isFinite(usage.promptTokenCount) ||
-    !Number.isFinite(usage.candidatesTokenCount)
+    !Number.isFinite(usage.candidatesTokenCount) ||
+    (usage.thoughtsTokenCount !== undefined &&
+      !Number.isFinite(usage.thoughtsTokenCount))
   ) {
     return null;
   }
 
+  const billableOutputTokens =
+    Math.max(0, usage.candidatesTokenCount) +
+    Math.max(0, usage.thoughtsTokenCount ?? 0);
+
   return (
     (Math.max(0, usage.promptTokenCount) * GEMINI_INPUT_USD_PER_MILLION +
-      Math.max(0, usage.candidatesTokenCount) * GEMINI_OUTPUT_USD_PER_MILLION) /
+      billableOutputTokens * GEMINI_OUTPUT_USD_PER_MILLION) /
     1_000_000
   );
 }
