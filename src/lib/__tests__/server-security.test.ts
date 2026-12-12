@@ -4,6 +4,8 @@ import {
   isServerSecurityConfigured,
 } from "../server-security";
 
+vi.mock("server-only", () => ({}));
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });
