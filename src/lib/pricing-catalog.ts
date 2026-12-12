@@ -427,6 +427,7 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "Groq",
     model: "qwen/qwen3.6-27b",
+    qualityTiers: {},
     inputPerMillion: 0.6,
     outputPerMillion: 3,
     sourceUrl: "https://console.groq.com/docs/models",
