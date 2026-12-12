@@ -4,7 +4,7 @@ Optiq AI estimates the monthly cost of real LLM workloads and shows where model 
 
 ## Current status
 
-The main analysis flow, Gemini intake, deterministic calculator, task based model alternatives, contribution breakdown, server side report calculation, and dynamic report metadata are in the repository. The Neon database foundation and schema are now included. The intake and report API routes are being migrated from the legacy Supabase implementation in the next implementation steps. A production deployment, screenshots, demo recording, Lighthouse audit, live price alert job, and the three required customer conversations have not been completed.
+The main analysis flow, Gemini intake, deterministic calculator, task based model alternatives, contribution breakdown, server side report calculation, and dynamic report metadata are in the repository. The Neon database foundation and both API route migrations are included. A production deployment, screenshots, demo recording, Lighthouse audit, live price alert job, and the three required customer conversations have not been completed.
 
 ## Run locally
 
@@ -20,7 +20,7 @@ Create the Optiq AI project in Neon and use the `optiq_ai` database in the Singa
 
 Apply the SQL in `neon/schema.sql` once in the Neon SQL Editor. It creates the private report and lead tables, IP rate limit table, daily Gemini budget table, and atomic database functions used by the server routes.
 
-The server only Neon client is in `src/lib/neon.ts`. The AI intake endpoint and persistent rate limiter now use Neon. Report creation is the remaining API route migration step; its report and lead persistence still uses the legacy Supabase helper until Step 3. Do not configure the app to use an unrelated Supabase project.
+The server only Neon client is in `src/lib/neon.ts`. The AI intake endpoint, persistent rate limiter, and report creation endpoint use Neon. Report creation calls a PostgreSQL function that saves public report data and private lead details atomically. The application no longer depends on Supabase.
 
 ### Configure environment variables
 
@@ -35,7 +35,7 @@ Copy `.env.example` to `.env.local` and fill in the values:
 
 Keep `.env.local` private. Generate a new random value for `RATE_LIMIT_HASH_SECRET`; do not reuse a password or an API key. Resend is optional.
 
-The manual workload form and calculator work without external credentials. AI intake and report saving will become Neon backed after the API route migration is complete. In production, set `APP_BASE_URL` to the deployed HTTPS origin.
+The manual workload form and calculator work without external credentials. AI intake and report saving require Neon configuration. In production, set `APP_BASE_URL` to the deployed HTTPS origin.
 
 ### Start the application
 
@@ -83,7 +83,7 @@ The submission still needs three real screenshots and a short demo recording. Ca
 
 **Production URL:** Not deployed yet.
 
-Before launch, configure the Neon database and Resend sender, complete the API route migration, set production environment variables, deploy the app, and record mobile Lighthouse results. No deployment URL or Lighthouse score is claimed in this repository.
+Before launch, configure the Neon database and Resend sender, set production environment variables, deploy the app, and record mobile Lighthouse results. No deployment URL or Lighthouse score is claimed in this repository.
 
 ## Five implementation decisions
 
