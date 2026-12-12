@@ -14,7 +14,7 @@ import { getModelPricing } from "../pricing-catalog";
 const workload: CostWorkload = {
   id: 1,
   provider: "OpenAI",
-  model: "gpt-5.4-mini",
+  model: "gpt-6.3-astra",
   requests: 100,
   inputTokens: 1000,
   outputTokens: 500,
