@@ -23,6 +23,21 @@ export type ModelPricing = {
   cacheWriteFrequency?: number;
   batchMultiplier?: number;
   qualityTiers: Partial<Record<TaskType, number>>;
+
+  /**
+   * Optional per-request prompt length threshold for providers that
+   * publish different prices above a context threshold.
+   *
+   * The current workload form records average input tokens, so this
+   * estimate selects the applicable rate using that average. Mixed
+   * workloads that straddle the threshold need a distribution field
+   * before their billing can be modelled exactly.
+   */
+  longContextThresholdInputTokens?: number;
+  longContextInputPerMillion?: number;
+  longContextOutputPerMillion?: number;
+  longContextCachedInputPerMillion?: number;
+  longContextCacheWritePerMillion?: number;
 };
 
 export type CostWorkload = {
@@ -52,19 +67,49 @@ function safeShare(value: number): number {
   return Math.min(100, Math.max(0, value)) / 100;
 }
 
+function resolvePricingForWorkload(
+  workload: CostWorkload,
+  pricing: ModelPricing
+): ModelPricing {
+  const threshold = pricing.longContextThresholdInputTokens;
+
+  if (
+    threshold === undefined ||
+    !Number.isFinite(threshold) ||
+    workload.inputTokens <= threshold
+  ) {
+    return pricing;
+  }
+
+  return {
+    ...pricing,
+    inputPerMillion:
+      pricing.longContextInputPerMillion ?? pricing.inputPerMillion,
+    outputPerMillion:
+      pricing.longContextOutputPerMillion ?? pricing.outputPerMillion,
+    cachedInputPerMillion:
+      pricing.longContextCachedInputPerMillion ??
+      pricing.cachedInputPerMillion,
+    cacheWritePerMillion:
+      pricing.longContextCacheWritePerMillion ??
+      pricing.cacheWritePerMillion,
+  };
+}
+
 export function calculateBaseCost(
   workload: CostWorkload,
   pricing: ModelPricing
 ): CostBreakdown {
+  const effectivePricing = resolvePricingForWorkload(workload, pricing);
   const requests = Math.max(0, workload.requests);
   const inputTokens = Math.max(0, workload.inputTokens);
   const outputTokens = Math.max(0, workload.outputTokens);
 
   const inputCost =
-    (requests * inputTokens * pricing.inputPerMillion) / 1_000_000;
+    (requests * inputTokens * effectivePricing.inputPerMillion) / 1_000_000;
 
   const outputCost =
-    (requests * outputTokens * pricing.outputPerMillion) / 1_000_000;
+    (requests * outputTokens * effectivePricing.outputPerMillion) / 1_000_000;
 
   return {
     inputCost,
@@ -94,15 +139,19 @@ export function calculateCachedInputCost(
   const uncachedPortion = totalInputCost - cachedPortion;
 
   if (cacheWritePrice === undefined) {
-    return uncachedPortion +
-      cachedPortion * (cachedInputPrice / standardInputPrice);
+    return (
+      uncachedPortion +
+      cachedPortion * (cachedInputPrice / standardInputPrice)
+    );
   }
 
   const writeFrequency = safeShare(cacheWriteFrequency);
   const readFrequency = 1 - writeFrequency;
-  const readCost = cachedPortion * readFrequency *
+  const readCost =
+    cachedPortion * readFrequency *
     (cachedInputPrice / standardInputPrice);
-  const writeCost = cachedPortion * writeFrequency *
+  const writeCost =
+    cachedPortion * writeFrequency *
     (cacheWritePrice / standardInputPrice);
 
   return uncachedPortion + readCost + writeCost;
@@ -147,10 +196,11 @@ export type WorkloadCostResult = {
 export function calculateCatalogWorkloadCost(
   workload: CostWorkload
 ): WorkloadCostResult | null {
-  const pricing = getModelPricing(workload.provider, workload.model);
+  const catalogPricing = getModelPricing(workload.provider, workload.model);
 
-  if (!pricing) return null;
+  if (!catalogPricing) return null;
 
+  const pricing = resolvePricingForWorkload(workload, catalogPricing);
   const base = calculateBaseCost(workload, pricing);
   const batchShare = safeShare(workload.batchShare);
 
@@ -167,7 +217,8 @@ export function calculateCatalogWorkloadCost(
   let committedCapacitySavings = 0;
   const appliedLevers: string[] = [];
 
-  // Prompt caching applies only to regular traffic, never batch traffic.
+  // Prompt caching is applied only to regular traffic. The assumed write
+  // frequency is an application assumption, not a provider metric.
   if (
     pricing.cachedInputPerMillion !== undefined &&
     safeShare(workload.repeatedPrefix) > 0
@@ -181,13 +232,16 @@ export function calculateCatalogWorkloadCost(
       pricing.cacheWriteFrequency ?? 10
     );
 
-    promptCachingSavings = Math.max(0, regularInputCost - optimizedRegularInput);
+    promptCachingSavings = Math.max(
+      0,
+      regularInputCost - optimizedRegularInput
+    );
     if (promptCachingSavings > 0) {
       appliedLevers.push("Prompt caching");
     }
   }
 
-  // Batch discount applies only to the batch eligible portion.
+  // Batch discount applies only to batch eligible traffic.
   let optimizedBatchCost = batchInputCost + batchOutputCost;
 
   if (pricing.batchMultiplier !== undefined && batchShare > 0) {
@@ -206,8 +260,8 @@ export function calculateCatalogWorkloadCost(
     }
   }
 
-  // Commitment discount is applied only to regular traffic.
-  // Batch traffic is excluded to avoid stacking both discounts on it.
+  // Commitment is an assignment assumption and applies only to regular
+  // traffic. Batch traffic does not receive the commitment discount.
   const regularCostBeforeCommitment =
     optimizedRegularInput + regularOutputCost;
 
@@ -227,10 +281,7 @@ export function calculateCatalogWorkloadCost(
     optimizedRegularCost + optimizedBatchCost
   );
 
-  const monthlySavings = Math.max(
-    0,
-    base.total - optimizedMonthlyCost
-  );
+  const monthlySavings = Math.max(0, base.total - optimizedMonthlyCost);
 
   return {
     currentMonthlyCost: base.total,
