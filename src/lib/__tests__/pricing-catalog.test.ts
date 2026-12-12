@@ -35,6 +35,15 @@ describe("Pricing catalog", () => {
     expect(pricing?.batchMultiplier).toBe(0.5);
   });
 
+  it("records the Groq Qwen 3.6 27B model as preview priced", () => {
+    const pricing = getModelPricing("Groq", "qwen/qwen3.6-27b");
+
+    expect(pricing?.inputPerMillion).toBe(0.6);
+    expect(pricing?.outputPerMillion).toBe(3);
+    expect(pricing?.cachedInputPerMillion).toBeUndefined();
+    expect(pricing?.pricingNotes).toContain("Preview model");
+  });
+
   it("uses the standard GPT 5.4 Mini price", () => {
     const pricing = getModelPricing("OpenAI", "gpt-5.4-mini");
 
