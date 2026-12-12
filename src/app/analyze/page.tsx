@@ -1,44 +1,757 @@
+"use client";
 
-const modelOptions: Record<string, string[]> = {
-  OpenAI: [
-    "gpt-6.3-astra",
-    "gpt-6.2-sol",
-    "gpt-6-luna",
-    "gpt-5.4-mini",
-  ],
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, Plus, Trash2 } from "lucide-react";
+import {
+  calculateCatalogWorkloadCost,
+  type CostWorkload,
+} from "@/lib/cost-engine";
+import { recommendModels } from "@/lib/recommendation-engine";
+import {
+  BENCHMARK_MODEL_PRICING,
+  PRICING_CATALOG,
+} from "@/lib/pricing-catalog";
 
-  Anthropic: [
-    "claude-opus-5-5",
-    "claude-sonnet-5-5",
-    "claude-haiku-5-5",
-  ],
-
-  "Google Gemini": [
-    "gemini-3.8-flash",
-    "gemini-3.6-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-3.1-flash-lite",
-  ],
-
-  Mistral: [
-    "mistral-large-4-0",
-    "mistral-small-2603",
-    "ministral-3b-2512",
-  ],
-
-  DeepSeek: [
-    "deepseek-v4-pro",
-    "deepseek-flash",
-  ],
-
-  Groq: [
-    "openai/gpt-oss-120b",
-    "openai/gpt-oss-20b",
-  ],
-
-  "Together AI": [
-    "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-    "MiniMaxAI/MiniMax-M3.1-Flash",
-    "zai-org/GLM-5.3-Flash",
-  ],
+type Workload = {
+  id: number;
+  provider: string;
+  model: string;
+  requests: string;
+  inputTokens: string;
+  outputTokens: string;
+  task: string;
+  quality: string;
+  repeatedPrefix: string;
+  batchShare: string;
 };
+
+type ExtractedWorkload = {
+  provider: string | null;
+  model: string | null;
+  requests: number | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  task: string | null;
+  quality: string | null;
+  repeatedPrefix: number | null;
+  batchShare: number | null;
+  inferredFields: string[];
+};
+
+type ResultRow = {
+  id: number;
+  provider: string;
+  model: string;
+  result: NonNullable<ReturnType<typeof calculateCatalogWorkloadCost>>;
+  recommendations: ReturnType<typeof recommendModels>;
+};
+
+const providers = [
+  "OpenAI",
+  "Anthropic",
+  "Google Gemini",
+  "Mistral",
+  "DeepSeek",
+  "Groq",
+  "Together AI",
+];
+
+const catalogEntries = [...PRICING_CATALOG, ...BENCHMARK_MODEL_PRICING];
+
+const modelOptions: Record<string, string[]> = Object.fromEntries(
+  providers.map((provider) => {
+    const catalogProvider = provider === "Google Gemini" ? "Google" : provider;
+    const models = catalogEntries
+      .filter((entry) => entry.provider === catalogProvider)
+      .map((entry) => entry.model);
+    return [provider, [...new Set(models)]];
+  })
+);
+
+function createWorkload(id: number): Workload {
+  return {
+    id,
+    provider: "OpenAI",
+    model: "",
+    requests: "",
+    inputTokens: "",
+    outputTokens: "",
+    task: "chat",
+    quality: "good_enough",
+    repeatedPrefix: "0",
+    batchShare: "0",
+  };
+}
+
+function money(value: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+export default function AnalyzePage() {
+  const [workloads, setWorkloads] = useState<Workload[]>([createWorkload(1)]);
+  const [loaded, setLoaded] = useState(false);
+  const [aiDescription, setAiDescription] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
+  const [analysisError, setAnalysisError] = useState("");
+  const [inferredFields, setInferredFields] = useState<
+    Array<{ id: number; fields: string[] }> | null
+  >(null);
+  const [results, setResults] = useState<ResultRow[] | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("optiq-workloads");
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setWorkloads(parsed as Workload[]);
+        }
+      }
+    } catch {
+      localStorage.removeItem("optiq-workloads");
+    }
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (loaded) {
+      localStorage.setItem("optiq-workloads", JSON.stringify(workloads));
+    }
+  }, [workloads, loaded]);
+
+  function updateWorkload(
+    id: number,
+    field: keyof Workload,
+    value: string
+  ) {
+    setWorkloads((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  }
+
+  function addWorkload() {
+    setWorkloads((current) => [
+      ...current,
+      createWorkload(Math.max(0, ...current.map((item) => item.id)) + 1),
+    ]);
+  }
+
+  function removeWorkload(id: number) {
+    setWorkloads((current) => current.filter((item) => item.id !== id));
+  }
+
+  async function extractWithAI() {
+    setAiError("");
+    setInferredFields(null);
+
+    if (!aiDescription.trim()) {
+      setAiError("Describe your AI workload first.");
+      return;
+    }
+
+    setAiLoading(true);
+    try {
+      const response = await fetch("/api/intake", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description: aiDescription.trim() }),
+      });
+
+      const data: {
+        success?: boolean;
+        error?: string;
+        workloads?: ExtractedWorkload[];
+      } = await response.json();
+
+      if (!response.ok || !data.success || !Array.isArray(data.workloads)) {
+        throw new Error(data.error || "AI extraction failed. Use the manual form.");
+      }
+
+      const firstId =
+        Math.max(0, ...workloads.map((item) => item.id)) + 1;
+
+      const extracted: Workload[] = data.workloads.map((item, index) => ({
+        id: firstId + index,
+        provider:
+          item.provider === "Google"
+            ? "Google Gemini"
+            : item.provider || "",
+        model: item.model || "",
+        requests: item.requests === null ? "" : String(item.requests),
+        inputTokens: item.inputTokens === null ? "" : String(item.inputTokens),
+        outputTokens: item.outputTokens === null ? "" : String(item.outputTokens),
+        task: item.task || "",
+        quality: item.quality || "",
+        repeatedPrefix:
+          item.repeatedPrefix === null ? "" : String(item.repeatedPrefix),
+        batchShare: item.batchShare === null ? "" : String(item.batchShare),
+      }));
+
+      setWorkloads((current) => {
+        const initialIsEmpty =
+          current.length === 1 &&
+          !current[0].model &&
+          !current[0].requests &&
+          !current[0].inputTokens &&
+          !current[0].outputTokens;
+
+        return initialIsEmpty ? extracted : [...current, ...extracted];
+      });
+
+      setInferredFields(
+        extracted.map((item, index) => ({
+          id: item.id,
+          fields: data.workloads?.[index]?.inferredFields || [],
+        }))
+      );
+      setResults(null);
+      setAnalysisError("");
+    } catch (error) {
+      setAiError(
+        error instanceof Error
+          ? error.message
+          : "AI extraction failed. Manual entry is still available."
+      );
+    } finally {
+      setAiLoading(false);
+    }
+  }
+
+  function calculateCosts() {
+    setAnalysisError("");
+    setResults(null);
+
+    const calculated: ResultRow[] = [];
+
+    for (const item of workloads) {
+      if (
+        !item.provider ||
+        !item.model.trim() ||
+        item.requests === "" ||
+        item.inputTokens === "" ||
+        item.outputTokens === "" ||
+        !item.task ||
+        !item.quality ||
+        item.repeatedPrefix === "" ||
+        item.batchShare === ""
+      ) {
+        setAnalysisError(
+          "Complete every workload field. For missing AI values, choose the correct value or enter 0 for percentages."
+        );
+        return;
+      }
+
+      const workload: CostWorkload = {
+        id: item.id,
+        provider: item.provider === "Google Gemini" ? "Google" : item.provider,
+        model: item.model.trim(),
+        requests: Number(item.requests),
+        inputTokens: Number(item.inputTokens),
+        outputTokens: Number(item.outputTokens),
+        task: item.task as CostWorkload["task"],
+        quality: item.quality as CostWorkload["quality"],
+        repeatedPrefix: Number(item.repeatedPrefix),
+        batchShare: Number(item.batchShare),
+      };
+
+      const numericValues = [
+        workload.requests,
+        workload.inputTokens,
+        workload.outputTokens,
+        workload.repeatedPrefix,
+        workload.batchShare,
+      ];
+
+      if (
+        numericValues.some((value) => !Number.isFinite(value) || value < 0) ||
+        workload.repeatedPrefix > 100 ||
+        workload.batchShare > 100
+      ) {
+        setAnalysisError(
+          "Enter valid numbers. Percentages must be between 0 and 100."
+        );
+        return;
+      }
+
+      const result = calculateCatalogWorkloadCost(workload);
+      if (!result) {
+        setAnalysisError(
+          "Pricing not found for " +
+            workload.provider +
+            " / " +
+            workload.model +
+            ". Select a model from the list."
+        );
+        return;
+      }
+
+      calculated.push({
+        id: item.id,
+        provider: workload.provider,
+        model: workload.model,
+        result,
+        recommendations: recommendModels(
+          workload,
+          result.currentMonthlyCost
+        ),
+      });
+    }
+
+    setResults(calculated);
+  }
+
+  const fieldClass =
+    "mt-2 w-full rounded-lg border border-[#E6E1D9] bg-white px-3 py-3 text-sm text-[#242A35] outline-none transition focus:border-[#C17A50] focus:ring-2 focus:ring-[#C17A50]/10";
+  const labelClass = "text-xs font-medium text-[#62666E]";
+
+  return (
+    <main className="min-h-screen bg-[#F7F8FA]">
+      <header className="sticky top-0 z-50 border-b border-[#E6E1D9] bg-white/90 px-4 backdrop-blur-xl sm:px-8">
+        <nav className="mx-auto flex h-16 max-w-[1100px] items-center justify-between">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-[#242A35]"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#242A35] text-sm text-white">
+              O
+            </span>
+            Optiq AI
+          </Link>
+          <Link
+            href="/"
+            className="rounded-full border border-[#E6E1D9] px-5 py-2.5 text-sm font-semibold text-[#242A35] transition hover:border-[#C17A50] hover:text-[#C17A50]"
+          >
+            Home
+          </Link>
+        </nav>
+      </header>
+
+      <div className="px-4 py-8 sm:px-8">
+        <div className="mx-auto max-w-[900px]">
+          <div className="mt-10">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C17A50]">
+              OPTIQ AI WORKLOAD ANALYZER
+            </p>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#242A35] sm:text-4xl">
+              Tell us about your AI workload.
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-[#777B83]">
+              Add the models you currently use and how much traffic they handle.
+              We use these details to estimate your current AI spending.
+            </p>
+          </div>
+
+          <section className="mt-8 border border-[#E6E1D9] bg-white p-5 sm:p-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C17A50]">
+              AI POWERED INTAKE
+            </p>
+            <h2 className="mt-2 text-base font-semibold text-[#242A35]">
+              Describe your workload in plain English
+            </h2>
+            <p className="mt-1 text-xs leading-6 text-[#777B83]">
+              Gemini extracts workload details. Review and edit every field before calculating costs.
+            </p>
+            <textarea
+              className={fieldClass + " min-h-28 resize-y"}
+              maxLength={5000}
+              value={aiDescription}
+              onChange={(event) => setAiDescription(event.target.value)}
+              placeholder="Example: We handle 10,000 customer support requests monthly using OpenAI, with 1,000 input tokens and 500 output tokens per request."
+            />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-[#92949A]">
+                {aiDescription.length}/5,000 characters
+              </span>
+              <button
+                type="button"
+                onClick={extractWithAI}
+                disabled={aiLoading}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#242A35] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#3A414D] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {aiLoading ? "Extracting workload..." : "Extract workload with AI"}
+                {!aiLoading && <ArrowRight size={16} />}
+              </button>
+            </div>
+
+            {aiError && (
+              <p role="alert" className="mt-4 border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {aiError} Manual entry is still available below.
+              </p>
+            )}
+
+            {inferredFields && (
+              <div className="mt-4 border border-[#E6E1D9] bg-[#F7F8FA] p-4">
+                <p className="text-sm font-semibold text-[#242A35]">
+                  AI extraction added {inferredFields.length} workload(s) to the editable form.
+                </p>
+                <p className="mt-1 text-xs leading-5 text-[#777B83]">
+                  Review each field. Inferred values are marked below. Missing values remain blank and need your input.
+                </p>
+                {inferredFields.some((item) => item.fields.length > 0) && (
+                  <ul className="mt-3 space-y-2 text-xs text-[#62666E]">
+                    {inferredFields
+                      .filter((item) => item.fields.length > 0)
+                      .map((item) => (
+                        <li key={item.id}>
+                          <span className="font-semibold">
+                            Workload{" "}
+                            {workloads.findIndex((workload) => workload.id === item.id) + 1}{" "}
+                            inferred:
+                          </span>{" "}
+                          {item.fields.join(", ")}
+                        </li>
+                      ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </section>
+
+          <section className="mt-8 border border-[#E6E1D9] bg-white p-5 sm:p-7">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold text-[#242A35]">
+                  Your workloads
+                </h2>
+                <p className="mt-1 text-xs text-[#92949A]">
+                  Add one entry for each model and task.
+                </p>
+              </div>
+              <span className="text-xs text-[#777B83]">
+                {workloads.length} {workloads.length === 1 ? "workload" : "workloads"}
+              </span>
+            </div>
+
+            <div className="mt-6 space-y-6">
+              {workloads.map((workload, index) => (
+                <section
+                  key={workload.id}
+                  className="border border-[#E6E1D9] p-4 sm:p-5"
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-semibold text-[#242A35]">
+                      Workload {index + 1}
+                    </h3>
+                    {workloads.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeWorkload(workload.id)}
+                        className="inline-flex items-center gap-1 text-xs text-[#A45E4A] hover:text-[#843F32]"
+                      >
+                        <Trash2 size={14} /> Remove
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    <label className={labelClass}>
+                      Current provider
+                      <select
+                        className={fieldClass}
+                        required
+                        value={workload.provider}
+                        onChange={(event) => {
+                          updateWorkload(workload.id, "provider", event.target.value);
+                          updateWorkload(workload.id, "model", "");
+                        }}
+                      >
+                        <option value="">Select a provider</option>
+                        {providers.map((provider) => (
+                          <option key={provider} value={provider}>
+                            {provider}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className={labelClass}>
+                      Current model
+                      <select
+                        className={fieldClass}
+                        required
+                        value={workload.model}
+                        onChange={(event) =>
+                          updateWorkload(workload.id, "model", event.target.value)
+                        }
+                      >
+                        <option value="">Select a model</option>
+                        {(modelOptions[workload.provider] || []).map((model) => (
+                          <option key={model} value={model}>
+                            {model}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className={labelClass}>
+                      Requests per month
+                      <input
+                        className={fieldClass}
+                        type="number"
+                        min="0"
+                        required
+                        placeholder="e.g. 40000"
+                        value={workload.requests}
+                        onChange={(event) =>
+                          updateWorkload(workload.id, "requests", event.target.value)
+                        }
+                      />
+                    </label>
+
+                    <label className={labelClass}>
+                      Average input tokens per request
+                      <input
+                        className={fieldClass}
+                        type="number"
+                        min="0"
+                        required
+                        placeholder="e.g. 2000"
+                        value={workload.inputTokens}
+                        onChange={(event) =>
+                          updateWorkload(workload.id, "inputTokens", event.target.value)
+                        }
+                      />
+                    </label>
+
+                    <label className={labelClass}>
+                      Average output tokens per request
+                      <input
+                        className={fieldClass}
+                        type="number"
+                        min="0"
+                        required
+                        placeholder="e.g. 500"
+                        value={workload.outputTokens}
+                        onChange={(event) =>
+                          updateWorkload(workload.id, "outputTokens", event.target.value)
+                        }
+                      />
+                    </label>
+
+                    <label className={labelClass}>
+                      Task type
+                      <select
+                        className={fieldClass}
+                        required
+                        value={workload.task}
+                        onChange={(event) =>
+                          updateWorkload(workload.id, "task", event.target.value)
+                        }
+                      >
+                        <option value="">Select task type</option>
+                        <option value="chat">Chat</option>
+                        <option value="classification">Classification / extraction</option>
+                        <option value="summarisation">Summarisation</option>
+                        <option value="code">Code generation</option>
+                        <option value="rag">RAG / Q&amp;A</option>
+                        <option value="agentic">Agentic / multi-step</option>
+                      </select>
+                    </label>
+
+                    <label className={labelClass}>
+                      Quality requirement
+                      <select
+                        className={fieldClass}
+                        required
+                        value={workload.quality}
+                        onChange={(event) =>
+                          updateWorkload(workload.id, "quality", event.target.value)
+                        }
+                      >
+                        <option value="">Select quality requirement</option>
+                        <option value="frontier">Must stay frontier</option>
+                        <option value="good_enough">Good enough is fine</option>
+                        <option value="cheapest">Cheapest that works</option>
+                      </select>
+                    </label>
+
+                    <label className={labelClass}>
+                      Repeated input prefix share (%)
+                      <input
+                        className={fieldClass}
+                        type="number"
+                        min="0"
+                        max="100"
+                        required
+                        placeholder="e.g. 40"
+                        value={workload.repeatedPrefix}
+                        onChange={(event) =>
+                          updateWorkload(workload.id, "repeatedPrefix", event.target.value)
+                        }
+                      />
+                    </label>
+
+                    <label className={labelClass}>
+                      Requests that can wait up to 24 hours (%)
+                      <input
+                        className={fieldClass}
+                        type="number"
+                        min="0"
+                        max="100"
+                        required
+                        placeholder="e.g. 25"
+                        value={workload.batchShare}
+                        onChange={(event) =>
+                          updateWorkload(workload.id, "batchShare", event.target.value)
+                        }
+                      />
+                    </label>
+                  </div>
+                </section>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={addWorkload}
+              className="mt-5 inline-flex items-center gap-2 border border-[#D9D3CA] px-4 py-3 text-sm font-medium text-[#242A35] transition hover:bg-[#F5F3EF]"
+            >
+              <Plus size={16} /> Add another workload
+            </button>
+          </section>
+
+          <div className="mt-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <p className="text-xs text-[#92949A]">
+              Your entries are saved in this browser automatically.
+            </p>
+            <button
+              type="button"
+              onClick={calculateCosts}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#242A35] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#3A414D]"
+            >
+              Calculate my AI costs <ArrowRight size={16} />
+            </button>
+          </div>
+
+          {analysisError && (
+            <p role="alert" className="mt-5 border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              {analysisError}
+            </p>
+          )}
+
+          {results && (
+            <section className="mt-8 border border-[#E6E1D9] bg-white p-5 sm:p-7">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C17A50]">
+                YOUR COST ANALYSIS
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold text-[#242A35]">
+                Estimated monthly AI spend
+              </h2>
+
+              {(() => {
+                const current = results.reduce(
+                  (sum, item) => sum + item.result.currentMonthlyCost,
+                  0
+                );
+                const optimized = results.reduce(
+                  (sum, item) => sum + item.result.optimizedMonthlyCost,
+                  0
+                );
+                const savings = Math.max(0, current - optimized);
+
+                return (
+                  <>
+                    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                      <div className="bg-[#F7F8FA] p-4">
+                        <p className="text-xs text-[#777B83]">Current monthly cost</p>
+                        <p className="mt-2 text-xl font-semibold text-[#242A35]">
+                          {money(current)}
+                        </p>
+                      </div>
+                      <div className="bg-[#F7F8FA] p-4">
+                        <p className="text-xs text-[#777B83]">Optimized monthly cost</p>
+                        <p className="mt-2 text-xl font-semibold text-[#242A35]">
+                          {money(optimized)}
+                        </p>
+                      </div>
+                      <div className="bg-[#F7F8FA] p-4">
+                        <p className="text-xs text-[#777B83]">Estimated monthly savings</p>
+                        <p className="mt-2 text-xl font-semibold text-[#C17A50]">
+                          {money(savings)}
+                        </p>
+                      </div>
+                      <div className="bg-[#F7F8FA] p-4">
+                        <p className="text-xs text-[#777B83]">Estimated annual savings</p>
+                        <p className="mt-2 text-xl font-semibold text-[#242A35]">
+                          {money(savings * 12)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="mt-3 text-xs text-[#92949A]">
+                      Estimates use catalog pricing and the supported caching, batch, and committed capacity assumptions. Model downgrade and routing savings are not included yet.
+                    </p>
+
+                    <div className="mt-6 space-y-4">
+                      {results.map((item) => (
+                        <div
+                          key={item.id}
+                          className="border-t border-[#E6E1D9] pt-4"
+                        >
+                          <p className="text-sm font-semibold text-[#242A35]">
+                            {item.provider} · {item.model}
+                          </p>
+                          <p className="mt-1 text-sm text-[#777B83]">
+                            Current: {money(item.result.currentMonthlyCost)} · Optimized: {money(item.result.optimizedMonthlyCost)}
+                          </p>
+                          <p className="mt-1 text-xs text-[#92949A]">
+                            Applied: {item.result.appliedLevers.join(", ") || "No applicable optimization levers"}
+                          </p>
+
+                          <div className="mt-4">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-[#C17A50]">
+                              Top model alternatives
+                            </p>
+                            {item.recommendations.length > 0 ? (
+                              <div className="mt-3 space-y-2">
+                                {item.recommendations.map((option) => (
+                                  <div
+                                    key={option.provider + "-" + option.model}
+                                    className="flex flex-wrap justify-between gap-2 bg-[#F7F8FA] p-3 text-sm"
+                                  >
+                                    <div>
+                                      <p className="font-medium text-[#242A35]">
+                                        {option.provider} · {option.model}
+                                      </p>
+                                      <p className="text-xs text-[#777B83]">
+                                        Benchmark score: {option.qualityScore}/10
+                                      </p>
+                                    </div>
+                                    <div className="text-right">
+                                      <p className="font-medium text-[#242A35]">
+                                        {money(option.monthlyCost)}/mo
+                                      </p>
+                                      <p className="text-xs text-[#777B83]">
+                                        Savings: {money(option.monthlySavings)}/mo
+                                      </p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="mt-2 text-xs leading-5 text-[#777B83]">
+                                No verified task level benchmark match is available yet. Recommendations will appear when comparable benchmark data is added.
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                );
+              })()}
+            </section>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
