@@ -68,9 +68,9 @@ Open http://localhost:3000.
 
 These are intentionally listed so estimates are not mistaken for verified production recommendations:
 
-- Model downgrade and intelligent routing savings are not included in the cost engine yet.
-- The benchmark profile list is empty, so no top model recommendation is currently asserted.
-- Cache behavior differs by provider. The current calculator does not model every provider's cache retention or storage fee.
+- Quality tiers are qualitative placements based on provider documentation and explicit judgement. They are not independent benchmark scores; users should validate candidate models on their own evaluation set.
+- Routing assumes that 20% of requests are simple enough for a lower cost model. The form does not measure request difficulty, so this is a scenario estimate rather than an observed split.
+- Cache behavior differs by provider. The calculator disables caching savings when required storage charges are not modelled, but does not yet model every provider's cache retention or storage fee.
 - The 20% committed capacity discount is an assignment assumption, not a live Meterline offer.
 - The AI endpoint has a process memory rate limit, but a persistent rate limit and a hard $5 daily provider spend cap still need to be implemented before public deployment.
 - Lead capture, transactional email, persistent report storage, public share URLs, and dynamic Open Graph images are pending.
