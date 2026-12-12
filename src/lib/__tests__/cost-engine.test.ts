@@ -38,6 +38,7 @@ describe("Cost engine", () => {
       ...workload,
       provider: "Google Gemini",
       model: "gemini-3.1-flash-lite",
+      quality: "cheapest",
       requests: 1,
       inputTokens: 1_000_000,
       outputTokens: 0,
@@ -81,7 +82,8 @@ describe("Cost engine", () => {
     const result = calculateCatalogWorkloadCost({
       ...workload,
       provider: "Anthropic",
-      model: "claude-sonnet-5-5",
+      model: "claude-opus-5-5",
+      quality: "frontier",
       requests: 1,
       inputTokens: 1_000_000,
       outputTokens: 0,
@@ -89,13 +91,18 @@ describe("Cost engine", () => {
     });
 
     expect(result).not.toBeNull();
-    expect(result!.currentMonthlyCost).toBeCloseTo(2);
-    expect(result!.optimizedMonthlyCost).toBeCloseTo(1.3);
+    expect(result!.currentMonthlyCost).toBeCloseTo(4);
+    expect(result!.savingsBreakdown.modelDowngrade).toBe(0);
+    expect(result!.savingsBreakdown.modelRouting).toBe(0);
+    expect(result!.savingsBreakdown.batchProcessing).toBeCloseTo(1);
+    expect(result!.savingsBreakdown.committedCapacity).toBeCloseTo(0.4);
+    expect(result!.optimizedMonthlyCost).toBeCloseTo(2.6);
   });
 
   it("reports prompt caching savings separately", () => {
     const result = calculateCatalogWorkloadCost({
       ...workload,
+      quality: "cheapest",
       requests: 1,
       inputTokens: 1_000_000,
       outputTokens: 0,
@@ -111,7 +118,8 @@ describe("Cost engine", () => {
     const result = calculateCatalogWorkloadCost({
       ...workload,
       provider: "Anthropic",
-      model: "claude-sonnet-5-5",
+      model: "claude-opus-5-5",
+      quality: "frontier",
       requests: 1,
       inputTokens: 1_000_000,
       outputTokens: 0,
@@ -119,19 +127,21 @@ describe("Cost engine", () => {
     });
 
     expect(result).not.toBeNull();
-    expect(result!.savingsBreakdown.batchProcessing).toBeCloseTo(0.5);
-    expect(result!.savingsBreakdown.committedCapacity).toBeCloseTo(0.2);
+    expect(result!.savingsBreakdown.batchProcessing).toBeCloseTo(1);
+    expect(result!.savingsBreakdown.committedCapacity).toBeCloseTo(0.4);
   });
 
   it("keeps total lever savings equal to total monthly savings", () => {
     const result = calculateCatalogWorkloadCost({
       ...workload,
       provider: "Anthropic",
-      model: "claude-sonnet-5-5",
+      model: "claude-opus-5-5",
+      quality: "frontier",
       requests: 1,
       inputTokens: 1_000_000,
       outputTokens: 0,
       batchShare: 50,
+      repeatedPrefix: 30,
     });
 
     expect(result).not.toBeNull();
@@ -140,6 +150,62 @@ describe("Cost engine", () => {
       .reduce((sum, value) => sum + value, 0);
 
     expect(totalBreakdown).toBeCloseTo(result!.monthlySavings);
+  });
+
+  it("selects a cheaper balanced model for a good enough workload", () => {
+    const result = calculateCatalogWorkloadCost({
+      ...workload,
+      provider: "Anthropic",
+      model: "claude-sonnet-5-5",
+      quality: "good_enough",
+      requests: 10_000,
+      inputTokens: 1_000,
+      outputTokens: 300,
+    });
+
+    expect(result).not.toBeNull();
+    expect(result!.selectedOptimization?.type).toBe("downgrade");
+    expect(result!.selectedOptimization?.qualityTier).toBe("balanced");
+    expect(result!.savingsBreakdown.modelDowngrade).toBeGreaterThan(0);
+    expect(result!.savingsBreakdown.modelRouting).toBe(0);
+  });
+
+  it("routes an assumed 20 percent of easy chat requests when no cheaper balanced model exists", () => {
+    const result = calculateCatalogWorkloadCost({
+      ...workload,
+      provider: "Mistral",
+      model: "mistral-small-2603",
+      quality: "good_enough",
+      requests: 10_000,
+      inputTokens: 1_000,
+      outputTokens: 300,
+    });
+
+    expect(result).not.toBeNull();
+    expect(result!.selectedOptimization?.type).toBe("routing");
+    expect(result!.savingsBreakdown.modelRouting).toBeGreaterThan(0);
+    expect(result!.savingsBreakdown.modelDowngrade).toBe(0);
+    expect(
+      result!.appliedLevers.some((lever) => lever.includes("20% easy request share"))
+    ).toBe(true);
+  });
+
+  it("never applies model downgrade and routing to the same traffic", () => {
+    const result = calculateCatalogWorkloadCost({
+      ...workload,
+      provider: "Anthropic",
+      model: "claude-sonnet-5-5",
+      quality: "good_enough",
+      requests: 10_000,
+      inputTokens: 1_000,
+      outputTokens: 300,
+    });
+
+    expect(result).not.toBeNull();
+    const modelLevers =
+      Number(result!.savingsBreakdown.modelDowngrade > 0) +
+      Number(result!.savingsBreakdown.modelRouting > 0);
+    expect(modelLevers).toBeLessThanOrEqual(1);
   });
 
   it("uses standard Claude Haiku pricing at exactly 100,000 input tokens", () => {
