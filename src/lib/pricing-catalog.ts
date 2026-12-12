@@ -321,6 +321,19 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
       "Standard rate through December 31, 2026: $0.75 input / $3.75 output. From January 1, 2027 the standard rates become $1.50 / $7.50. Context cache storage fees are not included.",
   },
 
+  // Groq preview model: available for evaluation, not a production tier.
+  {
+    provider: "Groq",
+    model: "qwen/qwen3.6-27b",
+    inputPerMillion: 0.6,
+    outputPerMillion: 3,
+    qualityTiers: {},
+    sourceUrl: "https://console.groq.com/docs/models",
+    checkedAt: CHECKED_AT,
+    pricingNotes:
+      "Preview model listed by Groq at $0.60 input / $3.00 output per MTok. Groq states preview models are for evaluation and may be discontinued at short notice; do not treat this as a production recommendation.",
+  },
+
   // Mistral
   {
     provider: "Mistral",
