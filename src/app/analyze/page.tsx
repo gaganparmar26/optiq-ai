@@ -942,7 +942,7 @@ export default function AnalyzePage() {
                             Your current setup looks fairly efficient.
                           </p>
                           <p className="mt-1 text-xs leading-6 text-[#777B83]">
-                            Estimated savings are below $50 per month. Rather than invent a larger opportunity, save this stack and receive a note when relevant model prices change.
+                            Estimated savings are below $50 per month. Rather than invent a larger opportunity, save this stack and register your request for price drop updates. Automatic price monitoring is not active yet.
                           </p>
                         </div>
                       ) : (
@@ -1048,11 +1048,18 @@ export default function AnalyzePage() {
                           <p className="text-sm font-semibold text-[#242A35]">
                             Your report is saved.
                           </p>
-                          <p className="mt-1 text-xs text-[#777B83]">
-                            {reportEmailSent
-                              ? "A copy has been sent to your email."
-                              : "Email delivery is not configured or is temporarily unavailable. Keep this public link."}
+                          <p className="mt-1 text-xs leading-5 text-[#777B83]">
+                            {savings < 50
+                              ? "Your price drop request has been saved with this report. Automatic price monitoring is not active yet."
+                              : reportEmailSent
+                                ? "A copy has been sent to your email."
+                                : "Email delivery is not configured or is temporarily unavailable. Keep this public link."}
                           </p>
+                          {savings < 50 && reportEmailSent && (
+                            <p className="mt-2 text-xs text-[#777B83]">
+                              A confirmation message has also been sent to your email.
+                            </p>
+                          )}
                           <a
                             href={savedReportUrl}
                             target="_blank"
