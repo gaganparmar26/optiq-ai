@@ -15,7 +15,7 @@ The analyzer uses the tiers to find up to three lower cost alternatives that mee
 | Google Gemini | Gemini 3.6 Flash | Gemini 3.5 Flash | Gemini 3.5 Flash-Lite; Gemini 3.1 Flash-Lite |
 | Mistral | Mistral Large 4 | Mistral Small 4; Ministral 3 14B | Ministral 3 8B; Ministral 3 3B |
 | DeepSeek | DeepSeek V4 Pro | DeepSeek V4.1 Flash | No third current first party API model is listed |
-| Groq | GPT OSS 120B | Qwen 3.8 27B (Preview) | GPT OSS 20B |
+| Groq | GPT OSS 120B | Not assigned | GPT OSS 20B |
 | Together AI | DeepSeek V4.1 Flash 1017 | MiniMax M3.1 Flash | GLM 5.3 Flash |
 
 Google Gemini 3.1 Pro and Groq Qwen 3.8 are listed for visibility but are Preview models and have no quality tier in the executable catalog. The recommender excludes them. Mistral Medium 3.5 was deprecated on 2026-10-31; it remains in the price catalog only to read existing workload estimates, is hidden from new workload choices, and has no recommendation tier. Mistral Large 4 is the current replacement for new integrations. DeepSeek's current API model list exposes two current model IDs, so the catalog does not invent a third first party model simply to fill a tier. Together AI is included separately because its hosted prices and service are different from DeepSeek's first party API.
