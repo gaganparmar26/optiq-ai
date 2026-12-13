@@ -456,10 +456,11 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     inputPerMillion: 1.5,
     outputPerMillion: 7.5,
     batchMultiplier: 0.5,
-    sourceUrl: "https://docs.mistral.ai/models/model-cards/mistral-medium-3-5-26-04",
+    sourceUrl: "https://docs.mistral.ai/getting-started/models/compare?models=mistral-next",
     checkedAt: CHECKED_AT,
+    priceValidThrough: "2027-04-30",
     pricingNotes:
-      "Deprecated since 2026-10-31. The last published standard rate shown in Mistral's model comparison documentation is $1.50 input / $7.50 output per MTok. Retained only for existing workload estimates and excluded from recommendations. Use Mistral Large 4 for new integrations.",
+      "Deprecated on 2026-10-31 and scheduled for retirement on 2027-04-30. The last published standard rate shown in Mistral's model comparison documentation is $1.50 input / $7.50 output per MTok. Retained only for existing workload estimates and excluded from recommendations. Use Mistral Large 4 for new integrations.",
   },
   {
     provider: "Mistral",
