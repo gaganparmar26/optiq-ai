@@ -69,6 +69,21 @@ describe("Model recommendation engine", () => {
     ).toBe(false);
   });
 
+  it("never recommends deprecated models even when a tier is assigned", () => {
+    const recommendations = recommendModels(workload, 100, [
+      {
+        provider: "Mistral",
+        model: "mistral-medium-3-5",
+        inputPerMillion: 1,
+        outputPerMillion: 1,
+        qualityTiers: { code: "frontier" },
+        deprecated: true,
+      },
+    ]);
+
+    expect(recommendations).toEqual([]);
+  });
+
   it("sorts recommendations by monthly cost ascending", () => {
     const recommendations = recommendModels({
       ...workload,
