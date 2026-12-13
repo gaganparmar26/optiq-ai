@@ -9,16 +9,47 @@ export const dynamic = "force-dynamic";
  * SQL errors, database names, or caller information to the browser.
  */
 export async function GET() {
+  const databaseUrl = process.env.DATABASE_URL?.trim() || "";
+  const connectionTarget = (() => {
+    if (!databaseUrl) return null;
+    try {
+      const parsed = new URL(databaseUrl);
+      return {
+        host: parsed.hostname,
+        database: decodeURIComponent(parsed.pathname.replace(/^\\//, "")),
+        username: decodeURIComponent(parsed.username),
+        pooled: parsed.hostname.includes("-pooler"),
+        sslMode: parsed.searchParams.get("sslmode"),
+      };
+    } catch {
+      return null;
+    }
+  })();
+
   const environment = {
-    databaseUrlConfigured: Boolean(process.env.DATABASE_URL?.trim()),
+    databaseUrlConfigured: Boolean(databaseUrl),
     rateLimitSecretConfigured:
       (process.env.RATE_LIMIT_HASH_SECRET?.trim().length ?? 0) >= 32,
     geminiApiKeyConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
   };
 
+  const expectedConnection = {
+    host: "ep-jolly-recipe-birwgerb-pooler.c-5.ap-southeast-1.aws.neon.tech",
+    database: "neondb",
+    username: "neondb_owner",
+    pooled: true,
+  };
+  const connectionTargetCheck = {
+    hostMatches: connectionTarget?.host === expectedConnection.host,
+    databaseMatches: connectionTarget?.database === expectedConnection.database,
+    usernameMatches: connectionTarget?.username === expectedConnection.username,
+    pooled: connectionTarget?.pooled ?? false,
+    sslMode: connectionTarget?.sslMode ?? null,
+  };
+
   if (!environment.databaseUrlConfigured) {
     return NextResponse.json(
-      { ok: false, environment, database: { connected: false }, reason: "database_url_missing" },
+      { ok: false, environment, connectionTargetCheck, database: { connected: false }, reason: "database_url_missing" },
       { status: 503 }
     );
   }
@@ -71,7 +102,7 @@ export async function GET() {
     const row = rows[0];
     if (!row) {
       return NextResponse.json(
-        { ok: false, environment, database: { connected: true }, reason: "diagnostic_query_returned_no_rows" },
+        { ok: false, environment, connectionTargetCheck, database: { connected: true }, reason: "diagnostic_query_returned_no_rows" },
         { status: 503 }
       );
     }
@@ -107,7 +138,7 @@ export async function GET() {
       environment.geminiApiKeyConfigured;
 
     return NextResponse.json(
-      { ok: ready, environment, database },
+      { ok: ready, environment, connectionTargetCheck, database },
       { status: ready ? 200 : 503 }
     );
   } catch (error) {
@@ -120,8 +151,15 @@ export async function GET() {
       {
         ok: false,
         environment,
+        connectionTargetCheck,
         database: { connected: false },
         reason: "database_connection_or_diagnostic_query_failed",
+        errorCode:
+          typeof error === "object" && error !== null && "code" in error &&
+          typeof error.code === "string"
+            ? error.code.slice(0, 24)
+            : null,
+        errorName: error instanceof Error ? error.name : "UnknownError",
       },
       { status: 503 }
     );
