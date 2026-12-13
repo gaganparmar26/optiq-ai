@@ -1,0 +1,326 @@
+import Link from "next/link";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BarChart3,
+  ChevronRight,
+  CircleDollarSign,
+  Code2,
+  Cpu,
+  Layers3,
+  LockKeyhole,
+  Menu,
+  Network,
+  Sparkles,
+  Zap,
+} from "lucide-react";
+
+const features = [
+  {
+    icon: Cpu,
+    title: "Smarter model selection",
+    description:
+      "Find lower cost models that can handle your workload without unnecessary quality trade offs.",
+  },
+  {
+    icon: Layers3,
+    title: "Prompt caching",
+    description:
+      "Identify repeated context and estimate how much caching could reduce your monthly API bill.",
+  },
+  {
+    icon: Zap,
+    title: "Batch optimization",
+    description:
+      "Discover savings opportunities in requests that do not need an immediate response.",
+  },
+  {
+    icon: Network,
+    title: "Intelligent routing",
+    description:
+      "Explore a smarter way to send simple requests to smaller models and keep complex work on stronger ones.",
+  },
+  {
+    icon: BarChart3,
+    title: "Clear cost breakdown",
+    description:
+      "Understand your current spending, potential savings and the impact of each optimization.",
+  },
+  {
+    icon: LockKeyhole,
+    title: "Transparent analysis",
+    description:
+      "Review assumptions, pricing sources and recommendations before making a decision.",
+  },
+];
+
+const providers = [
+  "OpenAI",
+  "Anthropic",
+  "Google Gemini",
+  "Mistral",
+  "DeepSeek",
+  "Llama",
+];
+
+function Logo() {
+  return (
+    <Link href="/" className="flex items-center gap-2.5">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#159B68] text-white">
+        <BarChart3 size={20} strokeWidth={2.5} />
+      </span>
+      <span className="text-xl font-bold tracking-tight text-[#242A35]">
+        Optiq AI
+      </span>
+    </Link>
+  );
+}
+
+export default function Home() {
+  return (
+    <main className="min-h-screen overflow-hidden">
+      {/* Navigation */}
+      <header className="sticky top-0 z-50 border-b border-[#E6E1D9]/80 bg-[#F7F8FA]/90 backdrop-blur-xl">
+        <nav className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-5 sm:px-8">
+          <Logo />
+
+          <div className="hidden items-center gap-9 md:flex">
+            <a href="#features" className="text-sm font-medium text-slate-600 transition hover:text-[#C17A50]">
+              Features
+            </a>
+            <a href="#how-it-works" className="text-sm font-medium text-slate-600 transition hover:text-[#C17A50]">
+              How it works
+            </a>
+            <a href="#providers" className="text-sm font-medium text-slate-600 transition hover:text-[#C17A50]">
+              Providers
+            </a>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <a href="/analyze" className="hidden text-sm font-semibold text-[#242A35] transition hover:text-[#C17A50] sm:block">
+              Sign in
+            </a>
+            <a href="/analyze" className="inline-flex items-center gap-2 rounded-full bg-[#242A35] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#343B46]">
+              Get started <ArrowRight size={16} />
+            </a>
+            <button aria-label="Open navigation" className="rounded-lg p-2 text-[#242A35] md:hidden">
+              <Menu size={22} />
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Hero */}
+      <section className="relative px-5 pb-20 pt-20 sm:px-8 sm:pt-28">
+        <div className="pointer-events-none absolute left-1/2 top-10 -z-10 h-[440px] w-[850px] -translate-x-1/2 rounded-full bg-stone-200/40 blur-[110px]" />
+
+        <div className="mx-auto max-w-[900px] text-center">
+          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white/80 px-4 py-2 text-xs font-semibold tracking-wide text-[#C17A50] shadow-sm">
+            <Sparkles size={14} />
+            INTELLIGENT AI COST OPTIMIZATION
+            <ChevronRight size={14} />
+          </div>
+
+          <h1 className="text-4xl font-semibold leading-[1.12] tracking-[-0.045em] text-[#242A35] sm:text-6xl lg:text-[76px]">
+            Make your AI
+            <br />
+            <span className="text-[#C17A50]">cost less.</span>
+            Do more.
+          </h1>
+
+          <p className="mx-auto mt-7 max-w-[650px] text-base leading-8 text-slate-500 sm:text-lg">
+            Find smarter models, uncover hidden savings and optimize your LLM
+            spending without compromising the quality of your AI products.
+          </p>
+
+          <div id="analyze" className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <a href="/analyze" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#242A35] px-8 py-4 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(21,155,104,0.18)] transition hover:-translate-y-0.5 hover:bg-[#343B46] sm:w-auto">
+              Analyze your AI costs <ArrowRight size={17} />
+            </a>
+            <a href="#features" className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#E1E7ED] bg-white px-8 py-4 text-sm font-semibold text-[#242A35] transition hover:border-orange-200 sm:w-auto">
+              Explore features <ArrowUpRight size={16} />
+            </a>
+          </div>
+
+          <p className="mt-5 text-xs text-slate-400">
+            Free to use · No account required · Results in seconds
+          </p>
+        </div>
+
+        {/* Product preview */}
+        <div className="mx-auto mt-20 max-w-[1050px]">
+          <div className="overflow-hidden rounded-2xl border border-[#E3E9EF] bg-white shadow-[0_25px_90px_rgba(23,37,84,0.09)]">
+            <div className="flex items-center justify-between border-b border-[#EEF1F5] px-5 py-4 sm:px-7">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#159B68]" />
+                <span className="text-sm font-semibold text-[#242A35]">Your AI cost overview</span>
+              </div>
+              <span className="rounded-full bg-stone-100 px-3 py-1.5 text-[10px] font-semibold text-stone-700">
+                PRODUCT PREVIEW
+              </span>
+            </div>
+
+            <div className="grid gap-5 p-5 sm:grid-cols-3 sm:p-8">
+              <div className="rounded-xl border border-[#E6E1D9] bg-[#FAFBFC] p-5">
+                <p className="text-xs font-medium text-slate-500">Current monthly spend</p>
+                <p className="mt-3 text-3xl font-semibold tracking-tight text-[#242A35]">$4,800</p>
+                <p className="mt-2 text-xs text-slate-400">Illustrative example</p>
+              </div>
+              <div className="rounded-xl border border-stone-200 bg-stone-100/50 p-5">
+                <p className="text-xs font-medium text-stone-700">Optimized monthly spend</p>
+                <p className="mt-3 text-3xl font-semibold tracking-tight text-[#343B46]">$2,940</p>
+                <p className="mt-2 text-xs text-stone-700">Illustrative example</p>
+              </div>
+              <div className="rounded-xl border border-[#E6E1D9] bg-[#FAFBFC] p-5">
+                <p className="text-xs font-medium text-slate-500">Potential monthly savings</p>
+                <p className="mt-3 text-3xl font-semibold tracking-tight text-[#C17A50]">$1,860</p>
+                <p className="mt-2 text-xs text-slate-400">Illustrative example</p>
+              </div>
+            </div>
+
+            <div className="mx-5 mb-6 rounded-xl bg-[#F8FAFC] p-5 sm:mx-8 sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-[#242A35]">Optimization opportunities</p>
+                  <p className="mt-1 text-xs text-slate-500">Example of the analysis we aim to provide</p>
+                </div>
+                <CircleDollarSign className="text-[#C17A50]" size={25} />
+              </div>
+              <div className="mt-6 space-y-4">
+                {[
+                  { name: "Model downgrade", value: "38%", width: "76%" },
+                  { name: "Prompt caching", value: "24%", width: "48%" },
+                  { name: "Batch processing", value: "18%", width: "36%" },
+                ].map((item) => (
+                  <div key={item.name}>
+                    <div className="mb-2 flex justify-between text-xs">
+                      <span className="font-medium text-slate-600">{item.name}</span>
+                      <span className="font-semibold text-[#C17A50]">{item.value}</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-200">
+                      <div className="h-full rounded-full bg-[#159B68]" style={{ width: item.width }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <p className="mt-4 text-center text-[11px] text-slate-400">
+            Illustrative figures only. Actual savings will be calculated from your workload and verified pricing.
+          </p>
+        </div>
+      </section>
+
+      {/* Providers */}
+      <section id="providers" className="border-y border-[#E6E1D9] bg-white/70 px-5 py-12 sm:px-8">
+        <div className="mx-auto max-w-[1050px] text-center">
+          <p className="text-xs font-semibold tracking-[0.14em] text-slate-400">
+            BUILT FOR THE AI ECOSYSTEM
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
+            {providers.map((provider) => (
+              <span key={provider} className="text-sm font-semibold tracking-tight text-slate-500">
+                {provider}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section id="features" className="px-5 py-24 sm:px-8 sm:py-28">
+        <div className="mx-auto max-w-[1100px]">
+          <div className="max-w-[650px]">
+            <span className="text-xs font-bold tracking-[0.16em] text-[#C17A50]">WHAT YOU GET</span>
+            <h2 className="mt-5 text-3xl font-semibold tracking-[-0.035em] text-[#242A35] sm:text-5xl">
+              Everything you need to spend smarter on AI.
+            </h2>
+            <p className="mt-5 leading-8 text-slate-500">
+              One clear picture of your LLM spending, with practical ways to make every token count.
+            </p>
+          </div>
+
+          <div className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <div key={feature.title} className="group">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-stone-200 bg-white text-[#C17A50] transition duration-300 group-hover:-translate-y-1 group-hover:bg-stone-100">
+                    <Icon size={22} strokeWidth={1.8} />
+                  </div>
+                  <h3 className="mt-5 text-base font-semibold text-[#242A35]">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-500">
+                    {feature.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how-it-works" className="bg-white px-5 py-24 sm:px-8 sm:py-28">
+        <div className="mx-auto max-w-[1100px]">
+          <div className="text-center">
+            <span className="text-xs font-bold tracking-[0.16em] text-[#C17A50]">SIMPLE BY DESIGN</span>
+            <h2 className="mt-5 text-3xl font-semibold tracking-[-0.035em] text-[#242A35] sm:text-5xl">
+              From workload to savings.
+            </h2>
+            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-slate-500">
+              No complicated spreadsheets. Just describe your workload, review the analysis and understand your options.
+            </p>
+          </div>
+
+          <div className="mt-16 grid gap-10 md:grid-cols-3">
+            {[
+              { n: "01", title: "Describe your workload", text: "Enter your model usage manually or describe it in plain English." },
+              { n: "02", title: "Review your analysis", text: "Check extracted usage, pricing assumptions and suggested alternatives." },
+              { n: "03", title: "Discover your savings", text: "See optimization opportunities and a clear breakdown of potential costs." },
+            ].map((step) => (
+              <div key={step.n} className="relative border-t border-[#E6E1D9] pt-7">
+                <span className="text-sm font-bold text-[#C17A50]">{step.n}</span>
+                <h3 className="mt-4 text-lg font-semibold text-[#242A35]">{step.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-slate-500">{step.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="px-5 py-24 sm:px-8">
+        <div className="mx-auto max-w-[1100px] overflow-hidden rounded-3xl bg-[#172554] px-7 py-16 text-center sm:px-14 sm:py-20">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-orange-200">
+            <Code2 size={24} />
+          </div>
+          <h2 className="mx-auto mt-7 max-w-2xl text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+            Your AI bill deserves a smarter strategy.
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-slate-300">
+            Understand your costs, explore your options and make more informed decisions about your AI infrastructure.
+          </p>
+          <a href="/analyze" className="mt-9 inline-flex items-center gap-2 rounded-full bg-[#242A35] px-8 py-4 text-sm font-semibold text-white transition hover:bg-[#343B46]">
+            Start your free analysis <ArrowRight size={17} />
+          </a>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-[#E6E1D9] bg-white px-5 py-10 sm:px-8">
+        <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-between gap-6 sm:flex-row">
+          <Logo />
+          <p className="text-center text-xs text-slate-400">
+            © 2026 Optiq AI. Built for smarter AI spending.
+          </p>
+          <div className="flex gap-6 text-xs font-medium text-slate-500">
+            <a href="#features" className="hover:text-[#C17A50]">Features</a>
+            <a href="#how-it-works" className="hover:text-[#C17A50]">How it works</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+  );
+}
