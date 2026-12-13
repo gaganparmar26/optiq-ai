@@ -36,7 +36,7 @@ The [Google PageSpeed Insights mobile report](https://pagespeed.web.dev/analysis
 ## Product flow
 
 1. Add one or more workload lines from supported providers.
-2. Enter monthly request volume, average input and output tokens, task type, quality requirement, repeated prefix share, and batch eligible share.
+2. Enter monthly request volume, average input and output tokens, task type, and quality preference. Repeated input and requests that can wait are optional settings under **More savings details**.
 3. Optionally describe the workload in plain English. Gemini returns structured fields for review; inferred values are marked and unknown values stay blank.
 4. Calculate current and optimized monthly cost, annual savings, model alternatives, and savings by lever.
 5. Save a report after seeing the results. Email is requested only at this point.
@@ -52,7 +52,7 @@ No account is required. Manual entry and the deterministic cost calculator do no
 - Neon PostgreSQL with the Neon serverless driver
 - Google Gemini API for optional workload extraction only
 - Resend for optional transactional email
-- Vitest 5.1.2 and GitHub Actions; CI runs the npm dependency audit before lint, type checking, tests, and the production build.
+- ESLint 10, Vitest 5.1.2, and GitHub Actions; CI runs the npm dependency audit before lint, type checking, tests, and the production build.
 
 ## Quick start
 
