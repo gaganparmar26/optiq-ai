@@ -64,7 +64,7 @@ const modelOptions: Record<string, string[]> = Object.fromEntries(
   providers.map((provider) => {
     const catalogProvider = provider === "Google Gemini" ? "Google" : provider;
     const models = catalogEntries
-      .filter((entry) => entry.provider === catalogProvider)
+      .filter((entry) => entry.provider === catalogProvider && !entry.deprecated)
       .map((entry) => entry.model);
     return [provider, [...new Set(models)]];
   })
