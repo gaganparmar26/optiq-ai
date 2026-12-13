@@ -29,7 +29,7 @@ These tests protect the dated price snapshot. They do not replace checking the p
 
 File: `src/lib/__tests__/recommendation-engine.test.ts`
 
-Checks invalid current costs, the three alternative limit, task tier and quality requirement filtering, economical model eligibility, Preview model exclusion, and cost ordering.
+Checks invalid current costs, the three alternative limit, task tier and quality requirement filtering, economical model eligibility, Preview model exclusion, deprecated model exclusion, and cost ordering.
 
 ## Workload schema — 2 tests
 
