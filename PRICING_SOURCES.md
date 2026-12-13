@@ -3,7 +3,7 @@
 **Project:** Optiq AI  
 **Currency:** USD  
 **Unit:** USD per 1 million tokens (MTok)  
-**Catalog refresh:** 2026-12-13. Each catalog entry retains its own `checkedAt` date. The Gemini 3.6 Flash and Ministral cached input entries were rechecked on 2026-12-13.
+**Catalog review:** 2026-12-14. The active model identifiers and listed rates were checked against the linked official provider pages on this date. A dated snapshot is not a live price feed.
 
 These rates are stored in `src/lib/pricing-catalog.ts`. This is a dated snapshot, not a live feed. Check the linked provider page before using the estimate for a purchase or contract.
 
@@ -60,23 +60,26 @@ Official sources:
 - Pricing: https://docs.mistral.ai/inference/pricing
 - Models: https://docs.mistral.ai/models
 
-| Model ID | Input | Cached input | Output |
-|---|---:|---:|---:|
-| `mistral-medium-3-5` | $1.50 | Not listed | $7.50 |
-| `mistral-large-4-0` | $0.70 | $0.07 | $2.10 |
-| `mistral-small-2603` | $0.15 | Not listed | $0.60 |
-| `ministral-14b-2512` | $0.20 | $0.02 | $0.20 |
-| `ministral-8b-2512` | $0.15 | $0.015 | $0.15 |
-| `ministral-3b-2512` | $0.10 | $0.01 | $0.10 |
+| Model ID | Input | Cached input | Output | Status |
+|---|---:|---:|---:|---|
+| `mistral-medium-3-5` | $1.50* | Not listed | $7.50* | Deprecated since 2026-10-31; historical estimate only |
+| `mistral-large-4-0` | $0.70 | $0.07 | $2.10 | Current |
+| `mistral-small-2603` | $0.15 | Not listed | $0.60 | Current |
+| `ministral-14b-2512` | $0.20 | Not listed | $0.20 | Current |
+| `ministral-8b-2512` | $0.15 | Not listed | $0.15 | Current |
+| `ministral-3b-2512` | $0.10 | Not listed | $0.10 | Current |
+
+\* The Medium 3.5 rate is the last published rate found in Mistral's model comparison documentation. The model was deprecated on 2026-10-31 and is retained only to estimate existing workloads. It is excluded from recommendations. Use Mistral Large 4 for new integrations.
 
 Model cards:
-- Medium 3.5: https://docs.mistral.ai/models/model-cards/mistral-medium-3-5-26-04
+- Medium 3.5 lifecycle and deprecation: https://docs.mistral.ai/inference/model-lifecycle
+- Medium 3.5 model card: https://docs.mistral.ai/models/model-cards/mistral-medium-3-5-26-04
 - Small 4: https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03
 - Ministral 3 14B: https://docs.mistral.ai/models/model-cards/ministral-3-14b-25-12
 - Ministral 3 8B: https://docs.mistral.ai/models/model-cards/ministral-3-8b-25-12
 - Ministral 3 3B: https://docs.mistral.ai/models/model-cards/ministral-3-3b-25-12
 
-The cost engine uses the documented 50% batch discount for supported Mistral Batch requests. Cached input prices are modeled for Large 4 and Ministral 3 variants. Where a separate write price is not listed, first writes are conservatively charged at the standard input rate with an explicit 10% write frequency assumption.
+The cost engine uses the documented 50% batch discount for supported Mistral Batch requests. The current price table lists cached input pricing for Large 4, but not for Small 4 or the Ministral 3 variants. Optiq AI does not estimate cache savings for models without a published cached input rate. Where a separate cache write price is not listed but cached input is published, first writes are conservatively charged at the standard input rate with an explicit 10% write frequency assumption.
 
 ## DeepSeek
 
@@ -130,4 +133,4 @@ These are Together AI hosted rates, not prices charged by the models' first part
 - The flat 20% committed capacity reduction is the assignment's Meterline assumption, not a published offer.
 - The routing scenario assumes 20% of the workload can be handled by a smaller model. The app does not inspect production request difficulty.
 - The calculator does not include every modality, region, taxes, search grounding fees, cache storage charges, or provider-specific service tier modifiers.
-- Prices are checked on 2026-12-12. Update this file and the catalog together when a provider changes a price or retires an identifier.
+- The provider pages linked above were reviewed on 2026-12-14. The catalog is still a snapshot; check the source page before using an estimate for a purchase or contract. Update this file and `src/lib/pricing-catalog.ts` together when a price changes or a model is deprecated.
