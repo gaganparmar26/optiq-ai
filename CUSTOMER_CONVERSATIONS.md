@@ -9,7 +9,7 @@ Conduct three real conversations, each lasting 10 to 15 minutes, with a develope
 Use these as neutral prompts. Ask follow up questions based on the participant's own experience rather than leading them toward a preferred answer.
 
 1. What LLM powered feature or workflow are you currently running in production?
-2. Which providers and models does it use, and how do you review the monthly bill?
+2. Which providers and models does it use, approximately how much does the team spend on LLM APIs each month, and how do you review the bill?
 3. Tell me about the last time the LLM bill changed more than expected. What did you do?
 4. Have you tried model switching, prompt caching, batching, or routing? What made you trust or reject the change?
 5. What information would you need before acting on a cost estimate or model recommendation?
