@@ -7,6 +7,7 @@ import {
   isServerSecurityConfigured,
 } from "@/lib/server-security";
 import { createReportAndLead } from "@/lib/report-storage";
+import { buildReportEmail } from "@/lib/report-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,6 +40,9 @@ async function sendReportEmail(
 
   if (!apiKey || !from) return false;
 
+  const appBaseUrl = new URL(reportUrl).origin;
+  const emailContent = buildReportEmail(reportUrl, appBaseUrl, intent);
+
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -48,29 +52,9 @@ async function sendReportEmail(
     body: JSON.stringify({
       from,
       to: [email],
-      subject:
-        intent === "price_alert"
-          ? "Your Optiq AI price update request"
-          : intent === "meterline_call"
-            ? "Your Optiq AI capacity review request"
-            : "Your Optiq AI cost report",
-      text:
-        (intent === "price_alert"
-          ? "Your request for price drop updates has been saved with your workload report. Automatic price monitoring is not active yet."
-          : intent === "meterline_call"
-            ? "Your request for a Meterline capacity conversation has been saved with your workload report. This is not a confirmed meeting."
-            : "Your Optiq AI report is ready.") +
-        "\n\nOpen your report: " +
-        reportUrl +
-        "\n\nThe public report shows workload and cost information only. Your email and company details are stored privately.",
-      html:
-        (intent === "price_alert"
-          ? "<p>Your request for price drop updates has been saved. Automatic price monitoring is not active yet.</p>"
-          : intent === "meterline_call"
-            ? "<p>Your request for a Meterline capacity conversation has been saved. This is not a confirmed meeting.</p>"
-            : "<p>Your Optiq AI report is ready.</p>") +
-        '<p><a href="' + reportUrl + '">View your cost report</a></p>' +
-        "<p>Your email and company details are stored privately and are not included in the public report.</p>",
+      subject: emailContent.subject,
+      text: emailContent.text,
+      html: emailContent.html,
     }),
     signal: AbortSignal.timeout(12_000),
     cache: "no-store",
