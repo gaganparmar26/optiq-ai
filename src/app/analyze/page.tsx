@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, BarChart3, Plus, Trash2 } from "lucide-react";
 import {
   calculateCatalogWorkloadCost,
   type CostWorkload,
@@ -435,17 +435,16 @@ export default function AnalyzePage() {
   const labelClass = "text-sm font-medium text-[#5F6368]";
 
   return (
-    <main className="analyze-shell min-h-screen bg-white">
+    <main className="analyze-shell min-h-screen bg-[#F7F9FC]">
       <header className="sticky top-0 z-50 border-b border-[#E8EAED] bg-white/90 px-4 backdrop-blur-xl sm:px-8">
         <nav className="mx-auto flex h-16 max-w-[1100px] items-center justify-between">
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-[#242A35]"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1A73E8] text-sm text-white">
-              O
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#159B68] text-white">
+              <BarChart3 size={20} strokeWidth={2.5} />
             </span>
-            Optiq AI
+            <span className="text-xl font-bold tracking-tight text-[#242A35]">
+              Optiq AI
+            </span>
           </Link>
           <Link
             href="/"
@@ -456,33 +455,42 @@ export default function AnalyzePage() {
         </nav>
       </header>
 
-      <div className="px-4 py-8 sm:px-8">
-        <div className="mx-auto max-w-[900px]">
-          <div className="mt-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1A73E8]">
-              OPTIQ AI WORKLOAD ANALYZER
+      <div className="px-4 py-10 sm:px-8 sm:py-12">
+        <div className="mx-auto max-w-[1040px]">
+          <div className="mb-9 mt-3">
+            <p className="inline-flex items-center rounded-full border border-[#D2E3FC] bg-[#E8F0FE] px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#174EA6]">
+              OPTIQ AI · WORKLOAD ANALYZER
             </p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#202124] sm:text-5xl">
-              Tell us about your AI workload.
+            <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-[#202124] sm:text-5xl">
+              Understand and optimize your AI spend.
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-[#777B83]">
-              Add the models you currently use and how much traffic they handle.
-              We use these details to estimate your current AI spending.
+            <p className="mt-4 max-w-2xl text-base leading-7 text-[#5F6368] sm:text-lg">
+              Add the models your product uses, describe their traffic, and get a clear estimate of where your AI costs can improve.
             </p>
+            <div className="mt-5 flex flex-wrap gap-2.5 text-sm font-medium text-[#5F6368]">
+              <span className="rounded-full border border-[#E2E8F0] bg-white px-3 py-2">No account required</span>
+              <span className="rounded-full border border-[#E2E8F0] bg-white px-3 py-2">7 AI providers</span>
+              <span className="rounded-full border border-[#E2E8F0] bg-white px-3 py-2">Shareable cost report</span>
+            </div>
           </div>
 
           <section className="mt-8 rounded-3xl border border-[#E8EAED] bg-white p-5 shadow-[0_12px_40px_rgba(60,64,67,0.07)] transition duration-300 hover:shadow-[0_16px_48px_rgba(60,64,67,0.10)] sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1A73E8]">
-              AI POWERED INTAKE
-            </p>
-            <h2 className="mt-2 text-lg font-semibold text-[#202124]">
-              Describe your workload in plain English
-            </h2>
-            <p className="mt-1 text-sm leading-7 text-[#5F6368]">
-              Gemini extracts workload details. Review and edit every field before calculating costs.
-            </p>
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1A73E8]">
+                  STEP 1 · OPTIONAL AI ASSIST
+                </p>
+                <h2 className="mt-2 text-xl font-semibold text-[#202124]">
+                  Describe your workload in plain English
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5F6368]">
+                  Gemini can prefill the form for you. Review and edit every value before calculating. You can skip this and enter details manually.
+                </p>
+              </div>
+              <span className="rounded-full bg-[#E8F0FE] px-3 py-1.5 text-xs font-semibold text-[#174EA6]">AI assisted</span>
+            </div>
             <textarea
-              className={fieldClass + " min-h-28 resize-y"}
+              className={fieldClass + " min-h-36 resize-y"}
               maxLength={5000}
               value={aiDescription}
               onChange={(event) => setAiDescription(event.target.value)}
@@ -540,11 +548,12 @@ export default function AnalyzePage() {
           <section className="mt-8 rounded-3xl border border-[#E8EAED] bg-white p-5 shadow-[0_12px_40px_rgba(60,64,67,0.07)] transition duration-300 hover:shadow-[0_16px_48px_rgba(60,64,67,0.10)] sm:p-8">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-[#202124]">
-                  Your workloads
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1A73E8]">STEP 2 · REVIEW YOUR INPUT</p>
+                <h2 className="mt-2 text-xl font-semibold text-[#202124]">
+                  Workload details
                 </h2>
                 <p className="mt-1 text-sm text-[#6F7278]">
-                  Add one entry for each model and task.
+                  Add one entry for each model and task. You can add multiple workloads.
                 </p>
               </div>
               <span className="text-sm text-[#5F6368]">
@@ -574,6 +583,13 @@ export default function AnalyzePage() {
                   </div>
 
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div className="col-span-full mt-1 flex items-center gap-3 border-b border-[#E8EAED] pb-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8F0FE] text-xs font-bold text-[#174EA6]">01</span>
+                      <div>
+                        <p className="text-sm font-semibold text-[#202124]">Model details</p>
+                        <p className="text-xs text-[#6F7278]">Choose the AI provider and model you currently use.</p>
+                      </div>
+                    </div>
                     <label className={labelClass}>
                       <span className="flex items-center justify-between gap-2"><span>Current provider</span>{inferredBadge(workload.id, "provider")}</span>
                       <select
@@ -613,6 +629,13 @@ export default function AnalyzePage() {
                       </select>
                     </label>
 
+                    <div className="col-span-full mt-4 flex items-center gap-3 border-b border-[#E8EAED] pb-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8F0FE] text-xs font-bold text-[#174EA6]">02</span>
+                      <div>
+                        <p className="text-sm font-semibold text-[#202124]">Usage volume</p>
+                        <p className="text-xs text-[#6F7278]">Enter monthly request volume and average tokens for each request.</p>
+                      </div>
+                    </div>
                     <label className={labelClass}>
                       <span className="flex items-center justify-between gap-2"><span>Requests per month</span>{inferredBadge(workload.id, "requests")}</span>
                       <input
@@ -658,6 +681,13 @@ export default function AnalyzePage() {
                       />
                     </label>
 
+                    <div className="col-span-full mt-4 flex items-center gap-3 border-b border-[#E8EAED] pb-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8F0FE] text-xs font-bold text-[#174EA6]">03</span>
+                      <div>
+                        <p className="text-sm font-semibold text-[#202124]">Optimization preferences</p>
+                        <p className="text-xs text-[#6F7278]">Tell us what quality level you need and which requests can be optimized.</p>
+                      </div>
+                    </div>
                     <label className={labelClass}>
                       <span className="flex items-center justify-between gap-2"><span>Task type</span>{inferredBadge(workload.id, "task")}</span>
                       <select
@@ -734,13 +764,13 @@ export default function AnalyzePage() {
             <button
               type="button"
               onClick={addWorkload}
-              className="mt-5 inline-flex items-center gap-2 border border-[#D9D3CA] px-4 py-3 text-sm font-medium text-[#242A35] transition hover:bg-[#F5F3EF]"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#DADCE0] bg-white px-5 py-3 text-sm font-semibold text-[#3C4043] transition hover:border-[#AECBFA] hover:bg-[#F8FBFF]"
             >
               <Plus size={16} /> Add another workload
             </button>
           </section>
 
-          <div className="mt-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="mt-6 flex flex-col justify-between gap-4 rounded-2xl border border-[#D2E3FC] bg-[#F3F7FF] p-5 sm:flex-row sm:items-center sm:p-6">
             <p className="text-sm text-[#6F7278]">
               Your entries are saved in this browser automatically.
             </p>
@@ -761,10 +791,10 @@ export default function AnalyzePage() {
 
           {results && (
             <section className="mt-8 rounded-3xl border border-[#E8EAED] bg-white p-5 shadow-[0_12px_40px_rgba(60,64,67,0.07)] transition duration-300 hover:shadow-[0_16px_48px_rgba(60,64,67,0.10)] sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1A73E8]">
-                YOUR COST ANALYSIS
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1A73E8]">
+                STEP 3 · YOUR COST ANALYSIS
               </p>
-              <h2 className="mt-2 text-2xl font-semibold text-[#242A35]">
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#202124]">
                 Estimated monthly AI spend
               </h2>
 
@@ -782,25 +812,25 @@ export default function AnalyzePage() {
                 return (
                   <>
                     <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                      <div className="bg-[#F8FAFF] p-4">
+                      <div className="rounded-2xl border border-[#E8EAED] bg-[#F8FAFF] p-5">
                         <p className="text-sm text-[#5F6368]">Current monthly cost</p>
                         <p className="mt-2 text-xl font-semibold text-[#242A35]">
                           {money(current)}
                         </p>
                       </div>
-                      <div className="bg-[#F8FAFF] p-4">
+                      <div className="rounded-2xl border border-[#E8EAED] bg-[#F8FAFF] p-5">
                         <p className="text-sm text-[#5F6368]">Optimized monthly cost</p>
                         <p className="mt-2 text-xl font-semibold text-[#242A35]">
                           {money(optimized)}
                         </p>
                       </div>
-                      <div className="bg-[#F8FAFF] p-4">
+                      <div className="rounded-2xl border border-[#E8EAED] bg-[#F8FAFF] p-5">
                         <p className="text-sm text-[#5F6368]">Estimated monthly savings</p>
                         <p className="mt-2 text-xl font-semibold text-[#1A73E8]">
                           {money(savings)}
                         </p>
                       </div>
-                      <div className="bg-[#F8FAFF] p-4">
+                      <div className="rounded-2xl border border-[#E8EAED] bg-[#F8FAFF] p-5">
                         <p className="text-sm text-[#5F6368]">Estimated annual savings</p>
                         <p className="mt-2 text-xl font-semibold text-[#242A35]">
                           {money(savings * 12)}
