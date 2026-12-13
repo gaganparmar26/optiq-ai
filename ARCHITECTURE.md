@@ -1,101 +1,142 @@
 # Optiq AI Architecture
 
-## Overview
+## System overview
 
-Optiq AI is a Next.js App Router application. The browser collects workload inputs and displays results. Server routes handle Gemini intake, report creation, private lead storage, and report email. Cost calculations run in TypeScript on the server again before a report is saved.
+Optiq AI is a Next.js App Router application. The browser collects workload inputs and displays analysis results. Server routes handle optional Gemini extraction, request throttling, report persistence, private lead data, and Resend email. Cost calculations are deterministic TypeScript and report totals are recalculated on the server before saving.
 
-## Request flow
+## System diagram
 
 ```mermaid
 flowchart TD
     V[Visitor] --> H[Landing page]
     H --> A[Workload analyzer]
     A -->|Manual entry| F[Editable workload rows]
-    A -->|Plain English opt in| I[POST /api/intake]
-    I --> S[Input and IP checks]
-    S --> B[Atomic Supabase budget reservation]
-    B --> G[Gemini API]
-    G --> Z[Parse JSON and validate with Zod]
+    A -->|Optional plain English| I[POST /api/intake]
+    I --> L[Input length and IP checks]
+    L --> R[Atomic Neon spend reservation]
+    R --> G[Gemini API]
+    G --> Z[JSON parsing and Zod validation]
     Z --> F
     F --> C[Deterministic TypeScript cost engine]
-    C --> R[Current cost, optimized cost and savings]
-    R --> U[Results and alternatives]
-    U -->|Save report| P[POST /api/reports]
-    P --> X[Validate and recalculate on server]
-    X --> D[Atomic report and private lead insert]
-    D --> Q[Public report URL]
-    Q --> W[Public report page and dynamic OG image]
-    D --> E[Optional Resend email]
+    C --> O[Costs, levers and model alternatives]
+    O --> P[POST /api/reports]
+    P --> VLD[Validate input and recalculate]
+    VLD --> DB[Atomic Neon report and private lead insert]
+    DB --> URL[Unique public report URL]
+    URL --> PAGE[Public report page]
+    PAGE --> OG[Dynamic Open Graph and Twitter image]
+    DB --> MAIL[Optional branded Resend email]
 ```
 
-## Workload data
+## 1. Workload input
 
-Each workload contains a provider and model, requests per month, average input and output tokens per request, task type, quality requirement, repeated prefix share, and batch eligible share. Multiple rows are supported. The form is saved in browser local storage so a reload does not remove the visitor's inputs.
+A workload line contains provider, model, monthly requests, average input and output tokens per request, task type, quality requirement, repeated prefix share, and batch eligible share. Visitors can add multiple lines. The browser persists the form in local storage so a reload does not discard unfinished work.
 
-The intake prompt asks Gemini to return structured workload rows. Unknown values are represented as null. The response is validated with Zod before it reaches the browser. The interface marks inferred fields inline; an empty field stays empty until the visitor reviews and fills it. A failed or unconfigured intake returns the visitor to manual entry.
+The catalog includes OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Groq, and Together AI. It stores token rates, optional cache rates, batch multipliers, context thresholds, source URLs, and per entry check dates.
 
-## Cost engine
+## 2. Plain English intake
 
-The calculator reads the dated catalog in `src/lib/pricing-catalog.ts`. It calculates input and output token costs and then compares two model strategies:
+AI is optional and used only to extract form values. The browser sends a description to `POST /api/intake`. The server enforces the input limits and hashes the caller IP with HMAC. Before calling Gemini, it reserves the estimated maximum request cost in Neon.
 
-1. A full workload downgrade to the cheapest documented quality tier that satisfies the visitor's selected quality requirement.
-2. An assumed routing split in which 20% of the requests are considered simple enough for an economical model.
+Gemini returns JSON workload rows. The server normalizes common task labels, quality labels, numeric strings, percentage strings, and snake case aliases before validating the normalized response with Zod. Missing information becomes null. Unknown values do not become invented models, request counts, or token counts. The browser marks inferred fields for review and keeps unknown fields blank.
 
-Only one model strategy can be selected for a workload. The 20% routing split is a scenario assumption, not a live classifier. The visitor should validate the suggested model on their own evaluation set.
+If the provider is unavailable, times out, returns malformed JSON, or fails validation, the API returns a clear error and the manual form remains available. The cost engine does not depend on AI.
 
-After that choice, the calculator separates batch eligible traffic from regular traffic. Prompt caching applies only to regular traffic and only where the cache token price can be calculated. Batch rates apply only to batch traffic. The assumed 20% committed capacity discount applies only to regular traffic. Batch requests therefore do not receive the commitment discount as well. The result records model downgrade, routing, caching, batch, and commitment contributions separately.
+## 3. Deterministic cost engine
 
-Task tiers are qualitative placements supported by the provider references and judgement recorded in `MODEL_TIERS.md`. They are not cross provider benchmark scores or a promise of equivalent output quality.
+The dated catalog is in `src/lib/pricing-catalog.ts`; formulas and optimization selection are in `src/lib/cost-engine.ts`. The calculation begins with input and output token cost using the model's dated catalog rate.
 
-## AI cost and request controls
+For each workload, the engine compares:
+1. A full workload downgrade to the least expensive candidate whose qualitative task tier meets the visitor's selected requirement.
+2. A routing scenario in which an assumed 20% of requests are simple enough for an economical model.
 
-The Gemini route is server side only. The API key is read from `GEMINI_API_KEY` and is never sent to the browser.
+Only the lower cost eligible strategy is selected. The routing share is an assumption; the app does not classify live production requests.
 
-Current controls:
+After the model strategy is chosen, the engine separates batch eligible requests from regular requests:
+- Prompt caching savings are estimated only for regular input traffic where a cached input price is published. The 10% cache write share is an explicit modeling assumption.
+- Batch pricing is applied only to the batch traffic bucket.
+- The assumed 20% committed capacity discount applies to regular traffic after caching.
+- Batch traffic never receives the commitment discount as well. Downgrade and routing are never combined for the same workload.
 
+This produces savings contributions for model downgrade, routing, caching, batch processing, and committed capacity. The analyzer chart and public report use the same calculated contributions.
+
+Model tiers are qualitative placements, not numeric benchmark scores or a promise of equivalence. Sources and judgement are recorded in `MODEL_TIERS.md`; official pricing URLs and check dates are in `PRICING_SOURCES.md`.
+
+## 4. Results and report persistence
+
+The analyzer shows current and optimized monthly spend, monthly and annual savings, per workload recommendations, up to three lower cost alternatives, and savings by optimization lever.
+
+When a visitor saves a report, `POST /api/reports` validates input with Zod and recalculates the report on the server. It does not accept client submitted cost totals. A Neon PostgreSQL function inserts the public report payload and private lead row in one transaction.
+
+- `optiq_reports` stores public workload and cost information.
+- `optiq_leads` stores email, optional company, role, spend band, and lead intent.
+- The public report route selects only `public_payload`; it does not query the private lead table.
+- Report URLs use UUID identifiers. Anyone with the unique URL can view the workload volumes, model names, and cost information.
+- Dynamic metadata and the OG route generate report previews for Open Graph and Twitter/X.
+- Resend is optional. When configured, the app sends a branded responsive HTML email and a plain text alternative. A saved price update request is not described as active monitoring; a capacity request is not described as a confirmed meeting.
+
+The database connection is created in server only code. Database credentials are not sent to the browser. The application does not expose Neon tables through a browser database client. Access to private lead fields is restricted to trusted server code using the private connection string.
+
+## 5. Database design
+
+`neon/schema.sql` creates five application tables:
+
+| Table | Purpose |
+|---|---|
+| `optiq_daily_llm_budget` | Shared daily actual and reserved Gemini spend |
+| `optiq_llm_intake_requests` | Request IP hash, reservation, actual cost, and settlement state |
+| `optiq_ip_rate_limits` | Persistent per route and per IP request windows |
+| `optiq_reports` | Public report payloads and unique public UUID |
+| `optiq_leads` | Private contact details and lead intent linked to a report |
+
+Four PostgreSQL functions perform the sensitive operations:
+- `optiq_reserve_ai_intake` serializes the daily budget row and reserves spend before a Gemini call.
+- `optiq_settle_ai_intake` moves reserved cost into actual spend after a response. Missing usage metadata consumes the full reservation. An overage remains reserved for reconciliation.
+- `optiq_check_ip_rate_limit` serializes a route/IP bucket and inserts a rate limit event.
+- `optiq_create_report_and_lead` inserts public report and private lead data in one database transaction.
+
+The production Neon connection and required spend guard permissions have been verified. The reservation and settlement functions were smoke tested. Production AI extraction was subsequently confirmed working.
+
+## 6. AI cost and abuse controls
+
+The Gemini API key is server side. Current controls are:
 - Description maximum: 5,000 characters.
 - Request body maximum: 12 KB.
 - Gemini maximum output: 1,024 tokens.
 - Provider request timeout: 60 seconds.
-- Persistent IP rate limit: 10 intake requests per IP per minute.
-- Daily shared Gemini spend cap: $5 for the configured application.
-- Every request reserves an estimated upper bound in Supabase before Gemini is called. The reservation uses the UTF-8 request byte length, maximum output tokens, current catalog rates, and a 2x safety factor.
-- The database locks the day's budget row while checking and reserving funds, so concurrent requests cannot independently spend the same remaining budget.
-- On completion, actual usage metadata is settled. Thinking tokens are included in output usage. When usage metadata is missing, the full reservation is charged. If actual usage exceeds its reservation, the reservation is left locked for reconciliation instead of releasing uncertain budget.
+- Persistent AI intake limit: 10 requests per IP per 60 seconds.
+- Shared Gemini spend cap: $5 per day.
+- Lead capture limit: 5 submissions per IP per hour.
+- An estimated upper bound is reserved before a Gemini call using request byte length, output token maximum, catalog rates, and a 2x safety factor.
+- A PostgreSQL row lock prevents concurrent requests reserving the same remaining daily budget.
+- Usage settlement includes prompt, candidate output, and thinking tokens. If usage metadata is missing, the full reservation is charged.
 
-If Supabase or the hash secret is missing, AI intake fails closed and the manual calculator remains available. The hard cap applies to calls sent through this application's route and Gemini key; it does not limit usage made directly with the same key outside this application.
+These controls cover calls made through this application's Gemini route and key, not unrelated use of the same API key.
 
-## Reports and privacy
+## 7. Health and operational visibility
 
-The browser sends workload fields and the visitor's lead details to `POST /api/reports`. The server validates the workload, recalculates cost from the catalog, checks the lead intent thresholds, and creates the public report and private lead in one database transaction.
+`GET /api/health` checks the database connection and minimum configuration for AI intake, report storage, and email. It returns service readiness only and does not disclose internal hostnames, database names, usernames, credentials, or raw SQL errors.
 
-- `optiq_reports` stores the sanitized workload and savings payload.
-- `optiq_leads` stores email, optional company, role, spend band, and lead intent.
-- The public report reads only `public_payload`; it does not select the private lead row.
-- Email delivery uses Resend when `RESEND_API_KEY` and `EMAIL_FROM` are configured. Without them, the report is still saved and the public link is returned.
-- The report page creates Open Graph and Twitter metadata using a dynamic image route.
+## 8. Why this stack
 
-The report route has a persistent IP limit of five submissions per hour. Lead and budget tables have RLS enabled, and public anonymous/authenticated table access is revoked. Server routes use `SUPABASE_SERVICE_ROLE_KEY`; it must never be exposed with a `NEXT_PUBLIC_` variable.
+- **Next.js App Router:** public pages, server routes, report pages, and dynamic images share one TypeScript application.
+- **React:** provides editable multi row workload state and interactive results.
+- **TypeScript:** keeps formulas, pricing structures, and savings breakdowns typed.
+- **Zod:** validates untrusted AI output and report requests at server boundaries.
+- **Neon PostgreSQL:** stores report payloads, private lead data, persistent rate limits, and atomic AI budget reservations.
+- **Gemini:** handles only plain English extraction; cost arithmetic remains deterministic.
+- **Resend:** provides optional transactional email.
+- **Vitest and GitHub Actions:** protect calculation rules and run lint, type checking, tests, and the production build on pushes to `main`.
 
-## Why this stack
+## 9. Scale considerations: 10,000 reports per day
 
-- **Next.js App Router:** the public pages, API routes, share page, and dynamic image route live in one TypeScript application.
-- **React:** the analyzer supports editable multi-row inputs and stateful results.
-- **TypeScript:** the cost engine uses explicit types for workload, pricing, quality tiers, and savings breakdowns.
-- **Zod:** validates the AI response and report requests at the server boundary.
-- **Supabase Postgres:** stores private leads, public report payloads, IP rate windows, and daily budget reservations.
-- **Vitest:** verifies cost calculations, discount interactions, pricing lookups, intake limits, report privacy, and schema validation.
+The current application is an MVP and has not been load tested at 10,000 reports per day. Before that volume:
+- Move outbound email to a background queue with retries and idempotency.
+- Add retention and cleanup jobs for expired reports, old rate limit events, and settled intake records.
+- Measure Neon compute, connection pool, and query latency under realistic concurrent report creation and reads.
+- Add indexes based on observed query plans and cache the read only pricing catalog.
+- Add dashboards for reserved versus actual Gemini spend, settlement failures, provider latency, report errors, and email delivery.
+- Add integration tests for report creation, public reads, email handoff, and expiry.
+- Load test the public report path and report creation route before selecting compute size or adding read replicas.
 
-## Scale considerations: 10,000 reports per day
-
-The current routes and schema are an MVP, not a load test at 10,000 reports per day. Before that volume, I would:
-
-- Use connection pooling and measure PostgREST throughput against the expected report write/read rate.
-- Add a background queue for outbound email and retries, rather than holding the report request open for an email response.
-- Add expiry and cleanup jobs for reports, old rate limit rows, and settled intake records.
-- Add indexes based on observed query plans and report lookup patterns.
-- Cache the read-only pricing catalog at the application layer and version each saved report with its catalog check date.
-- Add dashboards for Gemini reserved versus actual spend, settlement failures, provider latency, report errors, and email delivery.
-- Load test report creation and public report reads before selecting database compute size or adding read replicas.
-
-These are scale-up tasks, not claims about tested capacity.
+These are proposed scale up tasks, not claims about tested capacity.
