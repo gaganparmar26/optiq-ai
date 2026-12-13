@@ -43,27 +43,20 @@ describe("Neon public report reads", () => {
 });
 
 describe("Public report origin", () => {
-  const originalNodeEnv = process.env.NODE_ENV;
-  const originalBaseUrl = process.env.APP_BASE_URL;
-
   afterEach(() => {
-    if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
-    else process.env.NODE_ENV = originalNodeEnv;
-
-    if (originalBaseUrl === undefined) delete process.env.APP_BASE_URL;
-    else process.env.APP_BASE_URL = originalBaseUrl;
+    vi.unstubAllEnvs();
   });
 
   it("rejects insecure report origins in production", () => {
-    process.env.NODE_ENV = "production";
-    process.env.APP_BASE_URL = "http://optiq-ai-platform.vercel.app";
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_BASE_URL", "http://optiq-ai-platform.vercel.app");
 
     expect(() => getAppBaseUrl()).toThrow("APP_BASE_URL must use HTTPS in production.");
   });
 
   it("normalizes a secure production report origin", () => {
-    process.env.NODE_ENV = "production";
-    process.env.APP_BASE_URL = "https://optiq-ai-platform.vercel.app/reports/";
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_BASE_URL", "https://optiq-ai-platform.vercel.app/reports/");
 
     expect(getAppBaseUrl()).toBe("https://optiq-ai-platform.vercel.app");
   });
