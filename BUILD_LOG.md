@@ -63,4 +63,4 @@ Hours were not tracked reliably. No hours are invented in this log. Entries belo
 
 ## Git history note
 
-The build log uses India local dates (IST). GitHub stores commit timestamps in UTC, so a commit made shortly after midnight in India can appear on the previous UTC date. The current Git history still has fewer than the five distinct calendar dates required by the assignment. The history will not be backdated or rewritten to imitate activity.
+The build log uses India local dates (IST). GitHub stores commit timestamps in UTC, so a commit made shortly after midnight in India can appear on the previous UTC date. The inspected repository history contains commits on two UTC calendar dates, 12 and 13 December 2026. In India local time those commits fall on 13 and 14 December. This is below the assignment's five distinct calendar day requirement. The history will not be backdated or rewritten to imitate activity.
