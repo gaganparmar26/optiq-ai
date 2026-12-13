@@ -13,6 +13,7 @@ export type PricingCatalogEntry = ModelPricing & {
   checkedAt: string;
   pricingNotes?: string;
   priceValidThrough?: string;
+  deprecated?: boolean;
 };
 
 
@@ -451,6 +452,7 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     provider: "Mistral",
     model: "mistral-medium-3-5",
     qualityTiers: {},
+    deprecated: true,
     inputPerMillion: 1.5,
     outputPerMillion: 7.5,
     batchMultiplier: 0.5,
