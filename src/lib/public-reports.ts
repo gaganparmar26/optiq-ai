@@ -40,6 +40,9 @@ export function getAppBaseUrl(): string {
   if (url.protocol !== "https:" && url.protocol !== "http:") {
     throw new Error("APP_BASE_URL must use HTTP or HTTPS.");
   }
+  if (process.env.NODE_ENV === "production" && url.protocol !== "https:") {
+    throw new Error("APP_BASE_URL must use HTTPS in production.");
+  }
 
   return url.origin;
 }
