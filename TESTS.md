@@ -1,78 +1,110 @@
 # Automated Tests
 
-Run the suite from the repository root:
+## Run locally
 
-    npm ci
-    npm run test
+From the repository root:
 
-## Current test inventory
+```bash
+npm ci
+npm run test
+```
 
-There are 60 automated tests across eight files.
+For verbose test names and individual file reporting:
 
-### Cost engine — 16 tests
+```bash
+npm run test -- --reporter=verbose
+```
 
-File: \`src/lib/__tests__/cost-engine.test.ts\`
+## Recorded suite status
 
-Checks Google provider alias resolution, input and output token costs, prompt caching reads and writes, batch eligibility, the assumed 20% committed discount, nonnegative annual savings, no batch/commitment double count, separate lever contributions, savings reconciliation, balanced model downgrade, assumed 20% routing when it is the lower cost option, mutual exclusion of downgrade and routing, and Claude Haiku standard/long context price selection.
+The latest repository documentation records **81 automated tests across 13 test files**. The test inventory below lists the test modules that have been directly verified in the repository during this documentation review. Before final submission, compare the verbose Vitest output with this list and add the exact paths and coverage for the remaining three test files. Do not treat an older test count as current.
 
-### Pricing catalog — 18 tests
+## Verified test modules
 
-File: \`src/lib/__tests__/pricing-catalog.test.ts\`
+### Cost engine
 
-Checks GPT 6 Luna and GPT 6.3 Astra prices, Groq GPT OSS 20B and 120B, the Qwen 3.8 Preview rate and status, the Google provider alias, Gemini 3.1 Pro Preview standard/long context prices, Gemini 3.6 and 3.5 Flash prices, exclusion of the superseded Gemini 3.8 catalog entry, Mistral Medium 3.5 rates, Mistral aliases, Ministral 3B/8B/14B identifiers, Claude Haiku standard/long context prices, GPT 6.1 Terra, Claude Fable 5.2, and source/date/valid-rate requirements for every catalog entry.
+File: `src/lib/__tests__/cost-engine.test.ts`
 
-These tests protect the stored snapshot. They do not replace checking official provider prices before relying on a production estimate.
+Covers input and output token arithmetic, cache read and write costs, eligible batch discounts, committed capacity discounts, annual savings, no double counting between batch and commitment, savings breakdown reconciliation, model downgrade selection, the assumed 20% routing scenario, mutual exclusion of downgrade and routing, Google provider alias handling, and Claude Haiku long context pricing.
 
-### Recommendation engine — 6 tests
+The suite must continue to include at least five cost engine tests, including the explicit regression test that proves batch traffic does not also receive the committed capacity discount.
 
-File: \`src/lib/__tests__/recommendation-engine.test.ts\`
+### Pricing catalog
 
-Checks invalid current costs, the three alternative limit, task tier and quality requirement filtering, allowance of economical models only for the cheapest requirement, exclusion of Preview models without a task tier, and cost ordering.
+File: `src/lib/__tests__/pricing-catalog.test.ts`
 
-### Workload schema — 2 tests
+Covers provider and model identifier lookup, published input and output rates, cached input prices, batch rates, model status, long context pricing, aliases, and source/date requirements for catalog entries. These tests protect the stored snapshot; they do not replace checking official provider pricing pages.
 
-File: \`src/lib/__tests__/workload-schema.test.ts\`
+### Recommendation engine
 
-Checks a valid workload and rejects negative request counts or invalid task types.
+File: `src/lib/__tests__/recommendation-engine.test.ts`
 
-### AI response schema — 4 tests
+Covers invalid current costs, the three alternative limit, task tier and quality requirement filtering, economical model eligibility, Preview model exclusion, and cost ordering.
 
-File: \`src/lib/__tests__/ai-intake-schema.test.ts\`
+### Workload schema
 
-Checks valid structured extraction, out of range percentages, invalid task/quality values, and unknown values represented as null.
+File: `src/lib/__tests__/workload-schema.test.ts`
 
-### Gemini intake budget — 6 tests
+Checks valid workload data and rejects invalid numeric values or unsupported task types.
 
-File: \`src/lib/__tests__/intake-budget.test.ts\`
+### AI response schema
 
-Checks conservative reservation bounds, UTF 8 request byte length, actual usage costing, thinking token billing, missing usage metadata, and negative usage.
+File: `src/lib/__tests__/ai-intake-schema.test.ts`
 
-### Public report payload — 4 tests
+Validates structured extraction, rejects out of range percentages and invalid task or quality values, and preserves unknown values as null. This provides multiple regression cases for validating LLM output.
 
-File: \`src/lib/__tests__/report-payload.test.ts\`
+### Gemini intake budget
 
-Checks that report totals are recalculated from workloads, personal lead fields are excluded from public payloads, pricing assumptions are retained, and unknown catalog references are rejected.
+File: `src/lib/__tests__/intake-budget.test.ts`
 
-### Report request schema — 4 tests
+Covers conservative reservation bounds, UTF 8 request byte length, actual usage costing, thinking token billing, missing usage metadata, and negative usage.
 
-File: \`src/lib/__tests__/report-schema.test.ts\`
+### Public report payload
+
+File: `src/lib/__tests__/report-payload.test.ts`
+
+Checks server generated report totals, exclusion of personal lead fields from public payloads, retained pricing assumptions, and rejection of unknown catalog references.
+
+### Report request schema
+
+File: `src/lib/__tests__/report-schema.test.ts`
 
 Checks valid lead information, invalid email, invalid spend band or intent, and rejection of unknown request fields.
 
-## CI
+### Server security
 
-The GitHub Actions workflow runs on pushes to \`main\`:
+File: `src/lib/__tests__/server-security.test.ts`
 
-    npm ci
-    npm run lint
-    npx tsc --noEmit
-    npm run test
-    npm run build
+Checks required Neon and hash secret configuration, stable IP hashing without exposing the raw address, and fail closed behavior when the hash secret is missing or too short.
 
-## Still to verify outside CI
+### Report persistence
 
-- The Gemini endpoint needs a real API key and a configured dedicated Supabase project for a live request test.
-- The SQL schema needs to be applied and smoke tested against that dedicated project. It must not be applied to a database belonging to another application.
-- Resend delivery requires a configured key and verified sender.
-- Mobile accessibility, Lighthouse targets, deployment, and public report smoke tests remain outstanding.
-- Price alert requests are stored as lead intent. A recurring price monitoring job is not implemented yet.
+File: `src/lib/__tests__/report-storage.test.ts`
+
+Checks that public report data and private lead fields are written through one Neon database function and that persistence fails closed if the database does not return a public report ID.
+
+## Continuous integration
+
+The GitHub Actions workflow at `.github/workflows/ci.yml` runs on pushes and pull requests targeting `main`:
+
+```bash
+npm ci
+npm run lint
+npx tsc --noEmit
+npm run test
+npm run build
+```
+
+## Acceptance checks not covered by unit tests
+
+These require a configured deployment and real external services:
+
+- Apply `neon/schema.sql` to the dedicated Optiq AI Neon database and verify the health endpoint.
+- Make one controlled Gemini extraction request and confirm extracted fields are editable and inferred values are marked.
+- Save a report, open its public URL in a separate browser session, and verify that email and company details are absent from the public payload.
+- Verify Resend delivery to an inbox using a verified sending domain. A report save does not prove email delivery.
+- Test the report endpoint's five submissions per IP per hour limit and confirm that the sixth request is rejected with HTTP 429.
+- Run mobile Lighthouse and record the actual Performance, Accessibility, and Best Practices scores.
+- Recheck official provider prices before relying on the catalog for a real purchase.
+
+Unit tests, CI checks, and production acceptance tests prove different things. Do not report an external acceptance check as passed merely because the related unit test is green.
