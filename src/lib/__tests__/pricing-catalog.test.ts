@@ -63,13 +63,13 @@ describe("Pricing catalog", () => {
     expect(pricing?.outputPerMillion).toBe(1.5);
   });
 
-  it("uses Mistral Medium 3.5 as a current flagship model", () => {
+  it("keeps deprecated Mistral Medium 3.5 out of recommendations", () => {
     const pricing = getModelPricing("Mistral", "mistral-medium-3-5");
 
     expect(pricing?.inputPerMillion).toBe(1.5);
     expect(pricing?.outputPerMillion).toBe(7.5);
     expect(pricing?.batchMultiplier).toBe(0.5);
-    expect(pricing?.qualityTiers?.code).toBe("frontier");
+    expect(pricing?.qualityTiers).toEqual({});
   });
 
   it("supports the older Mistral Small model name", () => {
@@ -92,17 +92,17 @@ describe("Pricing catalog", () => {
     const model14b = getModelPricing("Mistral", "ministral-14b-2512");
 
     expect(model3b?.inputPerMillion).toBe(0.1);
-    expect(model3b?.cachedInputPerMillion).toBe(0.01);
-    expect(model3b?.cacheWritePerMillion).toBe(0.1);
+    expect(model3b?.cachedInputPerMillion).toBeUndefined();
+    expect(model3b?.cacheWritePerMillion).toBeUndefined();
     expect(model8b?.inputPerMillion).toBe(0.15);
-    expect(model8b?.cachedInputPerMillion).toBe(0.015);
-    expect(model8b?.cacheWritePerMillion).toBe(0.15);
+    expect(model8b?.cachedInputPerMillion).toBeUndefined();
+    expect(model8b?.cacheWritePerMillion).toBeUndefined();
     expect(model14b?.inputPerMillion).toBe(0.2);
-    expect(model14b?.cachedInputPerMillion).toBe(0.02);
-    expect(model14b?.cacheWritePerMillion).toBe(0.2);
-    expect(model3b?.checkedAt).toBe("2026-12-13");
-    expect(model8b?.checkedAt).toBe("2026-12-13");
-    expect(model14b?.checkedAt).toBe("2026-12-13");
+    expect(model14b?.cachedInputPerMillion).toBeUndefined();
+    expect(model14b?.cacheWritePerMillion).toBeUndefined();
+    expect(model3b?.checkedAt).toBe("2026-12-14");
+    expect(model8b?.checkedAt).toBe("2026-12-14");
+    expect(model14b?.checkedAt).toBe("2026-12-14");
   });
 
   it("uses current Gemini 3.6 Flash standard and batch prices", () => {
@@ -112,7 +112,7 @@ describe("Pricing catalog", () => {
     expect(pricing?.outputPerMillion).toBe(3.75);
     expect(pricing?.batchMultiplier).toBe(0.5);
     expect(pricing?.cachedInputPerMillion).toBeUndefined();
-    expect(pricing?.checkedAt).toBe("2026-12-13");
+    expect(pricing?.checkedAt).toBe("2026-12-14");
     expect(pricing?.priceValidThrough).toBe("2026-12-31");
   });
 
@@ -180,7 +180,7 @@ describe("Pricing catalog", () => {
 
     for (const entry of allModels) {
       expect(entry.sourceUrl).toMatch(/^https:\/\//);
-      expect(entry.checkedAt).toMatch(/^2026-12-1[23]$/);
+      expect(entry.checkedAt).toBe("2026-12-14");
       expect(Number.isFinite(entry.inputPerMillion)).toBe(true);
       expect(Number.isFinite(entry.outputPerMillion)).toBe(true);
       expect(entry.inputPerMillion).toBeGreaterThanOrEqual(0);
