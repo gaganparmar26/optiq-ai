@@ -436,13 +436,13 @@ export default function AnalyzePage() {
   const labelClass = "text-sm font-medium text-[#5F6368]";
 
   return (
-    <main className="analyze-shell min-h-screen bg-[#F7F9FC]">
+    <main className="analyze-shell min-h-screen bg-white">
       <header className="sticky top-0 z-50 border-b border-[#E8EAED] bg-white/90 px-4 backdrop-blur-xl sm:px-8">
         <nav className="mx-auto flex h-16 max-w-[1100px] items-center justify-between">
           <BrandLogo />
           <Link
             href="/"
-            className="rounded-full border border-[#DADCE0] px-5 py-2.5 text-base font-semibold text-[#202124] transition hover:border-[#1A73E8] hover:text-[#1A73E8]"
+            className="rounded-md border border-[#DADCE0] px-5 py-2.5 text-base font-semibold text-[#202124] transition hover:border-[#1A73E8] hover:text-[#1A73E8]"
           >
             Home
           </Link>
@@ -452,7 +452,7 @@ export default function AnalyzePage() {
       <div className="px-4 py-10 sm:px-8 sm:py-12">
         <div className="mx-auto max-w-[1040px]">
           <div className="mb-9 mt-3">
-            <p className="inline-flex items-center rounded-full border border-[#D2E3FC] bg-[#E8F0FE] px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#174EA6]">
+            <p className="inline-flex items-center rounded-full border border-[#D2E3FC] bg-white px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#174EA6]">
               OPTIQ AI · WORKLOAD ANALYZER
             </p>
             <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-[#202124] sm:text-5xl">
@@ -468,7 +468,7 @@ export default function AnalyzePage() {
             </div>
           </div>
 
-          <section className="mt-8 rounded-3xl border border-[#E8EAED] bg-white p-5 shadow-[0_12px_40px_rgba(60,64,67,0.07)] transition duration-300 hover:shadow-[0_16px_48px_rgba(60,64,67,0.10)] sm:p-8">
+          <section className="mt-8 border-t border-[#DADCE0] bg-white py-8 sm:py-10">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1A73E8]">
@@ -481,7 +481,7 @@ export default function AnalyzePage() {
                   Gemini can prefill the form for you. Review and edit every value before calculating. You can skip this and enter details manually.
                 </p>
               </div>
-              <span className="rounded-full bg-[#E8F0FE] px-3 py-1.5 text-xs font-semibold text-[#174EA6]">AI assisted</span>
+              <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#174EA6]">AI assisted</span>
             </div>
             <textarea
               className={fieldClass + " min-h-36 resize-y"}
@@ -498,7 +498,7 @@ export default function AnalyzePage() {
                 type="button"
                 onClick={extractWithAI}
                 disabled={aiLoading}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1A73E8] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#1765CC] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-[#1A73E8] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#1765CC] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {aiLoading ? "Extracting workload..." : "Extract workload with AI"}
                 {!aiLoading && <ArrowRight size={16} />}
@@ -512,7 +512,7 @@ export default function AnalyzePage() {
             )}
 
             {inferredFields && (
-              <div className="mt-4 rounded-2xl border border-[#E8EAED] bg-[#F8FAFF] p-4">
+              <div className="mt-4 border-t border-[#E8EAED] bg-white py-4">
                 <p className="text-base font-semibold text-[#202124]">
                   AI extraction added {inferredFields.length} workload(s) to the editable form.
                 </p>
@@ -539,7 +539,7 @@ export default function AnalyzePage() {
             )}
           </section>
 
-          <section className="mt-8 rounded-3xl border border-[#E8EAED] bg-white p-5 shadow-[0_12px_40px_rgba(60,64,67,0.07)] transition duration-300 hover:shadow-[0_16px_48px_rgba(60,64,67,0.10)] sm:p-8">
+          <section className="mt-8 border-t border-[#DADCE0] bg-white py-8 sm:py-10">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1A73E8]">STEP 2 · REVIEW YOUR INPUT</p>
@@ -559,7 +559,7 @@ export default function AnalyzePage() {
               {workloads.map((workload, index) => (
                 <section
                   key={workload.id}
-                  className="rounded-2xl border border-[#E8EAED] bg-white p-4 shadow-sm transition duration-300 hover:border-[#C6DAFC] sm:p-5"
+                  className="border-t border-[#E8EAED] bg-white py-6 sm:py-7"
                 >
                   <div className="flex items-center justify-between">
                     <h3 className="text-base font-semibold text-[#202124]">
@@ -578,7 +578,7 @@ export default function AnalyzePage() {
 
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     <div className="col-span-full mt-1 flex items-center gap-3 border-b border-[#E8EAED] pb-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8F0FE] text-xs font-bold text-[#174EA6]">01</span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#174EA6]">01</span>
                       <div>
                         <p className="text-sm font-semibold text-[#202124]">Model details</p>
                         <p className="text-xs text-[#6F7278]">Choose the AI provider and model you currently use.</p>
@@ -624,7 +624,7 @@ export default function AnalyzePage() {
                     </label>
 
                     <div className="col-span-full mt-4 flex items-center gap-3 border-b border-[#E8EAED] pb-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8F0FE] text-xs font-bold text-[#174EA6]">02</span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#174EA6]">02</span>
                       <div>
                         <p className="text-sm font-semibold text-[#202124]">Usage volume</p>
                         <p className="text-xs text-[#6F7278]">Enter monthly request volume and average tokens for each request.</p>
@@ -676,7 +676,7 @@ export default function AnalyzePage() {
                     </label>
 
                     <div className="col-span-full mt-4 flex items-center gap-3 border-b border-[#E8EAED] pb-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8F0FE] text-xs font-bold text-[#174EA6]">03</span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#174EA6]">03</span>
                       <div>
                         <p className="text-sm font-semibold text-[#202124]">Optimization preferences</p>
                         <p className="text-xs text-[#6F7278]">Tell us what quality level you need and which requests can be optimized.</p>
@@ -758,20 +758,20 @@ export default function AnalyzePage() {
             <button
               type="button"
               onClick={addWorkload}
-              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#DADCE0] bg-white px-5 py-3 text-sm font-semibold text-[#3C4043] transition hover:border-[#AECBFA] hover:bg-[#F8FBFF]"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md border border-[#DADCE0] bg-white px-5 py-3 text-sm font-semibold text-[#3C4043] transition hover:border-[#AECBFA] hover:bg-white"
             >
               <Plus size={16} /> Add another workload
             </button>
           </section>
 
-          <div className="mt-6 flex flex-col justify-between gap-4 rounded-2xl border border-[#D2E3FC] bg-[#F3F7FF] p-5 sm:flex-row sm:items-center sm:p-6">
+          <div className="mt-6 flex flex-col justify-between gap-4 rounded-lg border-y border-[#DADCE0] bg-white py-5 sm:flex-row sm:items-center sm:p-6">
             <p className="text-sm text-[#6F7278]">
               Your entries are saved in this browser automatically.
             </p>
             <button
               type="button"
               onClick={calculateCosts}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1A73E8] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1765CC]"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#1A73E8] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1765CC]"
             >
               Calculate my AI costs <ArrowRight size={16} />
             </button>
@@ -784,7 +784,7 @@ export default function AnalyzePage() {
           )}
 
           {results && (
-            <section className="mt-8 rounded-3xl border border-[#E8EAED] bg-white p-5 shadow-[0_12px_40px_rgba(60,64,67,0.07)] transition duration-300 hover:shadow-[0_16px_48px_rgba(60,64,67,0.10)] sm:p-8">
+            <section className="mt-8 border-t border-[#DADCE0] bg-white py-8 sm:py-10">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1A73E8]">
                 STEP 3 · YOUR COST ANALYSIS
               </p>
@@ -806,25 +806,25 @@ export default function AnalyzePage() {
                 return (
                   <>
                     <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                      <div className="rounded-2xl border border-[#E8EAED] bg-[#F8FAFF] p-5">
+                      <div className="border-b border-[#DADCE0] bg-white p-5">
                         <p className="text-sm text-[#5F6368]">Current monthly cost</p>
                         <p className="mt-2 text-xl font-semibold text-[#242A35]">
                           {money(current)}
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-[#E8EAED] bg-[#F8FAFF] p-5">
+                      <div className="border-b border-[#DADCE0] bg-white p-5">
                         <p className="text-sm text-[#5F6368]">Optimized monthly cost</p>
                         <p className="mt-2 text-xl font-semibold text-[#242A35]">
                           {money(optimized)}
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-[#E8EAED] bg-[#F8FAFF] p-5">
+                      <div className="border-b border-[#DADCE0] bg-white p-5">
                         <p className="text-sm text-[#5F6368]">Estimated monthly savings</p>
                         <p className="mt-2 text-xl font-semibold text-[#1A73E8]">
                           {money(savings)}
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-[#E8EAED] bg-[#F8FAFF] p-5">
+                      <div className="border-b border-[#DADCE0] bg-white p-5">
                         <p className="text-sm text-[#5F6368]">Estimated annual savings</p>
                         <p className="mt-2 text-xl font-semibold text-[#242A35]">
                           {money(savings * 12)}
@@ -901,7 +901,7 @@ export default function AnalyzePage() {
                             Applied: {item.result.appliedLevers.join(", ") || "No applicable optimization levers"}
                           </p>
                           {item.result.selectedOptimization && (
-                            <div className="mt-3 border-l-2 border-[#1A73E8] bg-[#F8FAFF] p-3">
+                            <div className="mt-3 border-l-2 border-[#1A73E8] bg-white p-3">
                               <p className="text-xs font-semibold text-[#242A35]">
                                 {item.result.selectedOptimization.type === "downgrade"
                                   ? "Lowest cost documented quality tier"
@@ -925,7 +925,7 @@ export default function AnalyzePage() {
                                 {item.recommendations.map((option) => (
                                   <div
                                     key={option.provider + "-" + option.model}
-                                    className="flex flex-wrap justify-between gap-2 bg-[#F8FAFF] p-3 text-sm"
+                                    className="flex flex-wrap justify-between gap-2 bg-white p-3 text-sm"
                                   >
                                     <div>
                                       <p className="font-medium text-[#242A35]">
@@ -964,7 +964,7 @@ export default function AnalyzePage() {
 
                     <div className="mt-8 border-t border-[#E8EAED] pt-6">
                       {savings > 1000 ? (
-                        <div className="mb-5 border border-[#D9C7B6] bg-[#FCF8F4] p-4 sm:p-5">
+                        <div className="mb-5 border border-[#D9C7B6] bg-white p-4 sm:p-5">
                           <p className="text-base font-semibold text-[#202124]">
                             A larger workload may benefit from Meterline capacity.
                           </p>
@@ -973,7 +973,7 @@ export default function AnalyzePage() {
                           </p>
                         </div>
                       ) : savings < 50 ? (
-                        <div className="mb-5 rounded-2xl border border-[#E8EAED] bg-[#F8FAFF] p-4 sm:p-5">
+                        <div className="mb-5 border-t border-[#E8EAED] bg-white py-4 sm:p-5">
                           <p className="text-base font-semibold text-[#202124]">
                             Your current setup looks fairly efficient.
                           </p>
@@ -1059,7 +1059,7 @@ export default function AnalyzePage() {
                           <button
                             type="submit"
                             disabled={leadLoading || Boolean(savedReportUrl)}
-                            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1A73E8] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1765CC] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-2 rounded-md bg-[#1A73E8] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1765CC] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {leadLoading
                               ? "Saving report..."
@@ -1080,7 +1080,7 @@ export default function AnalyzePage() {
                       )}
 
                       {savedReportUrl && (
-                        <div className="mt-5 rounded-2xl border border-[#E8EAED] bg-[#F8FAFF] p-4">
+                        <div className="mt-5 border-t border-[#E8EAED] bg-white py-4">
                           <p className="text-base font-semibold text-[#202124]">
                             Your report is saved.
                           </p>
