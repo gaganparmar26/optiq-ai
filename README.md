@@ -84,7 +84,7 @@ npm run test
 npm run build
 ```
 
-GitHub Actions runs all five checks on pushes to `main` and pull requests targeting `main`. The current automated suite has **78 tests across 12 test files**; see [TESTS.md](TESTS.md).
+GitHub Actions runs all five checks on pushes to `main` and pull requests targeting `main`. The current automated suite has **81 tests across 13 test files**; see [TESTS.md](TESTS.md).
 
 ## Cost model and guardrails
 
