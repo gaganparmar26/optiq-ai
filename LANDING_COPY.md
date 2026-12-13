@@ -38,7 +38,7 @@ Do not publish customer logos, testimonials, savings claims, or user counts unti
 
 ### Is my data stored?
 
-Workload rows are saved in the visitor's browser using local storage. When a visitor saves a report, the workload and cost summary are stored in the configured Supabase project. Email, company, role, and spend band are stored in a separate private lead record and are not included in the public report payload. Anyone with the unique report URL can view the model names, workload volumes, and savings summary, so do not include confidential prompts, credentials, or personal data.
+Workload rows are saved in the visitor's browser using local storage. When a visitor saves a report, the workload and cost summary are stored in the configured Neon database. Email, company, role, and spend band are stored in a separate private lead record and are not included in the public report payload. Anyone with the unique report URL can view the model names, workload volumes, and savings summary, so do not include confidential prompts, credentials, or personal data.
 
 ### How accurate is this?
 
