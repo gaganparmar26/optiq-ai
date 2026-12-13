@@ -10,6 +10,8 @@ import {
   PRICING_CATALOG,
 } from "./pricing-catalog";
 
+type RecommendationCandidate = ModelPricing & { deprecated?: boolean };
+
 export type ModelRecommendation = {
   provider: string;
   model: string;
@@ -83,7 +85,7 @@ function describeRecommendation(
 export function recommendModels(
   workload: CostWorkload,
   currentCost: number,
-  catalog: ModelPricing[] = [
+  catalog: RecommendationCandidate[] = [
     ...PRICING_CATALOG,
     ...BENCHMARK_MODEL_PRICING,
   ]
@@ -98,6 +100,8 @@ export function recommendModels(
       const key = item.provider.toLowerCase() + "/" + item.model.toLowerCase();
       if (seen.has(key)) return [];
       seen.add(key);
+
+      if (item.deprecated) return [];
 
       const qualityTier = item.qualityTiers[workload.task];
       if (!qualityTier || !allowedTiers.includes(qualityTier)) return [];
