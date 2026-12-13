@@ -1,78 +1,108 @@
 # Automated Tests
 
-Run the suite from the repository root:
+Run the complete suite from the repository root:
 
-    npm ci
-    npm run test
+```bash
+npm ci
+npm run test
+```
 
-## Current test inventory
+The current suite contains **76 automated tests across 12 test files**.
 
-There are 60 automated tests across eight files.
+## Cost engine — 16 tests
 
-### Cost engine — 16 tests
+File: `src/lib/__tests__/cost-engine.test.ts`
 
-File: \`src/lib/__tests__/cost-engine.test.ts\`
+Covers Google provider alias resolution; input and output token arithmetic; prompt cache read and write math; batch eligibility; the assumed 20% committed discount; nonnegative annual savings; no batch and commitment double count; savings contributions and reconciliation; balanced model downgrade; assumed 20% routing when it is cheaper; mutual exclusion of downgrade and routing; and Claude Haiku standard and long context pricing.
 
-Checks Google provider alias resolution, input and output token costs, prompt caching reads and writes, batch eligibility, the assumed 20% committed discount, nonnegative annual savings, no batch/commitment double count, separate lever contributions, savings reconciliation, balanced model downgrade, assumed 20% routing when it is the lower cost option, mutual exclusion of downgrade and routing, and Claude Haiku standard/long context price selection.
+This includes the required test proving that batch traffic does not also receive the committed capacity discount.
 
-### Pricing catalog — 18 tests
+## Pricing catalog — 18 tests
 
-File: \`src/lib/__tests__/pricing-catalog.test.ts\`
+File: `src/lib/__tests__/pricing-catalog.test.ts`
 
-Checks GPT 6 Luna and GPT 6.3 Astra prices, Groq GPT OSS 20B and 120B, the Qwen 3.8 Preview rate and status, the Google provider alias, Gemini 3.1 Pro Preview standard/long context prices, Gemini 3.6 and 3.5 Flash prices, exclusion of the superseded Gemini 3.8 catalog entry, Mistral Medium 3.5 rates, Mistral aliases, Ministral 3B/8B/14B identifiers, Claude Haiku standard/long context prices, GPT 6.1 Terra, Claude Fable 5.2, and source/date/valid-rate requirements for every catalog entry.
+Covers OpenAI rates, Groq GPT OSS rates, Qwen Preview status, Google provider alias resolution, Gemini Flash and Preview rates, removal of a superseded Gemini entry, Mistral pricing and aliases, Ministral identifiers and cached input rates, Claude Haiku context pricing, and source/date/positive rate requirements for catalog entries.
 
-These tests protect the stored snapshot. They do not replace checking official provider prices before relying on a production estimate.
+These tests protect the dated price snapshot. They do not replace checking the provider pricing pages before a purchase or contract.
 
-### Recommendation engine — 6 tests
+## Recommendation engine — 6 tests
 
-File: \`src/lib/__tests__/recommendation-engine.test.ts\`
+File: `src/lib/__tests__/recommendation-engine.test.ts`
 
-Checks invalid current costs, the three alternative limit, task tier and quality requirement filtering, allowance of economical models only for the cheapest requirement, exclusion of Preview models without a task tier, and cost ordering.
+Checks invalid current costs, the three alternative limit, task tier and quality requirement filtering, economical model eligibility, Preview model exclusion, and cost ordering.
 
-### Workload schema — 2 tests
+## Workload schema — 2 tests
 
-File: \`src/lib/__tests__/workload-schema.test.ts\`
+File: `src/lib/__tests__/workload-schema.test.ts`
 
 Checks a valid workload and rejects negative request counts or invalid task types.
 
-### AI response schema — 4 tests
+## AI response schema — 7 tests
 
-File: \`src/lib/__tests__/ai-intake-schema.test.ts\`
+File: `src/lib/__tests__/ai-intake-schema.test.ts`
 
-Checks valid structured extraction, out of range percentages, invalid task/quality values, and unknown values represented as null.
+Checks valid structured extraction, out of range percentages, invalid task and quality values, unknown values as null, common Gemini task and quality wording, numeric strings and snake case field aliases, and missing fields normalized to null.
 
-### Gemini intake budget — 6 tests
+## Gemini intake budget — 6 tests
 
-File: \`src/lib/__tests__/intake-budget.test.ts\`
+File: `src/lib/__tests__/intake-budget.test.ts`
 
 Checks conservative reservation bounds, UTF 8 request byte length, actual usage costing, thinking token billing, missing usage metadata, and negative usage.
 
-### Public report payload — 4 tests
+## Public report payload — 4 tests
 
-File: \`src/lib/__tests__/report-payload.test.ts\`
+File: `src/lib/__tests__/report-payload.test.ts`
 
-Checks that report totals are recalculated from workloads, personal lead fields are excluded from public payloads, pricing assumptions are retained, and unknown catalog references are rejected.
+Checks server generated totals, exclusion of personal lead fields from public payloads, pricing assumptions, and rejection of unknown catalog references.
 
-### Report request schema — 4 tests
+## Report request schema — 4 tests
 
-File: \`src/lib/__tests__/report-schema.test.ts\`
+File: `src/lib/__tests__/report-schema.test.ts`
 
-Checks valid lead information, invalid email, invalid spend band or intent, and rejection of unknown request fields.
+Checks valid lead details, invalid email, invalid spend band or lead intent, and rejection of unknown request fields.
+
+## Report storage — 2 tests
+
+File: `src/lib/__tests__/report-storage.test.ts`
+
+Checks parameterized Neon persistence and handling of missing public report IDs.
+
+## Public report reads — 4 tests
+
+File: `src/lib/__tests__/public-reports.test.ts`
+
+Checks public report ID validation and safe public payload retrieval.
+
+## Report email — 4 tests
+
+File: `src/lib/__tests__/report-email.test.ts`
+
+Checks branded report ready email content, plain text fallback, accurate price alert and capacity request wording, and HTML escaping of embedded URLs.
+
+## Server security — 3 tests
+
+File: `src/lib/__tests__/server-security.test.ts`
+
+Checks server configuration requirements and HMAC IP hashing behaviour.
 
 ## CI
 
-The GitHub Actions workflow runs on pushes to \`main\`:
+`.github/workflows/ci.yml` runs on pushes and pull requests targeting `main`:
 
-    npm ci
-    npm run lint
-    npx tsc --noEmit
-    npm run test
-    npm run build
+```bash
+npm ci
+npm run lint
+npx tsc --noEmit
+npm run test
+npm run build
+```
 
-## Still to verify outside CI
+## Integration checks and remaining evidence
 
-- The Gemini endpoint needs a real API key and a configured dedicated Supabase project for a live request test.
-- The SQL schema needs to be applied and smoke tested against that dedicated project. It must not be applied to a database belonging to another application.
-- Resend delivery requires a configured key and verified sender.
-- Mobile accessibility, Lighthouse targets, deployment, and public report smoke tests remain outstanding.
-- Price alert requests are stored as lead intent. A recurring price monitoring job is not implemented yet.
+- The production Neon readiness endpoint was verified as healthy. The configured AI intake spend reservation and settlement functions were also smoke tested.
+- The user confirmed that production Gemini workload extraction works after the schema normalization fix.
+- A full production report creation, public report open, and real inbox rendering check still need a complete manual acceptance run.
+- Resend delivery depends on a verified sender and production `RESEND_API_KEY` and `EMAIL_FROM` values.
+- Mobile accessibility and Lighthouse measurements, screenshots, and demo recording are not included as verified evidence.
+- Three real customer conversations remain outstanding. They must not be fabricated.
+- Price update requests are stored as lead intent. Recurring price monitoring and automatic change notifications are not implemented.
