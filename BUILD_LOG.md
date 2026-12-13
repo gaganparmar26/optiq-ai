@@ -51,6 +51,7 @@ Hours were not tracked reliably. No hours are invented in this log. Entries belo
 - Added the mobile PageSpeed Insights report link and its reported scores and lab metrics to `evidence/05-lighthouse-mobile.md`; linked the evidence from README. No screenshot file was fabricated.
 - Added four genuine production screenshots to the README and linked the recorded product demo video.
 - Reworked the analyzer workload form into three clearly separated groups with explanatory field text, a distinct workload card, and a more visible add workload action. Kept the existing calculation and saved form state behavior intact.
+- Simplified the form labels and examples for people who are not familiar with AI billing terms. Moved repeat traffic and delayed processing percentages into a collapsed optional section, and allowed users to calculate without filling those advanced fields.
 - Rechecked model status and price data against provider documentation. Removed deprecated Gemini 3.5 Flash and Mistral Medium 3.5 from new model choices, removed unsupported Mistral cache savings, and added regression coverage for deprecated recommendation exclusion.
 - Ran a manual production acceptance flow: submitted a workload and received cost analysis results, saved a report, opened its public report URL, saved a price drop request, and triggered the confirmation email.
 - I confirmed that the confirmation email arrived in my inbox. Resend's UI also reported that it accepted the email for delivery.
