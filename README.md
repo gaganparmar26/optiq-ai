@@ -51,6 +51,17 @@ Open http://localhost:3000.
 | `EMAIL_FROM` | Email delivery only | Verified sender identity |
 | `APP_BASE_URL` | Production report links and metadata | Canonical HTTPS application origin |
 
+#### Resend production sender setup
+
+Resend's `onboarding@resend.dev` testing sender is restricted to the Resend account owner's own email address. It cannot deliver report emails to arbitrary users. For production delivery:
+
+1. Open [Resend Domains](https://resend.com/domains) and add a domain or sending subdomain that you own and control.
+2. Copy the exact DNS records Resend displays and add them at your DNS host. Do not guess record values or replace an existing SPF record without checking your current mail setup.
+3. Wait until Resend marks the domain's **sending** capability as verified.
+4. In Vercel Production environment variables, set `EMAIL_FROM` to a sender on that verified domain, for example `Optiq AI <reports@mail.yourdomain.com>`. The domain after `@` must match the verified sending domain. Redeploy after changing the variable.
+
+A working `RESEND_API_KEY` and a non-empty `EMAIL_FROM` are not proof that the sender domain is verified. The application reports the provider's reason when Resend rejects a message.
+
 Use the Neon production branch and the `neondb` database. Apply `neon/schema.sql` once to the Optiq AI Neon database. Do not reuse another application's database credentials. Keep `.env.local` private and never prefix server secrets with `NEXT_PUBLIC_`.
 
 The manual form and cost calculator work without the database or Gemini. AI intake fails closed when the Neon spend guard cannot be checked, and the manual form remains available.
