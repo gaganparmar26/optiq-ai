@@ -98,7 +98,7 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <a href="/analyze" className="nav-cta inline-flex items-center gap-2 rounded-full bg-[#1A73E8] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1765CC] sm:text-base">
+            <a href="/analyze" className="nav-cta inline-flex items-center gap-2 rounded-full bg-[#1A73E8] px-5 py-3 text-sm font-semibold text-white  transition hover:bg-[#1765CC] sm:text-base">
               Get started <ArrowRight size={16} />
             </a>
             <button
@@ -107,7 +107,7 @@ export default function Home() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation"
               onClick={() => setMobileMenuOpen((open) => !open)}
-              className="nav-menu-toggle inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DADCE0] bg-white text-[#3C4043] transition hover:border-[#AECBFA] hover:bg-[#F8FBFF] lg:hidden"
+              className="nav-menu-toggle inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DADCE0] bg-white text-[#3C4043] transition hover:border-[#AECBFA] hover:bg-white lg:hidden"
             >
               <span className={mobileMenuOpen ? "nav-menu-icon is-open" : "nav-menu-icon"}>
                 {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
@@ -116,7 +116,7 @@ export default function Home() {
           </div>
         </nav>
         {mobileMenuOpen && (
-          <div id="mobile-navigation" className="mobile-nav-panel border-t border-[#E8EAED] bg-white px-5 py-4 shadow-[0_16px_28px_rgba(60,64,67,0.10)] lg:hidden">
+          <div id="mobile-navigation" className="mobile-nav-panel border-t border-[#E8EAED] bg-white px-5 py-4  lg:hidden">
             <nav aria-label="Mobile navigation" className="mx-auto flex max-w-[1240px] flex-col gap-1">
               <a onClick={() => setMobileMenuOpen(false)} href="#features" className="mobile-nav-link">Features</a>
               <a onClick={() => setMobileMenuOpen(false)} href="#how-it-works" className="mobile-nav-link">How it works</a>
@@ -130,10 +130,9 @@ export default function Home() {
 
       {/* Hero */}
       <section className="relative px-5 pb-20 pt-20 sm:px-8 sm:pt-28">
-        <div className="pointer-events-none absolute left-1/2 top-10 -z-10 h-[440px] w-[850px] -translate-x-1/2 rounded-full bg-[#E8F0FE]/70 blur-[110px]" />
 
         <div className="mx-auto max-w-[900px] text-center">
-          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#DADCE0] bg-white px-4 py-2 text-lg font-semibold tracking-wide text-[#1A73E8] shadow-sm">
+          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#DADCE0] bg-white px-4 py-2 text-lg font-semibold tracking-wide text-[#1A73E8] ">
             <Sparkles size={14} />
             INTELLIGENT AI COST OPTIMIZATION
             <ChevronRight size={14} />
@@ -152,7 +151,7 @@ export default function Home() {
           </p>
 
           <div id="analyze" className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <a href="/analyze" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1A73E8] px-8 py-4 text-lg font-semibold text-white shadow-[0_8px_24px_rgba(26,115,232,0.20)] transition hover:-translate-y-0.5 hover:bg-[#1765CC] sm:w-auto">
+            <a href="/analyze" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1A73E8] px-8 py-4 text-lg font-semibold text-white  transition hover:-translate-y-0.5 hover:bg-[#1765CC] sm:w-auto">
               Analyze your AI costs <ArrowRight size={17} />
             </a>
             <a href="#features" className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#DADCE0] bg-white px-8 py-4 text-lg font-semibold text-[#242A35] transition hover:border-orange-200 sm:w-auto">
@@ -167,7 +166,7 @@ export default function Home() {
 
         {/* Product preview */}
         <div className="mx-auto mt-20 max-w-[1050px]">
-          <div className="overflow-hidden rounded-2xl border border-[#E3E9EF] bg-white shadow-[0_25px_90px_rgba(23,37,84,0.09)]">
+          <div className="overflow-hidden border-y border-[#DADCE0] bg-white">
             <div className="flex items-center justify-between border-b border-[#EEF1F5] px-5 py-4 sm:px-7">
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#1A73E8]" />
@@ -179,24 +178,24 @@ export default function Home() {
             </div>
 
             <div className="grid gap-5 p-5 sm:grid-cols-3 sm:p-8">
-              <div className="rounded-2xl border border-[#E8EAED] bg-white shadow-sm p-5">
+              <div className="border-r border-[#DADCE0] bg-white p-5">
                 <p className="text-base font-medium text-[#5F6368]">Current monthly spend</p>
                 <p className="mt-3 text-4xl font-semibold tracking-tight text-[#242A35]">$4,800</p>
                 <p className="mt-2 text-base text-[#6F7278]">Illustrative example</p>
               </div>
-              <div className="rounded-2xl border border-[#D2E3FC] bg-[#F8FBFF] shadow-sm p-5">
+              <div className="border-r border-[#DADCE0] bg-white p-5">
                 <p className="text-base font-medium text-stone-700">Optimized monthly spend</p>
                 <p className="mt-3 text-4xl font-semibold tracking-tight text-[#343B46]">$2,940</p>
                 <p className="mt-2 text-base text-stone-700">Illustrative example</p>
               </div>
-              <div className="rounded-2xl border border-[#E8EAED] bg-white shadow-sm p-5">
+              <div className="border-r border-[#DADCE0] bg-white p-5">
                 <p className="text-base font-medium text-[#5F6368]">Potential monthly savings</p>
                 <p className="mt-3 text-4xl font-semibold tracking-tight text-[#1A73E8]">$1,860</p>
                 <p className="mt-2 text-base text-[#6F7278]">Illustrative example</p>
               </div>
             </div>
 
-            <div className="mx-5 mb-6 rounded-xl bg-[#F8FAFC] p-5 sm:mx-8 sm:p-6">
+            <div className="mx-5 mb-6 border-t border-[#E8EAED] bg-white p-5 sm:mx-8 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-lg font-semibold text-[#242A35]">Optimization opportunities</p>
@@ -263,7 +262,7 @@ export default function Home() {
               const Icon = feature.icon;
               return (
                 <div key={feature.title} className="group">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E8EAED] bg-white shadow-sm text-[#1A73E8] transition duration-300 group-hover:-translate-y-1 group-hover:bg-stone-100">
+                  <div className="flex h-12 w-12 items-center justify-center text-[#1A73E8] transition duration-300 group-hover:-translate-y-0.5">
                     <Icon size={22} strokeWidth={1.8} />
                   </div>
                   <h3 className="mt-5 text-lg font-semibold text-[#242A35]">
@@ -310,8 +309,8 @@ export default function Home() {
 
       {/* CTA */}
       <section className="px-5 py-24 sm:px-8">
-        <div className="mx-auto max-w-[1100px] overflow-hidden rounded-[2rem] border border-[#D2E3FC] bg-[#F3F7FF] px-7 py-20 text-center shadow-[0_18px_60px_rgba(60,64,67,0.08)] sm:px-14 sm:py-24">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D2E3FC] text-[#174EA6]">
+        <div className="mx-auto max-w-[1100px] border-y border-[#DADCE0] bg-white px-7 py-20 text-center sm:px-14 sm:py-24">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center text-[#1A73E8]">
             <Code2 size={24} />
           </div>
           <h2 className="mx-auto mt-7 max-w-2xl text-4xl font-semibold tracking-tight text-[#174EA6] sm:text-6xl">
