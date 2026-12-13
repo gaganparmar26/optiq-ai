@@ -139,15 +139,15 @@ export default function Home() {
           </div>
 
           <h1 className="text-4xl font-semibold leading-[1.10] tracking-[-0.04em] text-[#242A35] sm:text-6xl lg:text-[72px]">
-            Make your AI
+            Understand your AI spend,
             <br />
-            <span className="text-[#1A73E8]">cost less.</span>
-            Do more.
+            <span className="text-[#1A73E8]">find better models,</span>
+            <br />
+            and save more.
           </h1>
 
           <p className="mx-auto mt-6 max-w-[640px] text-base leading-7 text-slate-600 sm:text-lg">
-            Find smarter models, uncover hidden savings and optimize your LLM
-            spending without compromising the quality of your AI products.
+            Compare real workloads against dated provider pricing, understand each optimization assumption, and identify practical ways to lower recurring API costs without unnecessarily reducing output quality.
           </p>
 
           <div id="analyze" className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
