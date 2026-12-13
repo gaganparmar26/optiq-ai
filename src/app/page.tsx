@@ -6,6 +6,7 @@ import BrandLogo from "@/components/brand-logo";
 import {
   ArrowRight,
   ArrowUpRight,
+  BarChart3,
   ChevronRight,
   CircleDollarSign,
   Code2,
