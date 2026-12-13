@@ -14,9 +14,23 @@ export async function GET() {
     rateLimitSecretConfigured:
       (process.env.RATE_LIMIT_HASH_SECRET?.trim().length ?? 0) >= 32,
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
-    emailConfigured: Boolean(
-      process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_FROM?.trim()
-    ),
+    resendApiKeyConfigured: Boolean(process.env.RESEND_API_KEY?.trim()),
+    emailFromConfigured: Boolean(process.env.EMAIL_FROM?.trim()),
+    appBaseUrlConfigured: Boolean(process.env.APP_BASE_URL?.trim()),
+    appBaseUrlValid: (() => {
+      try {
+        const value = process.env.APP_BASE_URL?.trim();
+        if (!value) return false;
+        const url = new URL(value);
+        return (
+          (url.protocol === "https:" ||
+            (process.env.NODE_ENV !== "production" && url.protocol === "http:")) &&
+          Boolean(url.host)
+        );
+      } catch {
+        return false;
+      }
+    })(),
   };
 
   let databaseConnected = false;
@@ -43,13 +57,19 @@ export async function GET() {
       environment.rateLimitSecretConfigured &&
       environment.geminiConfigured,
     reportStorage: databaseConnected && environment.rateLimitSecretConfigured,
-    reportEmail: environment.emailConfigured,
+    reportEmail:
+      environment.resendApiKeyConfigured && environment.emailFromConfigured,
+    reportCreation:
+      databaseConnected &&
+      environment.rateLimitSecretConfigured &&
+      environment.appBaseUrlValid,
   };
 
   const ready =
     services.database &&
     services.aiIntake &&
-    services.reportStorage;
+    services.reportStorage &&
+    services.reportCreation;
 
   return NextResponse.json(
     { ok: ready, services },
