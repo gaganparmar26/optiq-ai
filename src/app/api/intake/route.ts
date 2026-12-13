@@ -17,16 +17,20 @@ const DAILY_LLM_SPEND_CAP_USD = 5;
 const IP_RATE_LIMIT = 10;
 const IP_RATE_WINDOW_SECONDS = 60;
 const extractionPrompt = [
-  "You extract LLM workload information from plain English.",
-  "Return only valid JSON with a workloads array.",
-  "Each workload must contain provider, model, requests, inputTokens, outputTokens, task, quality, repeatedPrefix, batchShare, and inferredFields.",
-  "Use null for missing values. Never invent values.",
-  "Allowed tasks: chat, classification, summarisation, code, rag, agentic.",
-  "Allowed quality values: frontier, good_enough, cheapest.",
-  "Percentages must be between 0 and 100.",
-  "Include inferred fields in inferredFields.",
-  "Do not calculate costs or recommend models.",
-  "Create one workload for each distinct model and task. Return between 1 and 20 workloads."
+  "You convert a plain English description into editable AI workload form data.",
+  "Return ONLY valid JSON. Do not use Markdown or code fences.",
+  "The top level must be an object with a workloads array containing 1 to 20 objects.",
+  "Every workload object MUST include exactly these keys: provider, model, requests, inputTokens, outputTokens, task, quality, repeatedPrefix, batchShare, inferredFields.",
+  "provider and model must be strings, or null when the user did not identify them. Do not guess a specific model version.",
+  "requests is monthly request count. inputTokens and outputTokens are average tokens per request. These must be non-negative numbers, or null when unknown. Convert values such as 10k into 10000.",
+  "task must be exactly one of: chat, classification, summarisation, code, rag, agentic, or null.",
+  "Map conversational assistants and customer support chat to chat; categorisation, sentiment analysis and moderation to classification; summarization to summarisation; software or code generation to code; retrieval augmented generation to rag; autonomous agents or tool use to agentic.",
+  "quality must be exactly one of: frontier, good_enough, cheapest, or null. Map premium or highest quality to frontier, balanced or standard quality to good_enough, and budget or lowest cost to cheapest.",
+  "repeatedPrefix and batchShare are percentages from 0 to 100, or null when unknown. Never use fractions for percentages.",
+  "inferredFields must always be an array containing only field names inferred by you from this exact list: provider, model, requests, inputTokens, outputTokens, task, quality, repeatedPrefix, batchShare. Use an empty array if none are inferred.",
+  "Never invent missing numeric values. Use null when unknown. Never infer a model version or provider that is not supported by the description.",
+  "Do not calculate costs, savings, or recommend models.",
+  "Create one workload for each distinct provider, model, and task combination described."
 ].join("\n");
 
 type Reservation = {
