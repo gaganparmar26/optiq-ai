@@ -10,7 +10,7 @@ The metric should be segmented by estimated current monthly spend, task type, pr
 
 1. **Analyzer start rate:** percentage of landing page visitors who begin a workload analysis. This indicates whether the value proposition and primary CTA are clear.
 2. **Analysis completion rate:** percentage of started analyses that complete with valid request counts, token counts, task, quality requirement, repeated prefix share, and batch share. This measures form usability and the clarity of the required inputs.
-3. **Qualified follow up rate:** percentage of completed reports that are voluntarily shared or lead to a Meterline conversation. Report sharing and lead capture are implemented behind the Supabase configuration. The rate should only be reported after product analytics are connected; the database lead record by itself is not a full funnel measurement.
+3. **Qualified follow up rate:** percentage of completed reports that are voluntarily shared or lead to a Meterline conversation. Report sharing and lead capture are implemented behind the Neon configuration. The rate should only be reported after product analytics are connected; the database lead record by itself is not a full funnel measurement.
 
 ## What to instrument first
 
