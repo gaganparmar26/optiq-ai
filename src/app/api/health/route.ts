@@ -10,21 +10,32 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   const databaseUrl = process.env.DATABASE_URL?.trim() || "";
-  const connectionTarget = (() => {
-    if (!databaseUrl) return null;
+  let connectionTarget: {
+    protocol: string;
+    host: string;
+    database: string;
+    username: string;
+    pooled: boolean;
+    sslMode: string | null;
+  } | null = null;
+  let connectionUrlParseSucceeded = false;
+
+  if (databaseUrl) {
     try {
       const parsed = new URL(databaseUrl);
-      return {
+      connectionTarget = {
+        protocol: parsed.protocol,
         host: parsed.hostname,
         database: decodeURIComponent(parsed.pathname.slice(1)),
         username: decodeURIComponent(parsed.username),
         pooled: parsed.hostname.includes("-pooler"),
         sslMode: parsed.searchParams.get("sslmode"),
       };
+      connectionUrlParseSucceeded = true;
     } catch {
-      return null;
+      connectionTarget = null;
     }
-  })();
+  }
 
   const environment = {
     databaseUrlConfigured: Boolean(databaseUrl),
@@ -40,6 +51,11 @@ export async function GET() {
     pooled: true,
   };
   const connectionTargetCheck = {
+    urlParseSucceeded: connectionUrlParseSucceeded,
+    protocol: connectionTarget?.protocol ?? null,
+    configuredHost: connectionTarget?.host ?? null,
+    configuredDatabase: connectionTarget?.database ?? null,
+    configuredUsername: connectionTarget?.username ?? null,
     hostMatches: connectionTarget?.host === expectedConnection.host,
     databaseMatches: connectionTarget?.database === expectedConnection.database,
     usernameMatches: connectionTarget?.username === expectedConnection.username,
