@@ -339,3 +339,111 @@ button, a { -webkit-tap-highlight-color: transparent; }
     animation: none !important;
   }
 }
+
+
+/* Site-wide interaction system: restrained motion, clear feedback, no elevation. */
+@keyframes optiq-click-flash {
+  0% { opacity: .7; transform: scale(.94); }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+:where(a, button, [role="button"], summary) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+a,
+button,
+[role="button"],
+summary {
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(.2,.7,.25,1);
+}
+a:active,
+[role="button"]:active,
+summary:active {
+  transform: scale(.975);
+}
+button {
+  position: relative;
+  isolation: isolate;
+}
+button::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at center, rgba(255,255,255,.34), rgba(255,255,255,0) 72%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+button:active:not(:disabled) {
+  transform: scale(.965);
+}
+button:active:not(:disabled)::after {
+  animation: optiq-click-flash .28s ease-out both;
+}
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+summary:focus-visible {
+  outline: 3px solid rgba(26,115,232,.28);
+  outline-offset: 3px;
+}
+input,
+select,
+textarea {
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: #1A73E8;
+  box-shadow: 0 0 0 3px rgba(26,115,232,.12);
+}
+
+/* Premium navigation: crisp underline, calm movement, precise pressed state. */
+.home-page > header {
+  border-bottom-color: #E8EAED;
+  background: rgba(255,255,255,.97);
+  backdrop-filter: blur(14px);
+}
+.home-page .nav-link {
+  transition: color 180ms ease, transform 180ms ease;
+}
+.home-page .nav-link:active {
+  transform: translateY(1px) scale(.97);
+}
+.home-page .nav-cta {
+  box-shadow: none !important;
+}
+.home-page .nav-cta:hover {
+  box-shadow: none !important;
+  transform: translateY(-1px);
+}
+.home-page .nav-cta:active {
+  transform: scale(.965);
+}
+.home-page .mobile-nav-link:active {
+  background: #E8F0FE;
+  transform: scale(.99);
+}
+.analyze-shell a:hover,
+.analyze-shell button:not(:disabled):hover {
+  box-shadow: none !important;
+}
+.analyze-shell button:active:not(:disabled) {
+  transform: scale(.965);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a, button, [role="button"], summary,
+  input, select, textarea,
+  .home-page .nav-link,
+  .home-page .nav-cta {
+    transition-duration: .01ms !important;
+  }
+  button:active:not(:disabled)::after {
+    animation: none !important;
+  }
+}
