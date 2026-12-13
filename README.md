@@ -24,7 +24,7 @@ No account is required. Manual entry and the deterministic cost calculator do no
 - Neon PostgreSQL with the Neon serverless driver
 - Google Gemini API for optional workload extraction only
 - Resend for optional transactional email
-- Vitest and GitHub Actions
+- Vitest 5.1.2 and GitHub Actions; CI runs the npm dependency audit before lint, type checking, tests, and the production build.
 
 ## Quick start
 
