@@ -33,6 +33,16 @@ const extractionPrompt = [
   "Create one workload for each distinct provider, model, and task combination described."
 ].join("\n");
 
+function geminiFailureMessage(status: number): string {
+  if (status === 400) return "Gemini rejected the request. Check the workload description and the Google API project settings.";
+  if (status === 401) return "Gemini rejected the API key. Check GEMINI_API_KEY in the production environment.";
+  if (status === 403) return "Gemini access is denied for this Google project. Check that the Gemini API is enabled and the key has access.";
+  if (status === 404) return "The configured Gemini model is unavailable to this API key or project. Check model access in Google AI Studio.";
+  if (status === 429) return "Gemini quota or rate limit reached. Check the Google AI Studio rate limits and try again later.";
+  if (status === 503 || status === 500 || status === 502 || status === 504) return "Gemini is temporarily unavailable. Please retry shortly or use the manual form.";
+  return "Gemini could not process this request. Check the server logs using the request timestamp, or use the manual form.";
+}
+
 type Reservation = {
   allowed: boolean;
   reason?: string;
@@ -195,12 +205,24 @@ export async function POST(request: Request) {
     actualUsd = calculateGeminiUsageUsd(result.usageMetadata);
 
     if (!response.ok) {
-      // Do not log the provider payload: it may contain submitted workload text.
-      console.error("Gemini API error:", response.status);
+      // Log provider diagnostics only. Never log the submitted workload prompt or raw payload.
+      const providerError =
+        typeof result === "object" && result !== null && "error" in result
+          ? (result as { error?: { code?: number; status?: string } }).error
+          : undefined;
+      const requestId =
+        response.headers.get("x-goog-request-id") ||
+        response.headers.get("x-request-id");
+      console.error("Gemini API request rejected:", {
+        httpStatus: response.status,
+        providerCode: providerError?.code,
+        providerStatus: providerError?.status,
+        requestId,
+      });
       await settle(reservationId, actualUsd);
       return NextResponse.json(
-        { error: "AI intake is temporarily unavailable. Please use the manual form." },
-        { status: 502 }
+        { error: geminiFailureMessage(response.status) },
+        { status: response.status === 429 ? 429 : 502 }
       );
     }
 
