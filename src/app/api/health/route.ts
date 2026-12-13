@@ -72,7 +72,19 @@ export async function GET() {
     services.reportCreation;
 
   return NextResponse.json(
-    { ok: ready, services },
+    {
+      ok: ready,
+      services,
+      configuration: {
+        databaseUrlConfigured: environment.databaseConfigured,
+        rateLimitSecretConfigured: environment.rateLimitSecretConfigured,
+        geminiApiKeyConfigured: environment.geminiConfigured,
+        resendApiKeyConfigured: environment.resendApiKeyConfigured,
+        emailFromConfigured: environment.emailFromConfigured,
+        appBaseUrlConfigured: environment.appBaseUrlConfigured,
+        appBaseUrlValid: environment.appBaseUrlValid,
+      },
+    },
     { status: ready ? 200 : 503 }
   );
 }
