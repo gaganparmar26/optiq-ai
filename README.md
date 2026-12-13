@@ -132,14 +132,15 @@ The Gemini route has a 5,000 character input limit, a 12 KB request body limit, 
 
 ## Submission evidence and limitations
 
-The production screenshots above are genuine captures of the deployed application. The following assignment evidence is not yet complete:
+The screenshots above are captures of the deployed application. The production smoke test was completed on 14 December 2026: a workload was analyzed, the report was saved and opened from its public URL, a price drop request was stored, and the confirmation email was received in the inbox. The author also reports reviewing the ten manual accessibility items shown by PageSpeed Insights and checking the related flows. These checks are recorded in [TESTS.md](TESTS.md); they are manual checks, not automated regression tests.
 
-- Three real customer conversations. [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) is an intentionally blank template; interviews and direct quotes must not be invented.
-- A complete manual production acceptance test covering report creation, public report access, and actual inbox rendering. Automated Lighthouse scores are recorded, but ten accessibility items still need manual review.
-- A recurring price monitoring job. Price update requests are saved as lead intent, but automatic monitoring and alert delivery are not implemented.
-- Git history on at least five distinct calendar days. The currently inspected history contains commits on 2026-12-12 and 2026-12-13 only. Commits are not backdated and missing days are not fabricated.
+The remaining assignment gaps are:
 
-Do not submit the repository as fully compliant until these evidence requirements are completed.
+- **Customer conversations:** Three real 10 to 15 minute interviews are still needed. [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) contains note templates only. No names, quotes, or customer findings have been invented.
+- **Git history:** The assignment asks for commits on at least five distinct calendar days within the six day window. The history currently falls short. Commit dates will not be backdated or rewritten to imitate activity.
+- **Price monitoring:** Price update requests are stored as lead intent, but recurring price checks and automatic change alerts are not implemented. This is a product limitation, not completed functionality.
+
+The product and automated checks are in place, but the repository should not be described as fully compliant until the interview and Git history requirements are satisfied.
 
 ## Assignment files
 
