@@ -125,7 +125,7 @@ Official sources:
 | `MiniMaxAI/MiniMax-M3.1-Flash` | $0.15 | $0.015 | $0.60 |
 | `zai-org/GLM-5.3-Flash` | $0.15 | $0.03 | $0.50 |
 
-These are Together AI hosted rates, not prices charged by the models' first party APIs. No batch discount is applied because an applicable public Together AI batch rate was not verified.
+These are Together AI hosted rates, not prices charged by the models' first party APIs. MiniMax M3.1 Flash and GLM 5.3 Flash list cached input rates; where a distinct cache write rate is not published, the calculator models cache creation at the standard input rate and applies the stated 10% write frequency assumption. No batch discount is applied because an applicable public Together AI batch rate was not verified.
 
 ## Shared assumptions and exclusions
 
