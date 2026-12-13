@@ -399,13 +399,14 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     provider: "Google",
     model: "gemini-3.6-flash",
     qualityTiers: MODEL_TASK_TIERS["gemini-3.6-flash"],
-    inputPerMillion: 1.5,
-    outputPerMillion: 7.5,
+    inputPerMillion: 0.75,
+    outputPerMillion: 3.75,
     batchMultiplier: 0.5,
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
-    checkedAt: CHECKED_AT,
+    checkedAt: "2026-12-13",
+    priceValidThrough: "2026-12-31",
     pricingNotes:
-      "Current standard text rates are $1.50 input / $7.50 output. Batch rates are $0.75 / $3.75. Context caching adds $0.15 per million cached tokens plus $1 per million tokens per hour of storage; caching savings are disabled because storage duration is not captured.",
+      "Standard paid text rates through 2026-12-31 are $0.75 input / $3.75 output; batch is modeled at 50% of standard. Google lists $0.075 cached input plus $0.50 per million tokens per hour of cache storage through 2026-12-31. From 2027-01-01 standard rates rise to $1.50 / $7.50 and cache storage to $1.00; update this dated snapshot before that change. Caching savings are disabled because storage duration is not captured.",
   },
   {
     provider: "Google",
@@ -483,11 +484,14 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     qualityTiers: MODEL_TASK_TIERS["ministral-14b-2512"],
     inputPerMillion: 0.2,
     outputPerMillion: 0.2,
+    cachedInputPerMillion: 0.02,
+    cacheWritePerMillion: 0.2,
+    cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
     sourceUrl: "https://docs.mistral.ai/models/model-cards/ministral-3-14b-25-12",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Ministral 3 14B official model card lists $0.20 input / $0.20 output. Cached input pricing is not published.",
+      "Ministral 3 14B official model card lists $0.20 input / $0.20 output. Cached input is $0.02 per MTok in the current Mistral pricing table. As no separate cache write rate is listed, first writes are modeled at the standard input rate; the 10% write frequency is an explicit conservative assumption.",
   },
   {
     provider: "Mistral",
@@ -495,11 +499,14 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     qualityTiers: MODEL_TASK_TIERS["ministral-8b-2512"],
     inputPerMillion: 0.15,
     outputPerMillion: 0.15,
+    cachedInputPerMillion: 0.015,
+    cacheWritePerMillion: 0.15,
+    cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
     sourceUrl: "https://docs.mistral.ai/models/model-cards/ministral-3-8b-25-12",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Ministral 3 8B official model card lists $0.15 input / $0.15 output. Cached input pricing is not published.",
+      "Ministral 3 8B official model card lists $0.15 input / $0.15 output. Cached input is $0.015 per MTok in the current Mistral pricing table. As no separate cache write rate is listed, first writes are modeled at the standard input rate; the 10% write frequency is an explicit conservative assumption.",
   },
   {
     provider: "Mistral",
@@ -507,11 +514,14 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     qualityTiers: MODEL_TASK_TIERS["ministral-3b-2512"],
     inputPerMillion: 0.1,
     outputPerMillion: 0.1,
+    cachedInputPerMillion: 0.01,
+    cacheWritePerMillion: 0.1,
+    cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
     sourceUrl: "https://docs.mistral.ai/models/model-cards/ministral-3-3b-25-12",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Ministral 3 3B official model card lists $0.10 input / $0.10 output. Cached input pricing is not published.",
+      "Ministral 3 3B official model card lists $0.10 input / $0.10 output. Cached input is $0.01 per MTok in the current Mistral pricing table. As no separate cache write rate is listed, first writes are modeled at the standard input rate; the 10% write frequency is an explicit conservative assumption.",
   },
 ];
 
