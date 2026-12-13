@@ -57,10 +57,6 @@ const MODEL_TASK_TIERS: Record<string, Partial<Record<TaskType, QualityTier>>> =
     chat: "frontier", classification: "balanced", summarisation: "frontier",
     code: "frontier", rag: "frontier", agentic: "frontier",
   },
-  "gemini-3.5-flash": {
-    chat: "balanced", classification: "balanced", summarisation: "balanced",
-    code: "balanced", rag: "balanced", agentic: "balanced",
-  },
   "gemini-3.5-flash-lite": {
     chat: "economical", classification: "economical", summarisation: "economical",
     agentic: "economical",
@@ -408,14 +404,15 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   {
     provider: "Google",
     model: "gemini-3.5-flash",
-    qualityTiers: MODEL_TASK_TIERS["gemini-3.5-flash"],
+    qualityTiers: {},
+    deprecated: true,
     inputPerMillion: 1.5,
     outputPerMillion: 9,
     batchMultiplier: 0.5,
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Current standard text rates are $1.50 input / $9.00 output. Batch rates are $0.75 / $4.50. Context caching adds $0.15 per million cached tokens plus $1 per million tokens per hour of storage; caching savings are disabled because storage duration is not captured.",
+      "Deprecated on 2026-10-08. Google states requests using this identifier are automatically routed to Gemini 3.6 Flash. Retained with its last listed standard rates for historical workload estimates only; excluded from new workload choices and model recommendations. Use gemini-3.6-flash for new workloads. The historical cache and batch rates are not treated as current Gemini 3.6 Flash pricing.",
   },
 
   {
