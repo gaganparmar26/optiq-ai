@@ -5,6 +5,30 @@ Optiq AI is a free LLM cost optimizer for engineers and founders. It estimates r
 **Production:** https://optiq-ai-platform.vercel.app/  
 **Workload analyzer:** https://optiq-ai-platform.vercel.app/analyze
 
+## Product screenshots
+
+The following screenshots were captured from the deployed Optiq AI application. The report confirmation screenshot has the email address hidden.
+
+### 1. Landing page
+
+![Optiq AI landing page](evidence/01-landing-page.jpg)
+
+### 2. Workload input
+
+![Optiq AI workload input form](evidence/02-workload-input.jpg)
+
+### 3. Cost analysis
+
+![Optiq AI cost analysis results](evidence/03-cost-analysis.jpg)
+
+### 4. Saved report
+
+![Optiq AI saved report confirmation](evidence/04-report-saved.jpg)
+
+## Product demo
+
+Demo video: Pending upload.
+
 ## Product flow
 
 1. Add one or more workload lines from supported providers.
@@ -104,10 +128,10 @@ The Gemini route has a 5,000 character input limit, a 12 KB request body limit, 
 
 ## Submission evidence and limitations
 
-The codebase and production deployment exist, and the user has confirmed that production Gemini extraction works. The following assignment evidence is not yet complete:
+The production screenshots above are genuine captures of the deployed application. The following assignment evidence is not yet complete:
 
 - Three real customer conversations. [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) is an intentionally blank template; interviews and direct quotes must not be invented.
-- Three genuine product screenshots and a demo video link. No placeholder images are presented as real product captures.
+- Demo video link. Add the final recording URL to the Product demo section after uploading the video.
 - Mobile Lighthouse measurements. The assignment targets are Performance 85+, Accessibility 90+, and Best Practices 90+; no score is claimed without a run.
 - A complete manual production acceptance test covering report creation, public report access, and actual inbox rendering.
 - A recurring price monitoring job. Price update requests are saved as lead intent, but automatic monitoring and alert delivery are not implemented.
