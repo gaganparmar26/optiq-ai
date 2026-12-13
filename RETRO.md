@@ -30,7 +30,7 @@ One important failure during development was an earlier suggested replacement of
 
 These are conservative suggested scores based on the evidence currently recorded. The author should keep them only if they match their own assessment and can explain the evidence in an interview.
 
-- **Discipline: 7/10** — The core product, deployment, and documentation progressed across the recorded work days, while the available Git history still needs to be checked against the assignment's five distinct calendar day target.
+- **Discipline: 7/10** — The core product, deployment, and documentation progressed across the recorded work days. The inspected Git history currently spans two UTC calendar dates, 12 and 13 December 2026, below the assignment's five day target.
 - **Code quality: 8/10** — The project has a deterministic cost engine, schema validation, privacy boundaries, and an 81 test automated suite with CI. Provider pricing accuracy and remaining production edge cases still require ongoing review.
 - **Design sense: 8/10** — The deployed product has a complete analysis and report flow, documented product screenshots, and a reported mobile Lighthouse score of 100 for Accessibility. The manual checks were also reported complete by the author, though broader device and assistive technology coverage is not independently recorded.
 - **Problem solving: 8/10** — Production database connectivity and Gemini response normalization issues were isolated and fixed with regression coverage rather than bypassing validation or spend controls.
