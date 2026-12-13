@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import BrandLogo from "@/components/brand-logo";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
 import {
   calculateCatalogWorkloadCost,
@@ -163,7 +164,7 @@ export default function AnalyzePage() {
     );
 
     return wasInferred ? (
-      <span className="rounded-full bg-[#F7EEE7] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#A9653F]">
+      <span className="rounded-full bg-[#F7EEE7] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#1A73E8]">
         AI inferred
       </span>
     ) : null;
@@ -431,72 +432,73 @@ export default function AnalyzePage() {
   }
 
   const fieldClass =
-    "mt-2 w-full rounded-lg border border-[#E6E1D9] bg-white px-3 py-3 text-sm text-[#242A35] outline-none transition focus:border-[#C17A50] focus:ring-2 focus:ring-[#C17A50]/10";
-  const labelClass = "text-xs font-medium text-[#62666E]";
+    "mt-2 w-full rounded-xl border border-[#DADCE0] bg-white px-4 py-3.5 text-base text-[#202124] outline-none transition focus:border-[#1A73E8] focus:ring-2 focus:ring-[#1A73E8]/10";
+  const labelClass = "text-sm font-medium text-[#5F6368]";
 
   return (
-    <main className="min-h-screen bg-[#F7F8FA]">
-      <header className="sticky top-0 z-50 border-b border-[#E6E1D9] bg-white/90 px-4 backdrop-blur-xl sm:px-8">
+    <main className="analyze-shell min-h-screen bg-white">
+      <header className="sticky top-0 z-50 border-b border-[#E8EAED] bg-white/90 px-4 backdrop-blur-xl sm:px-8">
         <nav className="mx-auto flex h-16 max-w-[1100px] items-center justify-between">
+          <BrandLogo />
           <Link
             href="/"
-            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-[#242A35]"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#242A35] text-sm text-white">
-              O
-            </span>
-            Optiq AI
-          </Link>
-          <Link
-            href="/"
-            className="rounded-full border border-[#E6E1D9] px-5 py-2.5 text-sm font-semibold text-[#242A35] transition hover:border-[#C17A50] hover:text-[#C17A50]"
+            className="rounded-md border border-[#DADCE0] px-5 py-2.5 text-base font-semibold text-[#202124] transition hover:border-[#1A73E8] hover:text-[#1A73E8]"
           >
             Home
           </Link>
         </nav>
       </header>
 
-      <div className="px-4 py-8 sm:px-8">
-        <div className="mx-auto max-w-[900px]">
-          <div className="mt-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C17A50]">
-              OPTIQ AI WORKLOAD ANALYZER
+      <div className="px-4 py-10 sm:px-8 sm:py-12">
+        <div className="mx-auto max-w-[1040px]">
+          <div className="mb-9 mt-3">
+            <p className="inline-flex items-center rounded-full border border-[#D2E3FC] bg-white px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#174EA6]">
+              OPTIQ AI · WORKLOAD ANALYZER
             </p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#242A35] sm:text-4xl">
-              Tell us about your AI workload.
+            <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-[#202124] sm:text-5xl">
+              Understand and optimize your AI spend.
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-[#777B83]">
-              Add the models you currently use and how much traffic they handle.
-              We use these details to estimate your current AI spending.
+            <p className="mt-4 max-w-2xl text-base leading-7 text-[#5F6368] sm:text-lg">
+              Add the models your product uses, describe their traffic, and get a clear estimate of where your AI costs can improve.
             </p>
+            <div className="mt-5 flex flex-wrap gap-2.5 text-sm font-medium text-[#5F6368]">
+              <span className="rounded-full border border-[#E2E8F0] bg-white px-3 py-2">No account required</span>
+              <span className="rounded-full border border-[#E2E8F0] bg-white px-3 py-2">7 AI providers</span>
+              <span className="rounded-full border border-[#E2E8F0] bg-white px-3 py-2">Shareable cost report</span>
+            </div>
           </div>
 
-          <section className="mt-8 border border-[#E6E1D9] bg-white p-5 sm:p-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C17A50]">
-              AI POWERED INTAKE
-            </p>
-            <h2 className="mt-2 text-base font-semibold text-[#242A35]">
-              Describe your workload in plain English
-            </h2>
-            <p className="mt-1 text-xs leading-6 text-[#777B83]">
-              Gemini extracts workload details. Review and edit every field before calculating costs.
-            </p>
+          <section className="mt-8 border-t border-[#DADCE0] bg-white py-8 sm:py-10">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1A73E8]">
+                  STEP 1 · OPTIONAL AI ASSIST
+                </p>
+                <h2 className="mt-2 text-xl font-semibold text-[#202124]">
+                  Describe your workload in plain English
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5F6368]">
+                  Gemini can prefill the form for you. Review and edit every value before calculating. You can skip this and enter details manually.
+                </p>
+              </div>
+              <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#174EA6]">AI assisted</span>
+            </div>
             <textarea
-              className={fieldClass + " min-h-28 resize-y"}
+              className={fieldClass + " min-h-36 resize-y"}
               maxLength={5000}
               value={aiDescription}
               onChange={(event) => setAiDescription(event.target.value)}
               placeholder="Example: We handle 10,000 customer support requests monthly using OpenAI, with 1,000 input tokens and 500 output tokens per request."
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-[#92949A]">
+              <span className="text-sm text-[#6F7278]">
                 {aiDescription.length}/5,000 characters
               </span>
               <button
                 type="button"
                 onClick={extractWithAI}
                 disabled={aiLoading}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#242A35] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#3A414D] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-[#1A73E8] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#1765CC] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {aiLoading ? "Extracting workload..." : "Extract workload with AI"}
                 {!aiLoading && <ArrowRight size={16} />}
@@ -510,11 +512,11 @@ export default function AnalyzePage() {
             )}
 
             {inferredFields && (
-              <div className="mt-4 border border-[#E6E1D9] bg-[#F7F8FA] p-4">
-                <p className="text-sm font-semibold text-[#242A35]">
+              <div className="mt-4 border-t border-[#E8EAED] bg-white py-4">
+                <p className="text-base font-semibold text-[#202124]">
                   AI extraction added {inferredFields.length} workload(s) to the editable form.
                 </p>
-                <p className="mt-1 text-xs leading-5 text-[#777B83]">
+                <p className="mt-1 text-sm leading-6 text-[#5F6368]">
                   Review each field. Inferred values are marked below. Missing values remain blank and need your input.
                 </p>
                 {inferredFields.some((item) => item.fields.length > 0) && (
@@ -537,17 +539,18 @@ export default function AnalyzePage() {
             )}
           </section>
 
-          <section className="mt-8 border border-[#E6E1D9] bg-white p-5 sm:p-7">
+          <section className="mt-8 border-t border-[#DADCE0] bg-white py-8 sm:py-10">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-[#242A35]">
-                  Your workloads
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1A73E8]">STEP 2 · REVIEW YOUR INPUT</p>
+                <h2 className="mt-2 text-xl font-semibold text-[#202124]">
+                  Workload details
                 </h2>
-                <p className="mt-1 text-xs text-[#92949A]">
-                  Add one entry for each model and task.
+                <p className="mt-1 text-sm text-[#6F7278]">
+                  Add one entry for each model and task. You can add multiple workloads.
                 </p>
               </div>
-              <span className="text-xs text-[#777B83]">
+              <span className="text-sm text-[#5F6368]">
                 {workloads.length} {workloads.length === 1 ? "workload" : "workloads"}
               </span>
             </div>
@@ -556,10 +559,10 @@ export default function AnalyzePage() {
               {workloads.map((workload, index) => (
                 <section
                   key={workload.id}
-                  className="border border-[#E6E1D9] p-4 sm:p-5"
+                  className="border-t border-[#E8EAED] bg-white py-6 sm:py-7"
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-[#242A35]">
+                    <h3 className="text-base font-semibold text-[#202124]">
                       Workload {index + 1}
                     </h3>
                     {workloads.length > 1 && (
@@ -574,6 +577,13 @@ export default function AnalyzePage() {
                   </div>
 
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div className="col-span-full mt-1 flex items-center gap-3 border-b border-[#E8EAED] pb-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#174EA6]">01</span>
+                      <div>
+                        <p className="text-sm font-semibold text-[#202124]">Model details</p>
+                        <p className="text-xs text-[#6F7278]">Choose the AI provider and model you currently use.</p>
+                      </div>
+                    </div>
                     <label className={labelClass}>
                       <span className="flex items-center justify-between gap-2"><span>Current provider</span>{inferredBadge(workload.id, "provider")}</span>
                       <select
@@ -613,6 +623,13 @@ export default function AnalyzePage() {
                       </select>
                     </label>
 
+                    <div className="col-span-full mt-4 flex items-center gap-3 border-b border-[#E8EAED] pb-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#174EA6]">02</span>
+                      <div>
+                        <p className="text-sm font-semibold text-[#202124]">Usage volume</p>
+                        <p className="text-xs text-[#6F7278]">Enter monthly request volume and average tokens for each request.</p>
+                      </div>
+                    </div>
                     <label className={labelClass}>
                       <span className="flex items-center justify-between gap-2"><span>Requests per month</span>{inferredBadge(workload.id, "requests")}</span>
                       <input
@@ -658,6 +675,13 @@ export default function AnalyzePage() {
                       />
                     </label>
 
+                    <div className="col-span-full mt-4 flex items-center gap-3 border-b border-[#E8EAED] pb-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#174EA6]">03</span>
+                      <div>
+                        <p className="text-sm font-semibold text-[#202124]">Optimization preferences</p>
+                        <p className="text-xs text-[#6F7278]">Tell us what quality level you need and which requests can be optimized.</p>
+                      </div>
+                    </div>
                     <label className={labelClass}>
                       <span className="flex items-center justify-between gap-2"><span>Task type</span>{inferredBadge(workload.id, "task")}</span>
                       <select
@@ -734,20 +758,20 @@ export default function AnalyzePage() {
             <button
               type="button"
               onClick={addWorkload}
-              className="mt-5 inline-flex items-center gap-2 border border-[#D9D3CA] px-4 py-3 text-sm font-medium text-[#242A35] transition hover:bg-[#F5F3EF]"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md border border-[#DADCE0] bg-white px-5 py-3 text-sm font-semibold text-[#3C4043] transition hover:border-[#AECBFA] hover:bg-white"
             >
               <Plus size={16} /> Add another workload
             </button>
           </section>
 
-          <div className="mt-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <p className="text-xs text-[#92949A]">
+          <div className="mt-6 flex flex-col justify-between gap-4 rounded-lg border-y border-[#DADCE0] bg-white py-5 sm:flex-row sm:items-center sm:p-6">
+            <p className="text-sm text-[#6F7278]">
               Your entries are saved in this browser automatically.
             </p>
             <button
               type="button"
               onClick={calculateCosts}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#242A35] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#3A414D]"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#1A73E8] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1765CC]"
             >
               Calculate my AI costs <ArrowRight size={16} />
             </button>
@@ -760,11 +784,11 @@ export default function AnalyzePage() {
           )}
 
           {results && (
-            <section className="mt-8 border border-[#E6E1D9] bg-white p-5 sm:p-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C17A50]">
-                YOUR COST ANALYSIS
+            <section className="mt-8 border-t border-[#DADCE0] bg-white py-8 sm:py-10">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1A73E8]">
+                STEP 3 · YOUR COST ANALYSIS
               </p>
-              <h2 className="mt-2 text-2xl font-semibold text-[#242A35]">
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#202124]">
                 Estimated monthly AI spend
               </h2>
 
@@ -782,26 +806,26 @@ export default function AnalyzePage() {
                 return (
                   <>
                     <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                      <div className="bg-[#F7F8FA] p-4">
-                        <p className="text-xs text-[#777B83]">Current monthly cost</p>
+                      <div className="border-b border-[#DADCE0] bg-white p-5">
+                        <p className="text-sm text-[#5F6368]">Current monthly cost</p>
                         <p className="mt-2 text-xl font-semibold text-[#242A35]">
                           {money(current)}
                         </p>
                       </div>
-                      <div className="bg-[#F7F8FA] p-4">
-                        <p className="text-xs text-[#777B83]">Optimized monthly cost</p>
+                      <div className="border-b border-[#DADCE0] bg-white p-5">
+                        <p className="text-sm text-[#5F6368]">Optimized monthly cost</p>
                         <p className="mt-2 text-xl font-semibold text-[#242A35]">
                           {money(optimized)}
                         </p>
                       </div>
-                      <div className="bg-[#F7F8FA] p-4">
-                        <p className="text-xs text-[#777B83]">Estimated monthly savings</p>
-                        <p className="mt-2 text-xl font-semibold text-[#C17A50]">
+                      <div className="border-b border-[#DADCE0] bg-white p-5">
+                        <p className="text-sm text-[#5F6368]">Estimated monthly savings</p>
+                        <p className="mt-2 text-xl font-semibold text-[#1A73E8]">
                           {money(savings)}
                         </p>
                       </div>
-                      <div className="bg-[#F7F8FA] p-4">
-                        <p className="text-xs text-[#777B83]">Estimated annual savings</p>
+                      <div className="border-b border-[#DADCE0] bg-white p-5">
+                        <p className="text-sm text-[#5F6368]">Estimated annual savings</p>
                         <p className="mt-2 text-xl font-semibold text-[#242A35]">
                           {money(savings * 12)}
                         </p>
@@ -812,8 +836,8 @@ export default function AnalyzePage() {
                       Estimates use the dated pricing catalog. Model tiers are qualitative provider documentation based placements, not independent benchmark scores. Routing assumes 20% of requests are simple enough for a smaller model and must be validated on your own evaluation set.
                     </p>
 
-                    <div className="mt-7 border-t border-[#E6E1D9] pt-5">
-                      <h3 className="text-sm font-semibold text-[#242A35]">
+                    <div className="mt-7 border-t border-[#E8EAED] pt-5">
+                      <h3 className="text-base font-semibold text-[#202124]">
                         Where the estimated savings come from
                       </h3>
                       {(() => {
@@ -845,7 +869,7 @@ export default function AnalyzePage() {
                                 </div>
                                 <div className="h-2 overflow-hidden bg-[#F0EEE9]">
                                   <div
-                                    className="h-full bg-[#C17A50]"
+                                    className="h-full bg-[#1A73E8]"
                                     style={{
                                       width: total > 0 ? String((lever.value / total) * 100) + "%" : "0%",
                                     }}
@@ -853,7 +877,7 @@ export default function AnalyzePage() {
                                 </div>
                               </div>
                             ))}
-                            <p className="text-xs text-[#92949A]">
+                            <p className="text-sm text-[#6F7278]">
                               The bar chart allocates the calculated savings to each non overlapping lever. Routing and full model downgrade are alternatives and are never applied to the same traffic.
                             </p>
                           </div>
@@ -865,19 +889,19 @@ export default function AnalyzePage() {
                       {results.map((item) => (
                         <div
                           key={item.id}
-                          className="border-t border-[#E6E1D9] pt-4"
+                          className="border-t border-[#E8EAED] pt-4"
                         >
-                          <p className="text-sm font-semibold text-[#242A35]">
+                          <p className="text-base font-semibold text-[#202124]">
                             {item.provider} · {item.model}
                           </p>
                           <p className="mt-1 text-sm text-[#777B83]">
                             Current: {money(item.result.currentMonthlyCost)} · Optimized: {money(item.result.optimizedMonthlyCost)} · Savings: {money(item.result.monthlySavings)}
                           </p>
-                          <p className="mt-1 text-xs text-[#92949A]">
+                          <p className="mt-1 text-sm text-[#6F7278]">
                             Applied: {item.result.appliedLevers.join(", ") || "No applicable optimization levers"}
                           </p>
                           {item.result.selectedOptimization && (
-                            <div className="mt-3 border-l-2 border-[#C17A50] bg-[#F7F8FA] p-3">
+                            <div className="mt-3 border-l-2 border-[#1A73E8] bg-white p-3">
                               <p className="text-xs font-semibold text-[#242A35]">
                                 {item.result.selectedOptimization.type === "downgrade"
                                   ? "Lowest cost documented quality tier"
@@ -886,14 +910,14 @@ export default function AnalyzePage() {
                               <p className="mt-1 text-xs text-[#62666E]">
                                 {item.result.selectedOptimization.provider} · {item.result.selectedOptimization.model} · {item.result.selectedOptimization.qualityTier}
                               </p>
-                              <p className="mt-2 text-xs leading-5 text-[#777B83]">
+                              <p className="mt-2 text-sm leading-6 text-[#5F6368]">
                                 {item.result.selectedOptimization.reason}
                               </p>
                             </div>
                           )}
 
                           <div className="mt-4">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-[#C17A50]">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-[#1A73E8]">
                               Top model alternatives
                             </p>
                             {item.recommendations.length > 0 ? (
@@ -901,7 +925,7 @@ export default function AnalyzePage() {
                                 {item.recommendations.map((option) => (
                                   <div
                                     key={option.provider + "-" + option.model}
-                                    className="flex flex-wrap justify-between gap-2 bg-[#F7F8FA] p-3 text-sm"
+                                    className="flex flex-wrap justify-between gap-2 bg-white p-3 text-sm"
                                   >
                                     <div>
                                       <p className="font-medium text-[#242A35]">
@@ -910,10 +934,10 @@ export default function AnalyzePage() {
                                       <p className="text-xs font-medium capitalize text-[#777B83]">
                                         Quality tier: {option.qualityTier}
                                       </p>
-                                      <p className="mt-1 max-w-xl text-xs leading-5 text-[#777B83]">
+                                      <p className="mt-1 max-w-xl text-sm leading-6 text-[#5F6368]">
                                         {option.reason}
                                       </p>
-                                      <p className="mt-1 max-w-xl text-xs leading-5 text-[#92949A]">
+                                      <p className="mt-1 max-w-xl text-sm leading-6 text-[#6F7278]">
                                         Trade off: {option.tradeoff}
                                       </p>
                                     </div>
@@ -921,7 +945,7 @@ export default function AnalyzePage() {
                                       <p className="font-medium text-[#242A35]">
                                         {money(option.monthlyCost)}/mo
                                       </p>
-                                      <p className="text-xs text-[#777B83]">
+                                      <p className="text-sm text-[#5F6368]">
                                         Savings: {money(option.monthlySavings)}/mo
                                       </p>
                                     </div>
@@ -929,7 +953,7 @@ export default function AnalyzePage() {
                                 ))}
                               </div>
                             ) : (
-                              <p className="mt-2 text-xs leading-5 text-[#777B83]">
+                              <p className="mt-2 text-sm leading-6 text-[#5F6368]">
                                 No cheaper model with a documented task quality tier is available for this workload and quality requirement. Keep the current model or evaluate another provider yourself.
                               </p>
                             )}
@@ -938,31 +962,31 @@ export default function AnalyzePage() {
                       ))}
                     </div>
 
-                    <div className="mt-8 border-t border-[#E6E1D9] pt-6">
+                    <div className="mt-8 border-t border-[#E8EAED] pt-6">
                       {savings > 1000 ? (
-                        <div className="mb-5 border border-[#D9C7B6] bg-[#FCF8F4] p-4 sm:p-5">
-                          <p className="text-sm font-semibold text-[#242A35]">
+                        <div className="mb-5 border border-[#D9C7B6] bg-white p-4 sm:p-5">
+                          <p className="text-base font-semibold text-[#202124]">
                             A larger workload may benefit from Meterline capacity.
                           </p>
-                          <p className="mt-1 text-xs leading-6 text-[#777B83]">
+                          <p className="mt-1 text-sm leading-7 text-[#5F6368]">
                             Your estimate is above $1,000 in monthly savings. Request a conversation about committed capacity. The 20% discount shown in this calculator is an assignment assumption, not a live offer.
                           </p>
                         </div>
                       ) : savings < 50 ? (
-                        <div className="mb-5 border border-[#E6E1D9] bg-[#F7F8FA] p-4 sm:p-5">
-                          <p className="text-sm font-semibold text-[#242A35]">
+                        <div className="mb-5 border-t border-[#E8EAED] bg-white py-4 sm:p-5">
+                          <p className="text-base font-semibold text-[#202124]">
                             Your current setup looks fairly efficient.
                           </p>
-                          <p className="mt-1 text-xs leading-6 text-[#777B83]">
+                          <p className="mt-1 text-sm leading-7 text-[#5F6368]">
                             Estimated savings are below $50 per month. Rather than invent a larger opportunity, save this stack and register your request for price drop updates. Automatic price monitoring is not active yet.
                           </p>
                         </div>
                       ) : (
                         <div className="mb-5">
-                          <p className="text-sm font-semibold text-[#242A35]">
+                          <p className="text-base font-semibold text-[#202124]">
                             Save and share this report
                           </p>
-                          <p className="mt-1 text-xs leading-6 text-[#777B83]">
+                          <p className="mt-1 text-sm leading-7 text-[#5F6368]">
                             We will email you a public link. Your email and company details are stored privately and are not included in the shared report.
                           </p>
                         </div>
@@ -1029,13 +1053,13 @@ export default function AnalyzePage() {
                         </label>
 
                         <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
-                          <p className="max-w-xl text-xs leading-5 text-[#92949A]">
+                          <p className="max-w-xl text-sm leading-6 text-[#6F7278]">
                             By submitting, you ask Optiq AI to save this report and send the report email. We do not publish your email or company name.
                           </p>
                           <button
                             type="submit"
                             disabled={leadLoading || Boolean(savedReportUrl)}
-                            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#242A35] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#3A414D] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-2 rounded-md bg-[#1A73E8] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1765CC] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {leadLoading
                               ? "Saving report..."
@@ -1056,11 +1080,11 @@ export default function AnalyzePage() {
                       )}
 
                       {savedReportUrl && (
-                        <div className="mt-5 border border-[#E6E1D9] bg-[#F7F8FA] p-4">
-                          <p className="text-sm font-semibold text-[#242A35]">
+                        <div className="mt-5 border-t border-[#E8EAED] bg-white py-4">
+                          <p className="text-base font-semibold text-[#202124]">
                             Your report is saved.
                           </p>
-                          <p className="mt-1 text-xs leading-5 text-[#777B83]">
+                          <p className="mt-1 text-sm leading-6 text-[#5F6368]">
                             {savings < 50
                               ? "Your price drop request has been saved with this report. Automatic price monitoring is not active yet."
                               : reportEmailSent
@@ -1068,7 +1092,7 @@ export default function AnalyzePage() {
                                 : "Email delivery is not configured or is temporarily unavailable. Keep this public link."}
                           </p>
                           {savings < 50 && reportEmailSent && (
-                            <p className="mt-2 text-xs text-[#777B83]">
+                            <p className="mt-2 text-sm text-[#5F6368]">
                               A confirmation message has also been sent to your email.
                             </p>
                           )}
@@ -1076,7 +1100,7 @@ export default function AnalyzePage() {
                             href={savedReportUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="mt-3 block break-all text-sm font-medium text-[#A9653F] underline"
+                            className="mt-3 block break-all text-sm font-medium text-[#1A73E8] underline"
                           >
                             {savedReportUrl}
                           </a>

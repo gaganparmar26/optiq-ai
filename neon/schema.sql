@@ -1,12 +1,7 @@
--- Optiq AI Supabase schema
--- Apply this script once in the Supabase SQL Editor for the project
--- you have explicitly selected for Optiq AI.
---
--- All public-schema tables have RLS enabled and direct anon/authenticated
--- access revoked. The Next.js server uses SUPABASE_SERVICE_ROLE_KEY only.
--- Never place the service role key in a NEXT_PUBLIC_* variable.
-
-create extension if not exists pgcrypto;
+-- Optiq AI Neon PostgreSQL schema
+-- Apply once to the Optiq AI database using the Neon SQL Editor.
+-- The application connects only from trusted Next.js server routes using DATABASE_URL.
+-- Do not expose this connection string to browser code or NEXT_PUBLIC_* variables.
 
 create table if not exists public.optiq_daily_llm_budget (
   usage_day date primary key,
@@ -66,55 +61,10 @@ create table if not exists public.optiq_leads (
   created_at timestamptz not null default now()
 );
 
-alter table public.optiq_leads
-  add column if not exists lead_intent text not null default 'report';
-
-do $
-begin
-  if not exists (
-    select 1
-      from pg_constraint
-     where conname = 'optiq_leads_lead_intent_check'
-       and conrelid = 'public.optiq_leads'::regclass
-  ) then
-    alter table public.optiq_leads
-      add constraint optiq_leads_lead_intent_check
-      check (lead_intent in ('report', 'meterline_call', 'price_alert'));
-  end if;
-end;
-$;
-
 create index if not exists optiq_leads_report_idx
   on public.optiq_leads (report_id, created_at desc);
 
--- Explicitly opt in the server role for the Supabase Data API. New table
--- exposure is no longer automatic on current Supabase projects.
-grant usage on schema public to service_role;
-grant select, insert, update, delete on
-  public.optiq_daily_llm_budget,
-  public.optiq_llm_intake_requests,
-  public.optiq_ip_rate_limits,
-  public.optiq_reports,
-  public.optiq_leads
-to service_role;
-
-revoke all on
-  public.optiq_daily_llm_budget,
-  public.optiq_llm_intake_requests,
-  public.optiq_ip_rate_limits,
-  public.optiq_reports,
-  public.optiq_leads
-from anon, authenticated;
-
-alter table public.optiq_daily_llm_budget enable row level security;
-alter table public.optiq_llm_intake_requests enable row level security;
-alter table public.optiq_ip_rate_limits enable row level security;
-alter table public.optiq_reports enable row level security;
-alter table public.optiq_leads enable row level security;
-
--- No anon/authenticated policies are created. Public reads happen only
--- through a server route that returns the sanitized public_payload.
-
+-- Reserve estimated Gemini spend atomically before making the provider request.
 create or replace function public.optiq_reserve_ai_intake(
   p_ip_hash text,
   p_reserved_usd numeric,
@@ -124,8 +74,6 @@ create or replace function public.optiq_reserve_ai_intake(
 )
 returns jsonb
 language plpgsql
-security invoker
-set search_path = public
 as $$
 declare
   v_usage_day date := timezone('Asia/Kolkata', now())::date;
@@ -141,9 +89,7 @@ begin
     return jsonb_build_object('allowed', false, 'reason', 'invalid_reservation');
   end if;
 
-  -- Serialize requests from one IP for the rate limit check, then lock the
-  -- daily budget row so concurrent IPs cannot reserve more than the cap.
-  perform pg_advisory_xact_lock(hashtext(p_ip_hash));
+  perform pg_advisory_xact_lock(hashtextextended(p_ip_hash, 0));
 
   select count(*)::integer
     into v_recent_count
@@ -175,9 +121,7 @@ begin
     );
   end if;
 
-  insert into public.optiq_llm_intake_requests (
-    ip_hash, reserved_usd, status
-  )
+  insert into public.optiq_llm_intake_requests (ip_hash, reserved_usd, status)
   values (p_ip_hash, p_reserved_usd, 'reserved')
   returning id into v_request_id;
 
@@ -196,14 +140,14 @@ begin
 end;
 $$;
 
+-- Settle the reservation after Gemini responds. Missing usage metadata consumes
+-- the full reservation; an overage remains reserved for manual reconciliation.
 create or replace function public.optiq_settle_ai_intake(
   p_request_id uuid,
   p_actual_usd numeric
 )
 returns jsonb
 language plpgsql
-security invoker
-set search_path = public
 as $$
 declare
   v_request public.optiq_llm_intake_requests%rowtype;
@@ -224,8 +168,6 @@ begin
     return jsonb_build_object('settled', false, 'reason', 'already_settled');
   end if;
 
-  -- If measured usage is above the reservation, keep the reservation
-  -- locked for manual reconciliation instead of releasing budget early.
   if p_actual_usd is not null and p_actual_usd > v_request.reserved_usd then
     return jsonb_build_object(
       'settled', false,
@@ -235,11 +177,7 @@ begin
     );
   end if;
 
-  -- Missing usage metadata consumes the full reservation conservatively.
-  v_final_actual := greatest(
-    0,
-    coalesce(p_actual_usd, v_request.reserved_usd)
-  );
+  v_final_actual := greatest(0, coalesce(p_actual_usd, v_request.reserved_usd));
   v_usage_day := timezone('Asia/Kolkata', v_request.created_at)::date;
 
   update public.optiq_daily_llm_budget
@@ -254,13 +192,11 @@ begin
          settled_at = now()
    where id = p_request_id;
 
-  return jsonb_build_object(
-    'settled', true,
-    'actual_usd', v_final_actual
-  );
+  return jsonb_build_object('settled', true, 'actual_usd', v_final_actual);
 end;
 $$;
 
+-- Persistent request throttling for report creation and other protected routes.
 create or replace function public.optiq_check_ip_rate_limit(
   p_ip_hash text,
   p_route_key text,
@@ -269,8 +205,6 @@ create or replace function public.optiq_check_ip_rate_limit(
 )
 returns jsonb
 language plpgsql
-security invoker
-set search_path = public
 as $$
 declare
   v_count integer;
@@ -281,7 +215,7 @@ begin
     return jsonb_build_object('allowed', false, 'reason', 'invalid_request');
   end if;
 
-  perform pg_advisory_xact_lock(hashtext(p_route_key || ':' || p_ip_hash));
+  perform pg_advisory_xact_lock(hashtextextended(p_route_key || ':' || p_ip_hash, 0));
 
   select count(*)::integer
     into v_count
@@ -301,20 +235,7 @@ begin
 end;
 $$;
 
-revoke all on function public.optiq_reserve_ai_intake(text, numeric, numeric, integer, integer) from public, anon, authenticated;
-revoke all on function public.optiq_settle_ai_intake(uuid, numeric) from public, anon, authenticated;
-revoke all on function public.optiq_check_ip_rate_limit(text, text, integer, integer) from public, anon, authenticated;
-
-grant execute on function public.optiq_reserve_ai_intake(text, numeric, numeric, integer, integer) to service_role;
-grant execute on function public.optiq_settle_ai_intake(uuid, numeric) to service_role;
-grant execute on function public.optiq_check_ip_rate_limit(text, text, integer, integer) to service_role;
-
--- Review the schema and run Supabase Advisors after applying it.
-
-
--- Create the report and its private lead row in one transaction. The public
--- payload is supplied by the server after recomputing costs; it must never
--- contain the lead's email, company name, or role.
+-- Save public report data and private lead details as one database transaction.
 create or replace function public.optiq_create_report_and_lead(
   p_public_payload jsonb,
   p_email text,
@@ -325,8 +246,6 @@ create or replace function public.optiq_create_report_and_lead(
 )
 returns uuid
 language plpgsql
-security invoker
-set search_path = public
 as $$
 declare
   v_public_id uuid;
@@ -345,12 +264,7 @@ begin
   returning public_id into v_public_id;
 
   insert into public.optiq_leads (
-    report_id,
-    email,
-    company_name,
-    role,
-    monthly_spend_band,
-    lead_intent
+    report_id, email, company_name, role, monthly_spend_band, lead_intent
   )
   values (
     v_public_id,
@@ -364,8 +278,3 @@ begin
   return v_public_id;
 end;
 $$;
-
-revoke all on function public.optiq_create_report_and_lead(jsonb, text, text, text, text, text)
-  from public, anon, authenticated;
-grant execute on function public.optiq_create_report_and_lead(jsonb, text, text, text, text, text)
-  to service_role;

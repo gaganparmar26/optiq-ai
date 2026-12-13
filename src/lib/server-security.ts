@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHmac } from "node:crypto";
-import { isSupabaseAdminConfigured, supabaseAdminRpc } from "./supabase-admin";
+import { getNeonSql } from "./neon";
 
 export type RateLimitResult = {
   allowed: boolean;
@@ -10,9 +10,9 @@ export type RateLimitResult = {
 };
 
 export function isServerSecurityConfigured(): boolean {
-  return (
-    isSupabaseAdminConfigured() &&
-    Boolean((process.env.RATE_LIMIT_HASH_SECRET || "").trim().length >= 32)
+  return Boolean(
+    process.env.DATABASE_URL?.trim() &&
+    (process.env.RATE_LIMIT_HASH_SECRET || "").trim().length >= 32
   );
 }
 
@@ -45,14 +45,15 @@ export async function checkPersistentRateLimit(
   limit: number,
   windowSeconds: number
 ): Promise<RateLimitResult> {
-  if (!isSupabaseAdminConfigured()) {
-    throw new Error("Supabase is not configured.");
-  }
+  const sql = getNeonSql();
+  const rows = (await sql`
+    select public.optiq_check_ip_rate_limit(
+      ${ipHash}::text,
+      ${routeKey}::text,
+      ${limit}::integer,
+      ${windowSeconds}::integer
+    ) as result
+  `) as Array<{ result: RateLimitResult }>;
 
-  return supabaseAdminRpc<RateLimitResult>("optiq_check_ip_rate_limit", {
-    p_ip_hash: ipHash,
-    p_route_key: routeKey,
-    p_limit: limit,
-    p_window_seconds: windowSeconds,
-  });
+  return rows[0]?.result;
 }

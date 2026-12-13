@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { aiIntakeResponseSchema } from "@/lib/ai-intake-schema";
 import { hashRequestIp, isServerSecurityConfigured } from "@/lib/server-security";
-import { supabaseAdminRpc } from "@/lib/supabase-admin";
+import { getNeonSql } from "@/lib/neon";
 import {
   calculateGeminiUsageUsd,
   calculateIntakeReservationUsd,
@@ -37,10 +37,14 @@ type Reservation = {
 
 async function settle(requestId: string, actualUsd: number | null) {
   try {
-    const result = await supabaseAdminRpc<{ settled: boolean; reason?: string }>(
-      "optiq_settle_ai_intake",
-      { p_request_id: requestId, p_actual_usd: actualUsd }
-    );
+    const sql = getNeonSql();
+    const rows = (await sql`
+      select public.optiq_settle_ai_intake(
+        ${requestId}::uuid,
+        ${actualUsd}::numeric
+      ) as result
+    `) as Array<{ result: { settled: boolean; reason?: string } }>;
+    const result = rows[0]?.result;
 
     if (!result.settled) {
       console.error("Gemini budget settlement was not completed:", result.reason);
@@ -126,13 +130,17 @@ export async function POST(request: Request) {
 
   let reservation: Reservation;
   try {
-    reservation = await supabaseAdminRpc<Reservation>("optiq_reserve_ai_intake", {
-      p_ip_hash: ipHash,
-      p_reserved_usd: calculateIntakeReservationUsd(prompt),
-      p_daily_cap_usd: DAILY_LLM_SPEND_CAP_USD,
-      p_ip_limit: IP_RATE_LIMIT,
-      p_window_seconds: IP_RATE_WINDOW_SECONDS
-    });
+    const sql = getNeonSql();
+    const rows = (await sql`
+      select public.optiq_reserve_ai_intake(
+        ${ipHash}::text,
+        ${calculateIntakeReservationUsd(prompt)}::numeric,
+        ${DAILY_LLM_SPEND_CAP_USD}::numeric,
+        ${IP_RATE_LIMIT}::integer,
+        ${IP_RATE_WINDOW_SECONDS}::integer
+      ) as result
+    `) as Array<{ result: Reservation }>;
+    reservation = rows[0]?.result as Reservation;
   } catch (error) {
     console.error(
       "AI budget reservation failed:",
