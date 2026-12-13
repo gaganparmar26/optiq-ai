@@ -84,8 +84,15 @@ export async function POST(request: Request) {
   }
 
   if (!isServerSecurityConfigured()) {
+    const missing: string[] = [];
+    if (!process.env.DATABASE_URL?.trim()) missing.push("DATABASE_URL");
+    if ((process.env.RATE_LIMIT_HASH_SECRET?.trim().length ?? 0) < 32) {
+      missing.push("RATE_LIMIT_HASH_SECRET (at least 32 characters)");
+    }
     return NextResponse.json(
-      { error: "AI intake is disabled until its database spend guard is configured. Manual entry is available." },
+      {
+        error: "AI intake cannot start. Configure: " + missing.join(", ") + ". Manual entry remains available.",
+      },
       { status: 503 }
     );
   }
