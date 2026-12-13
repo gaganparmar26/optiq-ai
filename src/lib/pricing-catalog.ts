@@ -239,10 +239,10 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
     cachedInputPerMillion: 0.015,
     cacheWritePerMillion: 0.15,
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
-    sourceUrl: "https://www.together.ai/models",
+    sourceUrl: "https://www.together.ai/models/minimax-m3-1-flash",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Together AI serverless MiniMax M3.1 Flash. Cache miss frequency is an application assumption.",
+      "Together AI serverless MiniMax M3.1 Flash. The listed cached input rate is $0.015 per MTok; because no separate cache write rate is listed, cache creation is modeled at the standard input rate using the 10% application write frequency assumption.",
   },
   {
     provider: "Together AI",
@@ -256,7 +256,7 @@ export const PRICING_CATALOG: PricingCatalogEntry[] = [
     sourceUrl: "https://www.together.ai/models/glm-5-3-flash",
     checkedAt: CHECKED_AT,
     pricingNotes:
-      "Together AI serverless GLM 5.3 Flash. Cache miss frequency is an application assumption.",
+      "Together AI serverless GLM 5.3 Flash. The listed cached input rate is $0.03 per MTok; because no separate cache write rate is listed, cache creation is modeled at the standard input rate using the 10% application write frequency assumption.",
   },
 ];
 
