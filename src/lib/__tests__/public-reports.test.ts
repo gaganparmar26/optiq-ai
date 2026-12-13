@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getPublicReport, isPublicReportId } from "../public-reports";
+import { getAppBaseUrl, getPublicReport, isPublicReportId } from "../public-reports";
 
 const { sqlMock } = vi.hoisted(() => ({ sqlMock: vi.fn() }));
 
@@ -39,5 +39,32 @@ describe("Neon public report reads", () => {
     await expect(
       getPublicReport("123e4567-e89b-12d3-a456-426614174000")
     ).resolves.toBeNull();
+  });
+});
+
+describe("Public report origin", () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+  const originalBaseUrl = process.env.APP_BASE_URL;
+
+  afterEach(() => {
+    if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = originalNodeEnv;
+
+    if (originalBaseUrl === undefined) delete process.env.APP_BASE_URL;
+    else process.env.APP_BASE_URL = originalBaseUrl;
+  });
+
+  it("rejects insecure report origins in production", () => {
+    process.env.NODE_ENV = "production";
+    process.env.APP_BASE_URL = "http://optiq-ai-platform.vercel.app";
+
+    expect(() => getAppBaseUrl()).toThrow("APP_BASE_URL must use HTTPS in production.");
+  });
+
+  it("normalizes a secure production report origin", () => {
+    process.env.NODE_ENV = "production";
+    process.env.APP_BASE_URL = "https://optiq-ai-platform.vercel.app/reports/";
+
+    expect(getAppBaseUrl()).toBe("https://optiq-ai-platform.vercel.app");
   });
 });
