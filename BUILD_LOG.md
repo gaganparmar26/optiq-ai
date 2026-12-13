@@ -49,6 +49,7 @@ Hours were not tracked reliably. No hours are invented in this log. Entries belo
 **Shipped today:**
 - Changed the GitHub repository default branch to `main`, then verified the repository metadata reports `main` as the default.
 - Added the mobile PageSpeed Insights report link and its reported scores and lab metrics to `evidence/05-lighthouse-mobile.md`; linked the evidence from README. No screenshot file was fabricated.
+- Added four genuine production screenshots to the README and linked the recorded product demo video.
 - Ran a manual production acceptance flow: submitted a workload and received cost analysis results, saved a report, opened its public report URL, saved a price drop request, and triggered the confirmation email.
 - I confirmed that the confirmation email arrived in my inbox. Resend's UI also reported that it accepted the email for delivery.
 - Updated `TESTS.md` with the user confirmed production checks and the PageSpeed report details.
