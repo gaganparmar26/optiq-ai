@@ -42,6 +42,23 @@ Hours were not tracked reliably. No hours are invented in this log. Entries belo
 
 **Tomorrow:** Continue only with work completed on that date. Add another dated entry after checking the commit history and record accurate hours, shipped work, learning, blockers, and the next action.
 
+## Day 3 — 2026-12-14
+
+**Hours worked:** Not tracked reliably.
+
+**Shipped today:**
+- Changed the GitHub repository default branch to `main`, then verified the repository metadata reports `main` as the default.
+- Added the mobile PageSpeed Insights report link and its reported scores and lab metrics to `evidence/05-lighthouse-mobile.md`; linked the evidence from README. No screenshot file was fabricated.
+- Ran a manual production acceptance flow: submitted a workload and received cost analysis results, saved a report, opened its public report URL, saved a price drop request, and triggered the confirmation email.
+- The user confirmed that the confirmation email arrived in their inbox. Resend's UI also reported that it accepted the email for delivery.
+- Updated `TESTS.md` with the user confirmed production checks and the PageSpeed report details.
+
+**Learned:** A successful report save, public URL, and email delivery are separate checks. Resend acceptance alone does not guarantee inbox placement, so actual receipt was confirmed separately. A Lighthouse score of 100 does not remove the need for manual accessibility review.
+
+**Stuck on:** Three genuine customer interviews and manual accessibility review remain outstanding. Automatic price monitoring is not active. The Git history still needs commits on additional distinct calendar dates to satisfy the assignment requirement.
+
+**Next:** Complete the manual accessibility checks and continue the remaining assignment evidence on the actual dates the work is performed.
+
 ## Git history note
 
 The repository history inspected for this audit shows commits on two distinct calendar dates: 2026-12-12 and 2026-12-13. The assignment asks for commits on at least five distinct dates within its six day window. This requirement is not met in the currently available history. Commits are not backdated and days off, hours, or shipped work are not fabricated.
