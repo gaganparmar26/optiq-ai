@@ -20,6 +20,9 @@ function getApplicationBaseUrl(request: Request): string {
     if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
       throw new Error("APP_BASE_URL must use HTTP or HTTPS.");
     }
+    if (process.env.NODE_ENV === "production" && parsed.protocol !== "https:") {
+      throw new Error("APP_BASE_URL must use HTTPS in production.");
+    }
     return parsed.origin;
   }
 
@@ -61,8 +64,8 @@ async function sendReportEmail(
   });
 
   if (!response.ok) {
-    const details = await response.text();
-    console.error("Report email delivery failed:", response.status, details.slice(0, 800));
+    // Avoid logging the provider response because it may include recipient data.
+    console.error("Report email delivery failed:", response.status);
     return false;
   }
 
@@ -219,7 +222,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error(
       "Report persistence failed:",
-      error instanceof Error ? error.message : "Unknown error"
+      error instanceof Error ? error.name : "UnknownError"
     );
     return NextResponse.json(
       { error: "Your report could not be saved. Please try again later." },
