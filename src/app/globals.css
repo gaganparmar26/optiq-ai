@@ -602,3 +602,90 @@ textarea:focus-visible {
     font-size: 11px;
   }
 }
+
+
+/* Plain language workload flow for people who are not AI specialists. */
+.analyze-shell section.workload-panel {
+  border-color: #E5EAF1;
+  border-radius: 18px;
+  background: #FFFFFF !important;
+  padding: 20px;
+}
+.analyze-shell .workload-card {
+  border-color: #E6EAF0;
+  border-radius: 13px;
+  box-shadow: none !important;
+}
+.analyze-shell .workload-card > div:first-child {
+  background: #FAFBFD;
+}
+.analyze-shell .workload-group .workload-control,
+.analyze-shell .workload-control {
+  min-height: 48px;
+  border: 1px solid #D9E0E8;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: #263247;
+  font-size: 14px;
+}
+.analyze-shell .workload-control:focus {
+  border-color: #4285F4;
+  box-shadow: 0 0 0 3px rgba(66,133,244,.12) !important;
+}
+.analyze-shell .workload-help {
+  margin-top: 6px;
+  color: #788497;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.analyze-shell .workload-advanced summary::-webkit-details-marker {
+  display: none;
+}
+.analyze-shell .workload-advanced summary::marker {
+  content: "";
+}
+.analyze-shell .workload-advanced summary:hover {
+  border-color: #C9D8EA;
+  background: #F5F8FC;
+}
+.analyze-shell .workload-advanced[open] summary {
+  border-color: #C9D8EA;
+  background: #F5F8FC;
+}
+.analyze-shell .workload-advanced-icon {
+  display: inline-flex;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #D8E2EF;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #315D9A;
+  font-size: 18px;
+  line-height: 1;
+  transition: transform .2s ease;
+}
+.analyze-shell .workload-advanced[open] .workload-advanced-icon {
+  transform: rotate(45deg);
+}
+.analyze-shell .workload-advanced > div {
+  padding: 2px 2px 0;
+}
+@media (min-width: 640px) {
+  .analyze-shell section.workload-panel {
+    padding: 28px;
+  }
+}
+@media (max-width: 639px) {
+  .analyze-shell section.workload-panel {
+    padding: 15px;
+  }
+  .analyze-shell .workload-card > div:last-child {
+    padding: 17px 14px;
+  }
+  .analyze-shell .workload-advanced summary {
+    align-items: center;
+  }
+}
