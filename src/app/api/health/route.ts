@@ -31,16 +31,30 @@ export async function GET() {
         to_regclass('public.optiq_daily_llm_budget') is not null as budget_table,
         to_regclass('public.optiq_llm_intake_requests') is not null as intake_requests_table,
         to_regprocedure('public.optiq_reserve_ai_intake(text,numeric,numeric,integer,integer)') is not null as reserve_function,
-        has_function_privilege(
-          current_user,
-          'public.optiq_reserve_ai_intake(text,numeric,numeric,integer,integer)',
-          'EXECUTE'
-        ) as can_execute_reserve,
-        has_table_privilege(current_user, 'public.optiq_daily_llm_budget', 'SELECT') as can_read_budget,
-        has_table_privilege(current_user, 'public.optiq_daily_llm_budget', 'INSERT') as can_insert_budget,
-        has_table_privilege(current_user, 'public.optiq_daily_llm_budget', 'UPDATE') as can_update_budget,
-        has_table_privilege(current_user, 'public.optiq_llm_intake_requests', 'SELECT') as can_read_requests,
-        has_table_privilege(current_user, 'public.optiq_llm_intake_requests', 'INSERT') as can_insert_requests
+        case
+          when to_regprocedure('public.optiq_reserve_ai_intake(text,numeric,numeric,integer,integer)') is not null
+          then has_function_privilege(
+            current_user,
+            to_regprocedure('public.optiq_reserve_ai_intake(text,numeric,numeric,integer,integer)'),
+            'EXECUTE'
+          )
+          else false
+        end as can_execute_reserve,
+        case when to_regclass('public.optiq_daily_llm_budget') is not null
+          then has_table_privilege(current_user, to_regclass('public.optiq_daily_llm_budget'), 'SELECT')
+          else false end as can_read_budget,
+        case when to_regclass('public.optiq_daily_llm_budget') is not null
+          then has_table_privilege(current_user, to_regclass('public.optiq_daily_llm_budget'), 'INSERT')
+          else false end as can_insert_budget,
+        case when to_regclass('public.optiq_daily_llm_budget') is not null
+          then has_table_privilege(current_user, to_regclass('public.optiq_daily_llm_budget'), 'UPDATE')
+          else false end as can_update_budget,
+        case when to_regclass('public.optiq_llm_intake_requests') is not null
+          then has_table_privilege(current_user, to_regclass('public.optiq_llm_intake_requests'), 'SELECT')
+          else false end as can_read_requests,
+        case when to_regclass('public.optiq_llm_intake_requests') is not null
+          then has_table_privilege(current_user, to_regclass('public.optiq_llm_intake_requests'), 'INSERT')
+          else false end as can_insert_requests
     `) as Array<{
       connected: boolean;
       budget_table: boolean;
@@ -87,9 +101,14 @@ export async function GET() {
       database.canReadIntakeRequests &&
       database.canInsertIntakeRequests;
 
+    const ready =
+      databaseReady &&
+      environment.rateLimitSecretConfigured &&
+      environment.geminiApiKeyConfigured;
+
     return NextResponse.json(
-      { ok: databaseReady && environment.rateLimitSecretConfigured && environment.geminiApiKeyConfigured, environment, database },
-      { status: databaseReady ? 200 : 503 }
+      { ok: ready, environment, database },
+      { status: ready ? 200 : 503 }
     );
   } catch (error) {
     console.error(
