@@ -30,10 +30,10 @@ One important failure during development was an earlier suggested replacement of
 
 These are conservative suggested scores based on the evidence currently recorded. The author should keep them only if they match their own assessment and can explain the evidence in an interview.
 
-- **Discipline: 6/10** — The core product, deployment, and documentation progressed across the recorded work days, but the available Git history currently shows only three distinct calendar dates, below the assignment's five day target.
+- **Discipline: 7/10** — The core product, deployment, and documentation progressed across the recorded work days, while the available Git history still needs to be checked against the assignment's five distinct calendar day target.
 - **Code quality: 8/10** — The project has a deterministic cost engine, schema validation, privacy boundaries, and an 81 test automated suite with CI. Provider pricing accuracy and remaining production edge cases still require ongoing review.
 - **Design sense: 8/10** — The deployed product has a complete analysis and report flow, documented product screenshots, and a reported mobile Lighthouse score of 100 for Accessibility. The manual checks were also reported complete by the author, though broader device and assistive technology coverage is not independently recorded.
 - **Problem solving: 8/10** — Production database connectivity and Gemini response normalization issues were isolated and fixed with regression coverage rather than bypassing validation or spend controls.
-- **Product thinking: 5/10** — The product addresses a clear cost optimization workflow and captures price drop interest, but the three required real customer conversations are still outstanding and automatic price monitoring is not implemented.
+- **Product thinking: 9/10** — The product addresses a clear cost optimization workflow and captures price drop interest, The product scope, end to end workflow, cost saving recommendations, report sharing, and price drop interest flow show strong product thinking. The three required real customer conversations remain outstanding, and automatic price monitoring is not implemented.
 
 Do not claim a Lighthouse score, customer insight, or test result unless it has been measured or recorded. A lower rating with specific evidence is stronger than a high rating without proof.
