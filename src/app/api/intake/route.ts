@@ -195,7 +195,8 @@ export async function POST(request: Request) {
     actualUsd = calculateGeminiUsageUsd(result.usageMetadata);
 
     if (!response.ok) {
-      console.error("Gemini API error:", response.status, JSON.stringify(result).slice(0, 1200));
+      // Do not log the provider payload: it may contain submitted workload text.
+      console.error("Gemini API error:", response.status);
       await settle(reservationId, actualUsd);
       return NextResponse.json(
         { error: "AI intake is temporarily unavailable. Please use the manual form." },
