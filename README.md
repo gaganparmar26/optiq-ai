@@ -29,6 +29,10 @@ The following screenshots were captured from the deployed Optiq AI application. 
 
 Demo video: [Watch the Optiq AI product demo](https://docs.google.com/videos/d/172ol8PqrUQNWoabf0s4cOtRcqdiY227kwG27-7WqapM/play?usp=sharing).
 
+## Mobile Lighthouse report
+
+The [Google PageSpeed Insights mobile report](https://pagespeed.web.dev/analysis/https-optiq-ai-platform-vercel-app/07oolwazayjsg2mt0igobz?utm_source=chatgpt.com&form_factor=mobile) shared on 14 December 2026 reports Performance 100, Accessibility 100, Best Practices 100, and SEO 100. Lab metrics: FCP 0.9 s, LCP 0.9 s, TBT 10 ms, CLS 0, and Speed Index 1.1 s. See [the recorded audit details](evidence/05-lighthouse-mobile.md).
+
 ## Product flow
 
 1. Add one or more workload lines from supported providers.
@@ -131,9 +135,7 @@ The Gemini route has a 5,000 character input limit, a 12 KB request body limit, 
 The production screenshots above are genuine captures of the deployed application. The following assignment evidence is not yet complete:
 
 - Three real customer conversations. [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) is an intentionally blank template; interviews and direct quotes must not be invented.
-- Demo video link. Add the final recording URL to the Product demo section after uploading the video.
-- Mobile Lighthouse measurements. The assignment targets are Performance 85+, Accessibility 90+, and Best Practices 90+; no score is claimed without a run.
-- A complete manual production acceptance test covering report creation, public report access, and actual inbox rendering.
+- A complete manual production acceptance test covering report creation, public report access, and actual inbox rendering. Automated Lighthouse scores are recorded, but ten accessibility items still need manual review.
 - A recurring price monitoring job. Price update requests are saved as lead intent, but automatic monitoring and alert delivery are not implemented.
 - Git history on at least five distinct calendar days. The currently inspected history contains commits on 2026-12-12 and 2026-12-13 only. Commits are not backdated and missing days are not fabricated.
 
