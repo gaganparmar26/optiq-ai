@@ -112,6 +112,9 @@ export default function AnalyzePage() {
   const [leadError, setLeadError] = useState("");
   const [savedReportUrl, setSavedReportUrl] = useState("");
   const [reportEmailSent, setReportEmailSent] = useState(false);
+  const [reportEmailStatus, setReportEmailStatus] = useState<
+    "accepted" | "not_configured" | "rejected" | "unavailable" | null
+  >(null);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -173,6 +176,8 @@ export default function AnalyzePage() {
   async function saveReport(monthlySavings: number) {
     setLeadError("");
     setSavedReportUrl("");
+    setReportEmailStatus(null);
+    setReportEmailSent(false);
 
     if (!leadEmail.trim()) {
       setLeadError("Enter your email address to save the report.");
@@ -220,6 +225,8 @@ export default function AnalyzePage() {
         error?: string;
         reportUrl?: string;
         emailSent?: boolean;
+        emailStatus?: "accepted" | "not_configured" | "rejected" | "unavailable";
+        emailMessage?: string;
         message?: string;
       } = await response.json();
 
@@ -229,6 +236,7 @@ export default function AnalyzePage() {
 
       setSavedReportUrl(data.reportUrl);
       setReportEmailSent(Boolean(data.emailSent));
+      setReportEmailStatus(data.emailStatus || "unavailable");
     } catch (error) {
       setLeadError(
         error instanceof Error ? error.message : "The report could not be saved."
@@ -1087,11 +1095,15 @@ export default function AnalyzePage() {
                           <p className="mt-1 text-sm leading-6 text-[#5F6368]">
                             {savings < 50
                               ? "Your price drop request has been saved with this report. Automatic price monitoring is not active yet."
-                              : reportEmailSent
-                                ? "A copy has been sent to your email."
-                                : "Email delivery is not configured or is temporarily unavailable. Keep this public link."}
+                              : reportEmailStatus === "accepted"
+                                ? "Resend accepted the email for delivery. Inbox placement is not guaranteed."
+                                : reportEmailStatus === "not_configured"
+                                  ? "Email is not configured. Add RESEND_API_KEY and EMAIL_FROM to the Vercel Production environment and redeploy."
+                                  : reportEmailStatus === "rejected"
+                                    ? "Resend rejected the email. Verify your API key and sending domain. Your report link is available below."
+                                    : "The email provider could not be reached. Your report link is available below."}
                           </p>
-                          {savings < 50 && reportEmailSent && (
+                          {savings < 50 && reportEmailStatus === "accepted" && (
                             <p className="mt-2 text-sm text-[#5F6368]">
                               A confirmation message has also been sent to your email.
                             </p>
