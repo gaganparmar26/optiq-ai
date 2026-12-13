@@ -1,26 +1,47 @@
 # Build Log
 
+Hours were not tracked reliably. No hours are invented in this log. Entries below are limited to work and Git activity that can be corroborated from the repository history and current project state.
+
 ## Day 1 — 2026-12-12
 
-**Hours worked:** Not tracked reliably. The author should enter an accurate total from their own records before submission.
+**Hours worked:** Not tracked reliably.
 
 **Shipped today:**
-- Set up the Next.js App Router, TypeScript, responsive landing page, and workload analyzer.
-- Added multiple workload rows, browser persistence, Gemini plain English intake, Zod validation, inferred-field indicators, and manual entry fallback.
-- Added the provider pricing catalog and deterministic cost engine for model downgrade, an assumed 20% routing split, caching, batch processing, and the assumed 20% committed capacity discount.
-- Added the results view with monthly and annual savings, model alternatives, per-lever contributions, and public report presentation.
-- Added Supabase server helpers and SQL for private leads, report payloads, rate limiting, and atomic daily Gemini budget reservations.
-- Added report validation, server-side recalculation, public report URLs, dynamic social metadata, and optional Resend email delivery.
-- Added automated cost, pricing, recommendation, intake-budget, and report-schema tests.
-- Repaired the Analyze route after CI exposed a bad page replacement. Used CI logs to fix the React effect warning and subsequent type/test failures.
-- Rechecked the provider catalog and removed obsolete model IDs, including Groq Qwen 3.6 27B.
+- Set up the Next.js App Router, TypeScript, landing page, and multi workload analyzer.
+- Added browser persistence, Gemini plain English intake, Zod validation, inferred field indicators, and manual fallback.
+- Added provider pricing data and a deterministic cost engine for model downgrade, assumed 20% routing, prompt caching, batch processing, and the assumed 20% committed capacity discount.
+- Added the results view, monthly and annual savings, model alternatives, savings contribution chart, and public report page.
+- Added the Neon PostgreSQL schema and server only database access for AI spend reservations, IP rate limiting, public reports, and private leads.
+- Added report validation, server side cost recalculation, unique public report URLs, dynamic social previews, and optional Resend email delivery.
+- Added automated tests for pricing, cost calculations, AI intake, budget safety, recommendations, report payload privacy, report schemas, and storage.
 
-**Learned:** The price page for a provider can change independently from a model's marketing name. Pricing, cache fees, batch rates, preview status, and retirement dates need separate checks. I also learned to rely on the committed GitHub revision and CI output rather than assuming a local copy is the same as the branch.
+**Learned:** Pricing is more than an input and output token rate. Cache read/write prices, batch eligibility, context thresholds, preview status, and provider model identifiers all affect a useful estimate. The committed Git revision and CI result are the source of truth when local files differ.
 
-**Stuck on:** The account's existing Supabase project is used by another product, so it must not be reused. Optiq AI still needs its own Supabase project, credentials, and a live database smoke test. Real customer conversations, deployment, screenshots, video, and mobile Lighthouse results are also outstanding.
+**Stuck on:** Production database configuration, real user interviews, screenshots, a demo recording, and mobile Lighthouse measurements still needed verification.
 
-**Tomorrow:** Create and configure a separate Supabase project, apply the schema there, smoke test Gemini budget reservations and report privacy, then capture the real landing, analyzer, and public report screens. Record actual hours and shipped work in the next daily entry.
+**Tomorrow:** Verify the production Neon connection and spend guard, run a live AI extraction test, and document integration failures before adding more features.
 
-## Remaining daily entries
+## Day 2 — 2026-12-13
 
-Days 2 to 6 must be added on the dates the work actually happens. Do not backdate commits or invent hours, shipped items, or days off. The repository currently records work on 2026-12-12 only; the five-distinct-day Git history requirement is not yet satisfied.
+**Hours worked:** Not tracked reliably.
+
+**Shipped today:**
+- Diagnosed and corrected the production Neon connection target. The health endpoint subsequently reported a healthy database, required tables, spend reservation function, and permissions.
+- Smoke tested the Neon reservation and settlement functions with a small reservation and settled the test reservation.
+- Fixed Gemini output normalization and strengthened the extraction prompt after production validation rejected an AI response. Added regression tests for common task and quality aliases, numeric strings, percentage strings, snake case keys, and omitted unknown fields.
+- Confirmed the user could complete production Gemini workload extraction after the validation changes.
+- Added a branded responsive report email with a plain text alternative and intent specific wording for report, price update, and capacity request emails.
+- Removed the unused OpenAI SDK dependency and unused benchmark registry.
+- Reduced public health endpoint details so it reports service readiness without exposing database identifiers or raw SQL errors.
+- Refreshed Google and Mistral catalog entries against their official pricing pages and added regression tests.
+- Corrected README and architecture documentation to describe the deployed Vercel application and Neon implementation rather than the removed Supabase setup.
+
+**Learned:** A configured environment variable does not prove it points to the intended database. Health checks need to exercise the connection. Model output also needs normalization at the trust boundary without turning missing information into fabricated values. Provider pricing can include effective dates; the calculator must use the rate valid on the date of the estimate.
+
+**Stuck on:** Three genuine customer interviews, three real product screenshots, the demo video, Lighthouse measurement, a full production report/email acceptance test, and the remaining assignment window evidence are not complete. A recurring price monitoring job is not implemented.
+
+**Tomorrow:** Continue only with work completed on that date. Add another dated entry after checking the commit history and record accurate hours, shipped work, learning, blockers, and the next action.
+
+## Git history note
+
+The repository history inspected for this audit shows commits on two distinct calendar dates: 2026-12-12 and 2026-12-13. The assignment asks for commits on at least five distinct dates within its six day window. This requirement is not met in the currently available history. Commits are not backdated and days off, hours, or shipped work are not fabricated.
