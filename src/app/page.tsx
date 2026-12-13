@@ -67,7 +67,7 @@ const providers = [
 function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1A73E8] text-white">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#159B68] text-white">
         <BarChart3 size={20} strokeWidth={2.5} />
       </span>
       <span className="text-xl font-bold tracking-tight text-[#242A35]">
