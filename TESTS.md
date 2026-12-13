@@ -7,7 +7,7 @@ npm ci
 npm run test
 ```
 
-The current suite contains **78 automated tests across 12 test files**.
+The current suite contains **81 automated tests across 13 test files**.
 
 ## Cost engine — 16 tests
 
@@ -84,6 +84,12 @@ Checks branded report ready email content, plain text fallback, accurate price a
 File: `src/lib/__tests__/server-security.test.ts`
 
 Checks server configuration requirements and HMAC IP hashing behaviour.
+
+## Resend rejection handling — 3 tests
+
+File: `src/lib/__tests__/resend-error.test.ts`
+
+Checks the Resend test sender restriction, verified sending domain guidance, preservation of ordinary provider error text, recipient address masking, and newline sanitization.
 
 ## CI
 
