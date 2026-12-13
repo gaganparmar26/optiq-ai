@@ -107,8 +107,8 @@ npm run build
 
 - The production Neon readiness endpoint was verified as healthy. The configured AI intake spend reservation and settlement functions were also smoke tested.
 - The user confirmed that production Gemini workload extraction works after the schema normalization fix.
-- A full production report creation, public report open, and real inbox rendering check still need a complete manual acceptance run.
-- Resend delivery depends on a verified sender and production `RESEND_API_KEY` and `EMAIL_FROM` values.
-- Mobile accessibility and Lighthouse measurements, screenshots, and demo recording are not included as verified evidence.
+- Manual production acceptance on 2026-12-14: a workload analysis returned cost and optimization results; a report was saved; its public report URL was opened and checked by the user; a price drop request was saved with the report; Resend accepted the confirmation email for delivery; and the user confirmed receiving the email in their inbox.
+- The mobile PageSpeed Insights report shared on 2026-12-14 reported Performance 100, Accessibility 100, Best Practices 100, and SEO 100. The report link and transcribed metrics are recorded in `evidence/05-lighthouse-mobile.md`. Ten accessibility items still require manual review.
+- These are user confirmed manual production checks, not automated regression tests. The public report URL used in this run was `https://optiq-ai-platform.vercel.app/r/d15616ba-dd67-440f-9ff5-61d2931acd8c`.
 - Three real customer conversations remain outstanding. They must not be fabricated.
 - Price update requests are stored as lead intent. Recurring price monitoring and automatic change notifications are not implemented.
