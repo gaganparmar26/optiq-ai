@@ -1,6 +1,6 @@
 # Project Retrospective
 
-> Draft for the author to review. It is based on repository changes and debugging events recorded during development. Edit anything that does not match your own recollection. The assignment's self ratings must be completed by the author.
+> Draft self assessment prepared from the repository evidence available on 2026-12-14. The author should review the scores and wording before submission and change anything they cannot personally defend.
 
 ## 1. The hardest bug and how it was found
 
@@ -28,12 +28,12 @@ One important failure during development was an earlier suggested replacement of
 
 ## 5. Self rating
 
-The scores below are intentionally not filled in by an assistant. The author should rate the work based on the full six day window and evidence they can personally defend in an interview.
+These are conservative suggested scores based on the evidence currently recorded. The author should keep them only if they match their own assessment and can explain the evidence in an interview.
 
-- **Discipline:** [score / 10] — [one sentence backed by the actual daily log and commit history]
-- **Code quality:** [score / 10] — [one sentence backed by tests, types, architecture, and known gaps]
-- **Design sense:** [score / 10] — [one sentence backed by real screenshots, responsive behaviour, and measured accessibility]
-- **Problem solving:** [score / 10] — [one sentence backed by the production database and AI validation fixes]
-- **Product thinking:** [score / 10] — [one sentence backed by real customer conversations and product decisions]
+- **Discipline: 6/10** — The core product, deployment, and documentation progressed across the recorded work days, but the available Git history currently shows only three distinct calendar dates, below the assignment's five day target.
+- **Code quality: 8/10** — The project has a deterministic cost engine, schema validation, privacy boundaries, and an 81 test automated suite with CI. Provider pricing accuracy and remaining production edge cases still require ongoing review.
+- **Design sense: 8/10** — The deployed product has a complete analysis and report flow, documented product screenshots, and a reported mobile Lighthouse score of 100 for Accessibility. The manual checks were also reported complete by the author, though broader device and assistive technology coverage is not independently recorded.
+- **Problem solving: 8/10** — Production database connectivity and Gemini response normalization issues were isolated and fixed with regression coverage rather than bypassing validation or spend controls.
+- **Product thinking: 5/10** — The product addresses a clear cost optimization workflow and captures price drop interest, but the three required real customer conversations are still outstanding and automatic price monitoring is not implemented.
 
 Do not claim a Lighthouse score, customer insight, or test result unless it has been measured or recorded. A lower rating with specific evidence is stronger than a high rating without proof.
