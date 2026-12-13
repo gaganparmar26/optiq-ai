@@ -33,15 +33,27 @@ function getApplicationBaseUrl(request: Request): string {
   return new URL(request.url).origin;
 }
 
+type EmailStatus = "accepted" | "not_configured" | "rejected" | "unavailable";
+
+type EmailResult = {
+  status: EmailStatus;
+  message: string;
+};
+
 async function sendReportEmail(
   email: string,
   reportUrl: string,
   intent: "report" | "meterline_call" | "price_alert"
-): Promise<boolean> {
+): Promise<EmailResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.EMAIL_FROM?.trim();
 
-  if (!apiKey || !from) return false;
+  if (!apiKey || !from) {
+    return {
+      status: "not_configured",
+      message: "Report saved, but email is not configured. Add RESEND_API_KEY and EMAIL_FROM to the Vercel Production environment, then redeploy.",
+    };
+  }
 
   const appBaseUrl = new URL(reportUrl).origin;
   const emailContent = buildReportEmail(reportUrl, appBaseUrl, intent);
@@ -63,13 +75,34 @@ async function sendReportEmail(
     cache: "no-store",
   });
 
+  const providerResult = await response.json().catch(() => ({})) as {
+    id?: unknown;
+    name?: unknown;
+    statusCode?: unknown;
+  };
+
   if (!response.ok) {
-    // Avoid logging the provider response because it may include recipient data.
-    console.error("Report email delivery failed:", response.status);
-    return false;
+    // Do not log the recipient, API key, or raw provider response.
+    console.error("Resend rejected report email:", {
+      httpStatus: response.status,
+      providerName:
+        typeof providerResult.name === "string" ? providerResult.name : undefined,
+      providerStatusCode:
+        typeof providerResult.statusCode === "number" ? providerResult.statusCode : undefined,
+    });
+    return {
+      status: "rejected",
+      message: "Report saved, but Resend rejected the email. Check the Resend API key and verify that EMAIL_FROM uses a verified sending domain.",
+    };
   }
 
-  return true;
+  console.info("Resend accepted report email:", {
+    emailId: typeof providerResult.id === "string" ? providerResult.id : undefined,
+  });
+  return {
+    status: "accepted",
+    message: "Resend accepted the email for delivery. Inbox placement is not guaranteed; check the Resend Emails activity page if it does not arrive.",
+  };
 }
 
 export async function POST(request: Request) {
@@ -193,29 +226,33 @@ export async function POST(request: Request) {
     }
 
     const reportUrl = appBaseUrl + "/r/" + publicId;
-    let emailSent = false;
+    let emailResult: EmailResult;
 
     try {
-      emailSent = await sendReportEmail(
+      emailResult = await sendReportEmail(
         parsed.data.lead.email,
         reportUrl,
         intent
       );
     } catch (error) {
       console.error(
-        "Report email delivery failed:",
-        error instanceof Error ? error.message : "Unknown error"
+        "Report email request failed:",
+        error instanceof Error ? error.name : "UnknownError"
       );
+      emailResult = {
+        status: "unavailable",
+        message: "Report saved, but the email provider could not be reached. Copy the report link and retry later.",
+      };
     }
 
     return NextResponse.json(
       {
         success: true,
         reportUrl,
-        emailSent,
-        message: emailSent
-          ? "Your report has been saved and emailed."
-          : "Your report has been saved. Copy the link below; email delivery is not configured or is temporarily unavailable.",
+        emailSent: emailResult.status === "accepted",
+        emailStatus: emailResult.status,
+        emailMessage: emailResult.message,
+        message: "Your report has been saved.",
       },
       { status: 201 }
     );
