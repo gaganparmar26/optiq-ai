@@ -21,7 +21,7 @@ This includes the required test proving that batch traffic does not also receive
 
 File: `src/lib/__tests__/pricing-catalog.test.ts`
 
-Covers OpenAI rates, Groq GPT OSS rates, Qwen Preview status, Google provider alias resolution, Gemini Flash and Preview rates, removal of a superseded Gemini entry, Mistral pricing and aliases, Ministral identifiers and the exclusion of cache savings where no cached rate is published, Claude Haiku context pricing, and source/date/positive rate requirements for catalog entries.
+Covers OpenAI rates, Groq GPT OSS rates, Qwen Preview status, Google provider alias resolution, Gemini Flash and Preview rates, historical handling of the deprecated Gemini 3.5 Flash identifier, Mistral pricing and aliases, Ministral identifiers and the exclusion of cache savings where no cached rate is published, Claude Haiku context pricing, and source/date/positive rate requirements for catalog entries.
 
 These tests protect the dated price snapshot. They do not replace checking the provider pricing pages before a purchase or contract.
 
