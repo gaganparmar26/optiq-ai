@@ -3,7 +3,7 @@
 **Project:** Optiq AI  
 **Currency:** USD  
 **Unit:** USD per 1 million tokens (MTok)  
-**Snapshot checked:** 2026-12-12
+**Catalog refresh:** 2026-12-13. Each catalog entry retains its own `checkedAt` date. The Gemini 3.6 Flash and Ministral cached input entries were rechecked on 2026-12-13.
 
 These rates are stored in `src/lib/pricing-catalog.ts`. This is a dated snapshot, not a live feed. Check the linked provider page before using the estimate for a purchase or contract.
 
@@ -45,14 +45,14 @@ Official source: https://ai.google.dev/gemini-api/docs/pricing
 
 | Model ID | Standard input | Standard output | Batch input | Batch output | Cache/storage note |
 |---|---:|---:|---:|---:|---|
-| `gemini-3.6-flash` | $1.50 | $7.50 | $0.75 | $3.75 | $0.15 cache tokens plus $1 per MTok hour storage |
+| `gemini-3.6-flash` | $0.75 through 2026-12-31; $1.50 from 2027-01-01 | $3.75 through 2026-12-31; $7.50 from 2027-01-01 | 50% of standard | $0.075 cache tokens and $0.50 per MTok hour storage through 2026-12-31; both increase from 2027-01-01 |
 | `gemini-3.5-flash` | $1.50 | $9.00 | $0.75 | $4.50 | $0.15 cache tokens plus $1 per MTok hour storage |
 | `gemini-3.5-flash-lite` | $0.30 | $2.50 | $0.15 | $1.25 | $0.03 cache tokens plus $1 per MTok hour storage |
 | `gemini-3.1-flash-lite` | $0.25 | $1.50 | $0.125 | $0.75 | $0.025 cache tokens plus $1 per MTok hour storage |
 | `gemini-3.1-pro-preview` up to 200k | $2.00 | $12.00 | $1.00 | $6.00 | $0.20 cache tokens plus $4.50 per MTok hour storage |
 | `gemini-3.1-pro-preview` over 200k | $4.00 | $18.00 | $2.00 | $9.00 | $0.40 cache tokens plus $4.50 per MTok hour storage |
 
-Gemini cache use also incurs storage charges, and the form does not ask how long cached tokens are retained. The calculator therefore disables prompt caching savings for Google rather than ignoring storage cost. Gemini 3.1 Pro is Preview and is not assigned an automatic recommendation tier. Its price selection uses the average input token count as a simple approximation; a workload that mixes prompts below and above 200,000 tokens needs more detail for exact billing.
+Gemini cache use also incurs storage charges, and the form does not ask how long cached tokens are retained. The calculator therefore disables prompt caching savings for Google rather than ignoring storage cost. Gemini 3.6 Flash has a temporary reduced standard rate through 2026-12-31; the catalog currently uses that rate and records the validity date. Update the price before 2027-01-01. Gemini 3.1 Pro is Preview and is not assigned an automatic recommendation tier. Its price selection uses the average input token count as a simple approximation; a workload that mixes prompts below and above 200,000 tokens needs more detail for exact billing.
 
 ## Mistral
 
@@ -65,9 +65,9 @@ Official sources:
 | `mistral-medium-3-5` | $1.50 | Not listed | $7.50 |
 | `mistral-large-4-0` | $0.70 | $0.07 | $2.10 |
 | `mistral-small-2603` | $0.15 | Not listed | $0.60 |
-| `ministral-14b-2512` | $0.20 | Not listed | $0.20 |
-| `ministral-8b-2512` | $0.15 | Not listed | $0.15 |
-| `ministral-3b-2512` | $0.10 | Not listed | $0.10 |
+| `ministral-14b-2512` | $0.20 | $0.02 | $0.20 |
+| `ministral-8b-2512` | $0.15 | $0.015 | $0.15 |
+| `ministral-3b-2512` | $0.10 | $0.01 | $0.10 |
 
 Model cards:
 - Medium 3.5: https://docs.mistral.ai/models/model-cards/mistral-medium-3-5-26-04
@@ -76,7 +76,7 @@ Model cards:
 - Ministral 3 8B: https://docs.mistral.ai/models/model-cards/ministral-3-8b-25-12
 - Ministral 3 3B: https://docs.mistral.ai/models/model-cards/ministral-3-3b-25-12
 
-The cost engine uses the documented 50% batch discount for supported Mistral Batch requests. It does not estimate caching where a cached input price is not published.
+The cost engine uses the documented 50% batch discount for supported Mistral Batch requests. Cached input prices are modeled for Large 4 and Ministral 3 variants. Where a separate write price is not listed, first writes are conservatively charged at the standard input rate with an explicit 10% write frequency assumption.
 
 ## DeepSeek
 
