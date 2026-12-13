@@ -1,8 +1,11 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import BrandLogo from "@/components/brand-logo";
 import {
   ArrowRight,
   ArrowUpRight,
-  BarChart3,
   ChevronRight,
   CircleDollarSign,
   Code2,
@@ -11,6 +14,7 @@ import {
   LockKeyhole,
   Menu,
   Network,
+  X,
   Sparkles,
   Zap,
 } from "lucide-react";
@@ -64,54 +68,63 @@ const providers = [
   "Together AI",
 ];
 
-function Logo() {
-  return (
-    <Link href="/" className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#159B68] text-white">
-        <BarChart3 size={20} strokeWidth={2.5} />
-      </span>
-      <span className="text-xl font-bold tracking-tight text-[#242A35]">
-        Optiq AI
-      </span>
-    </Link>
-  );
-}
-
 export default function Home() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   return (
     <main className="home-page min-h-screen overflow-hidden bg-white">
       {/* Navigation */}
       <header className="sticky top-0 z-50 border-b border-[#E8EAED]/80 bg-white/95 backdrop-blur-xl">
         <nav className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-5 sm:px-8">
-          <Logo />
+          <BrandLogo />
 
-          <div className="hidden items-center gap-9 md:flex">
-            <a href="#features" className="text-base font-medium text-slate-600 transition hover:text-[#1A73E8]">
+          <div className="hidden items-center gap-7 lg:flex">
+            <a href="#features" className="nav-link text-sm font-medium text-slate-600 transition hover:text-[#1A73E8]">
               Features
             </a>
-            <a href="#how-it-works" className="text-base font-medium text-slate-600 transition hover:text-[#1A73E8]">
+            <a href="#how-it-works" className="nav-link text-sm font-medium text-slate-600 transition hover:text-[#1A73E8]">
               How it works
             </a>
-            <a href="#providers" className="text-base font-medium text-slate-600 transition hover:text-[#1A73E8]">
+            <a href="#providers" className="nav-link text-sm font-medium text-slate-600 transition hover:text-[#1A73E8]">
               Providers
             </a>
-            <Link href="/privacy" className="text-base font-medium text-slate-600 transition hover:text-[#1A73E8]">
+            <Link href="/privacy" className="nav-link text-sm font-medium text-slate-600 transition hover:text-[#1A73E8]">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="text-base font-medium text-slate-600 transition hover:text-[#1A73E8]">
+            <Link href="/terms" className="nav-link text-sm font-medium text-slate-600 transition hover:text-[#1A73E8]">
               Terms &amp; Conditions
             </Link>
           </div>
 
-          <div className="flex items-center gap-3">
-            <a href="/analyze" className="inline-flex items-center gap-2 rounded-full bg-[#1A73E8] px-5 py-3 text-lg font-semibold text-white shadow-sm transition hover:bg-[#1765CC]">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <a href="/analyze" className="nav-cta inline-flex items-center gap-2 rounded-full bg-[#1A73E8] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1765CC] sm:text-base">
               Get started <ArrowRight size={16} />
             </a>
-            <button aria-label="Open navigation" className="rounded-lg p-2 text-[#242A35] md:hidden">
-              <Menu size={22} />
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="nav-menu-toggle inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DADCE0] bg-white text-[#3C4043] transition hover:border-[#AECBFA] hover:bg-[#F8FBFF] lg:hidden"
+            >
+              <span className={mobileMenuOpen ? "nav-menu-icon is-open" : "nav-menu-icon"}>
+                {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+              </span>
             </button>
           </div>
         </nav>
+        {mobileMenuOpen && (
+          <div id="mobile-navigation" className="mobile-nav-panel border-t border-[#E8EAED] bg-white px-5 py-4 shadow-[0_16px_28px_rgba(60,64,67,0.10)] lg:hidden">
+            <nav aria-label="Mobile navigation" className="mx-auto flex max-w-[1240px] flex-col gap-1">
+              <a onClick={() => setMobileMenuOpen(false)} href="#features" className="mobile-nav-link">Features</a>
+              <a onClick={() => setMobileMenuOpen(false)} href="#how-it-works" className="mobile-nav-link">How it works</a>
+              <a onClick={() => setMobileMenuOpen(false)} href="#providers" className="mobile-nav-link">Providers</a>
+              <Link onClick={() => setMobileMenuOpen(false)} href="/privacy" className="mobile-nav-link">Privacy Policy</Link>
+              <Link onClick={() => setMobileMenuOpen(false)} href="/terms" className="mobile-nav-link">Terms &amp; Conditions</Link>
+            </nav>
+          </div>
+        )}
       </header>
 
       {/* Hero */}
