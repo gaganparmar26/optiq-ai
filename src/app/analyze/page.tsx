@@ -192,8 +192,8 @@ export default function AnalyzePage() {
       outputTokens: Number(item.outputTokens),
       task: item.task,
       quality: item.quality,
-      repeatedPrefix: Number(item.repeatedPrefix),
-      batchShare: Number(item.batchShare),
+      repeatedPrefix: Number(item.repeatedPrefix || 0),
+      batchShare: Number(item.batchShare || 0),
     }));
 
     const intent =
@@ -368,8 +368,6 @@ export default function AnalyzePage() {
         item.outputTokens === "" ||
         !item.task ||
         !item.quality ||
-        item.repeatedPrefix === "" ||
-        item.batchShare === ""
       ) {
         setAnalysisError(
           "Complete every workload field. For missing AI values, choose the correct value or enter 0 for percentages."
@@ -386,8 +384,8 @@ export default function AnalyzePage() {
         outputTokens: Number(item.outputTokens),
         task: item.task as CostWorkload["task"],
         quality: item.quality as CostWorkload["quality"],
-        repeatedPrefix: Number(item.repeatedPrefix),
-        batchShare: Number(item.batchShare),
+        repeatedPrefix: Number(item.repeatedPrefix || 0),
+        batchShare: Number(item.batchShare || 0),
       };
 
       const numericValues = [
@@ -547,302 +545,147 @@ export default function AnalyzePage() {
             )}
           </section>
 
-          <section className="workload-panel mt-8 rounded-3xl border border-[#E3EAF3] bg-[#F7F9FC] p-5 sm:p-8">
-            <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-              <div className="min-w-0">
-                <div className="flex items-center gap-3">
-                  <span className="workload-step-badge">02</span>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#1A73E8]">
-                      STEP 2 · WORKLOAD INPUT
-                    </p>
-                    <h2 className="mt-1 text-2xl font-semibold tracking-tight text-[#202A3A] sm:text-[28px]">
-                      Build your workload profile
-                    </h2>
-                  </div>
-                </div>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-[#687386]">
-                  Add the models your product uses, then describe how much traffic each one handles. Keep a separate entry for every model and task.
+
+          <section className="workload-panel mt-8 rounded-2xl border border-[#E4E9F0] bg-white p-5 sm:p-7">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#1A73E8]">STEP 2 OF 3</p>
+                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#202A3A]">Tell us about your AI usage</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#687386]">
+                  Add one model at a time. You only need your provider, model and average monthly usage to get started.
                 </p>
               </div>
-
-              <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
-                <div className="workload-count">
-                  <span className="workload-count-number">{workloads.length}</span>
-                  <span>{workloads.length === 1 ? "workload added" : "workloads added"}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={addWorkload}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#C8D7EB] bg-white px-4 py-2.5 text-sm font-semibold text-[#174EA6] transition hover:border-[#1A73E8] hover:bg-[#F1F6FE]"
-                >
-                  <Plus size={16} /> Add workload
+              <div className="flex items-center gap-3">
+                <span className="rounded-full bg-[#F1F5FA] px-3 py-2 text-xs font-semibold text-[#526176]">
+                  {workloads.length} {workloads.length === 1 ? "model" : "models"} added
+                </span>
+                <button type="button" onClick={addWorkload} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#D5E0EF] bg-white px-3.5 py-2 text-sm font-semibold text-[#174EA6] hover:bg-[#F4F8FF]">
+                  <Plus size={16} /> Add another
                 </button>
               </div>
             </div>
 
             <div className="mt-6 space-y-5">
               {workloads.map((workload, index) => (
-                <article
-                  key={workload.id}
-                  className="workload-card overflow-hidden rounded-2xl border border-[#E1E7F0] bg-white"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDF1F6] bg-white px-5 py-4 sm:px-6">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="workload-card-number">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="text-base font-semibold text-[#202A3A]">
-                          Workload {index + 1}
-                        </h3>
-                        <p className="mt-0.5 text-xs text-[#7A8494]">
-                          Model, usage and optimization settings
-                        </p>
-                      </div>
+                <article key={workload.id} className="workload-card overflow-hidden rounded-xl border border-[#E4E9F0] bg-white">
+                  <div className="flex items-center justify-between gap-3 border-b border-[#EEF1F5] bg-[#FAFBFD] px-4 py-3.5 sm:px-5">
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#263247]">Model {index + 1}</h3>
+                      <p className="mt-0.5 text-xs text-[#788497]">{workload.model || "Choose the model you currently use"}</p>
                     </div>
                     {workloads.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeWorkload(workload.id)}
-                        className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#F0D9D8] bg-white px-3 py-2 text-xs font-semibold text-[#A34F4B] transition hover:border-[#D99B98] hover:bg-[#FFF8F7]"
-                      >
+                      <button type="button" onClick={() => removeWorkload(workload.id)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-[#A34F4B] hover:bg-[#FFF4F3]">
                         <Trash2 size={14} /> Remove
                       </button>
                     )}
                   </div>
 
-                  <div className="space-y-7 px-5 py-6 sm:px-6 sm:py-7">
-                    <div className="workload-group">
-                      <div className="flex items-start gap-3">
-                        <span className="workload-section-number">01</span>
-                        <div>
-                          <h4 className="text-sm font-semibold text-[#263247]">Model selection</h4>
-                          <p className="mt-1 text-xs leading-5 text-[#7A8494]">
-                            Choose the provider and the model currently running in your product.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                  <div className="space-y-7 p-4 sm:p-5">
+                    <div>
+                      <h4 className="text-sm font-semibold text-[#263247]">1. Which AI service do you use?</h4>
+                      <p className="mt-1 text-xs leading-5 text-[#788497]">Choose the company you get your AI API from, then select the model shown in your account.</p>
+                      <div className="mt-4 grid gap-4 sm:grid-cols-2">
                         <label className={labelClass}>
-                          <span className="flex items-center justify-between gap-2">
-                            <span>Current provider</span>
-                            {inferredBadge(workload.id, "provider")}
-                          </span>
-                          <select
-                            className={fieldClass + " workload-control"}
-                            required
-                            value={workload.provider}
-                            onChange={(event) => {
-                              updateWorkload(workload.id, "provider", event.target.value);
-                              updateWorkload(workload.id, "model", "");
-                            }}
-                          >
-                            <option value="">Select a provider</option>
-                            {providers.map((provider) => (
-                              <option key={provider} value={provider}>
-                                {provider}
-                              </option>
-                            ))}
+                          <span className="flex items-center justify-between gap-2"><span>AI provider</span>{inferredBadge(workload.id, "provider")}</span>
+                          <select className={fieldClass + " workload-control"} required value={workload.provider} onChange={(event) => {
+                            updateWorkload(workload.id, "provider", event.target.value);
+                            updateWorkload(workload.id, "model", "");
+                          }}>
+                            <option value="">Choose a provider</option>
+                            {providers.map((provider) => <option key={provider} value={provider}>{provider}</option>)}
                           </select>
-                          <span className="workload-help">The company that provides the model API.</span>
+                          <span className="workload-help">For example, OpenAI, Anthropic or Google Gemini.</span>
                         </label>
 
                         <label className={labelClass}>
-                          <span className="flex items-center justify-between gap-2">
-                            <span>Current model</span>
-                            {inferredBadge(workload.id, "model")}
-                          </span>
-                          <select
-                            className={fieldClass + " workload-control"}
-                            required
-                            value={workload.model}
-                            onChange={(event) =>
-                              updateWorkload(workload.id, "model", event.target.value)
-                            }
-                          >
-                            <option value="">Select a model</option>
+                          <span className="flex items-center justify-between gap-2"><span>AI model</span>{inferredBadge(workload.id, "model")}</span>
+                          <select className={fieldClass + " workload-control"} required value={workload.model} onChange={(event) => updateWorkload(workload.id, "model", event.target.value)}>
+                            <option value="">Choose a model</option>
                             {(modelOptions[workload.provider] || []).map((model) => (
-                              <option key={model} value={model}>
-                                {model}{model.toLowerCase().includes("preview") || model === "qwen/qwen3.8-27b" ? " (Preview)" : ""}
-                              </option>
+                              <option key={model} value={model}>{model}{model.toLowerCase().includes("preview") || model === "qwen/qwen3.8-27b" ? " (Preview)" : ""}</option>
                             ))}
                           </select>
-                          <span className="workload-help">The exact model identifier used by your application.</span>
+                          <span className="workload-help">Choose the model you currently pay to use.</span>
                         </label>
                       </div>
                     </div>
 
-                    <div className="workload-group border-t border-[#EEF2F7] pt-7">
-                      <div className="flex items-start gap-3">
-                        <span className="workload-section-number">02</span>
-                        <div>
-                          <h4 className="text-sm font-semibold text-[#263247]">Monthly usage</h4>
-                          <p className="mt-1 text-xs leading-5 text-[#7A8494]">
-                            Use monthly averages. Token values are measured per request, not per month.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                    <div className="border-t border-[#EEF1F5] pt-6">
+                      <h4 className="text-sm font-semibold text-[#263247]">2. How much do you use it?</h4>
+                      <p className="mt-1 text-xs leading-5 text-[#788497]">Enter an average month. You can find these numbers in your AI provider usage dashboard.</p>
+                      <div className="mt-4 grid gap-4 sm:grid-cols-2">
                         <label className={labelClass}>
-                          <span className="flex items-center justify-between gap-2">
-                            <span>Requests per month</span>
-                            {inferredBadge(workload.id, "requests")}
-                          </span>
-                          <input
-                            className={fieldClass + " workload-control"}
-                            type="number"
-                            min="0"
-                            required
-                            placeholder="e.g. 100000"
-                            value={workload.requests}
-                            onChange={(event) =>
-                              updateWorkload(workload.id, "requests", event.target.value)
-                            }
-                          />
-                          <span className="workload-help">Total API calls made in a typical month.</span>
+                          <span className="flex items-center justify-between gap-2"><span>Requests each month</span>{inferredBadge(workload.id, "requests")}</span>
+                          <input className={fieldClass + " workload-control"} type="number" min="0" required placeholder="e.g. 100000" value={workload.requests} onChange={(event) => updateWorkload(workload.id, "requests", event.target.value)} />
+                          <span className="workload-help">How many times your app asks the AI for a response each month.</span>
                         </label>
 
                         <label className={labelClass}>
-                          <span className="flex items-center justify-between gap-2">
-                            <span>Average input tokens per request</span>
-                            {inferredBadge(workload.id, "inputTokens")}
-                          </span>
-                          <input
-                            className={fieldClass + " workload-control"}
-                            type="number"
-                            min="0"
-                            required
-                            placeholder="e.g. 1000"
-                            value={workload.inputTokens}
-                            onChange={(event) =>
-                              updateWorkload(workload.id, "inputTokens", event.target.value)
-                            }
-                          />
-                          <span className="workload-help">Tokens sent to the model in each request.</span>
+                          <span className="flex items-center justify-between gap-2"><span>Text sent to AI each time</span>{inferredBadge(workload.id, "inputTokens")}</span>
+                          <input className={fieldClass + " workload-control"} type="number" min="0" required placeholder="e.g. 1000" value={workload.inputTokens} onChange={(event) => updateWorkload(workload.id, "inputTokens", event.target.value)} />
+                          <span className="workload-help">Average input tokens: your instructions and user message in one request.</span>
                         </label>
 
                         <label className={labelClass}>
-                          <span className="flex items-center justify-between gap-2">
-                            <span>Average output tokens per request</span>
-                            {inferredBadge(workload.id, "outputTokens")}
-                          </span>
-                          <input
-                            className={fieldClass + " workload-control"}
-                            type="number"
-                            min="0"
-                            required
-                            placeholder="e.g. 500"
-                            value={workload.outputTokens}
-                            onChange={(event) =>
-                              updateWorkload(workload.id, "outputTokens", event.target.value)
-                            }
-                          />
-                          <span className="workload-help">Tokens generated by the model in each response.</span>
+                          <span className="flex items-center justify-between gap-2"><span>AI response each time</span>{inferredBadge(workload.id, "outputTokens")}</span>
+                          <input className={fieldClass + " workload-control"} type="number" min="0" required placeholder="e.g. 500" value={workload.outputTokens} onChange={(event) => updateWorkload(workload.id, "outputTokens", event.target.value)} />
+                          <span className="workload-help">Average output tokens: the answer generated by AI for one request.</span>
                         </label>
                       </div>
+                      <p className="mt-4 rounded-lg bg-[#F5F8FC] px-3.5 py-3 text-xs leading-5 text-[#5E6B7D]">
+                        <strong className="font-semibold text-[#34445B]">Example:</strong> For 100,000 monthly requests, enter 100000. If each request sends about 1,000 tokens and gets 500 back, enter 1000 and 500.
+                      </p>
                     </div>
 
-                    <div className="workload-group border-t border-[#EEF2F7] pt-7">
-                      <div className="flex items-start gap-3">
-                        <span className="workload-section-number">03</span>
-                        <div>
-                          <h4 className="text-sm font-semibold text-[#263247]">Optimization preferences</h4>
-                          <p className="mt-1 text-xs leading-5 text-[#7A8494]">
-                            Set the quality your task needs and the share of traffic that can use cost saving options.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                    <div className="border-t border-[#EEF1F5] pt-6">
+                      <h4 className="text-sm font-semibold text-[#263247]">3. What does this AI model do?</h4>
+                      <p className="mt-1 text-xs leading-5 text-[#788497]">Choose the closest match. This helps us compare models suited to similar work.</p>
+                      <div className="mt-4 grid gap-4 sm:grid-cols-2">
                         <label className={labelClass}>
-                          <span className="flex items-center justify-between gap-2">
-                            <span>Task type</span>
-                            {inferredBadge(workload.id, "task")}
-                          </span>
-                          <select
-                            className={fieldClass + " workload-control"}
-                            required
-                            value={workload.task}
-                            onChange={(event) =>
-                              updateWorkload(workload.id, "task", event.target.value)
-                            }
-                          >
-                            <option value="">Select task type</option>
-                            <option value="chat">Chat</option>
-                            <option value="classification">Classification / extraction</option>
-                            <option value="summarisation">Summarisation</option>
-                            <option value="code">Code generation</option>
-                            <option value="rag">RAG / Q&amp;A</option>
-                            <option value="agentic">Agentic / multi-step</option>
+                          <span className="flex items-center justify-between gap-2"><span>Main use</span>{inferredBadge(workload.id, "task")}</span>
+                          <select className={fieldClass + " workload-control"} required value={workload.task} onChange={(event) => updateWorkload(workload.id, "task", event.target.value)}>
+                            <option value="">Choose what the AI does</option>
+                            <option value="chat">Chat or customer support</option>
+                            <option value="classification">Sort or categorize information</option>
+                            <option value="summarisation">Summarize text or documents</option>
+                            <option value="code">Write or explain code</option>
+                            <option value="rag">Answer questions using my documents</option>
+                            <option value="agentic">Complete tasks using tools or multiple steps</option>
                           </select>
-                          <span className="workload-help">The main job this model performs.</span>
                         </label>
 
                         <label className={labelClass}>
-                          <span className="flex items-center justify-between gap-2">
-                            <span>Quality requirement</span>
-                            {inferredBadge(workload.id, "quality")}
-                          </span>
-                          <select
-                            className={fieldClass + " workload-control"}
-                            required
-                            value={workload.quality}
-                            onChange={(event) =>
-                              updateWorkload(workload.id, "quality", event.target.value)
-                            }
-                          >
-                            <option value="">Select quality requirement</option>
-                            <option value="frontier">Must stay frontier</option>
-                            <option value="good_enough">Good enough is fine</option>
-                            <option value="cheapest">Cheapest that works</option>
+                          <span className="flex items-center justify-between gap-2"><span>How important is answer quality?</span>{inferredBadge(workload.id, "quality")}</span>
+                          <select className={fieldClass + " workload-control"} required value={workload.quality} onChange={(event) => updateWorkload(workload.id, "quality", event.target.value)}>
+                            <option value="">Choose your preference</option>
+                            <option value="frontier">Best quality is essential</option>
+                            <option value="good_enough">Balance cost and quality (recommended)</option>
+                            <option value="cheapest">Lowest cost is the priority</option>
                           </select>
-                          <span className="workload-help">How much capability this task requires.</span>
-                        </label>
-
-                        <label className={labelClass}>
-                          <span className="flex items-center justify-between gap-2">
-                            <span>Repeated input prefix (%)</span>
-                            {inferredBadge(workload.id, "repeatedPrefix")}
-                          </span>
-                          <input
-                            className={fieldClass + " workload-control"}
-                            type="number"
-                            min="0"
-                            max="100"
-                            required
-                            placeholder="e.g. 40"
-                            value={workload.repeatedPrefix}
-                            onChange={(event) =>
-                              updateWorkload(workload.id, "repeatedPrefix", event.target.value)
-                            }
-                          />
-                          <span className="workload-help">Input share reused across requests. Enter 0 if there is no repeated prefix.</span>
-                        </label>
-
-                        <label className={labelClass}>
-                          <span className="flex items-center justify-between gap-2">
-                            <span>Batch eligible requests (%)</span>
-                            {inferredBadge(workload.id, "batchShare")}
-                          </span>
-                          <input
-                            className={fieldClass + " workload-control"}
-                            type="number"
-                            min="0"
-                            max="100"
-                            required
-                            placeholder="e.g. 25"
-                            value={workload.batchShare}
-                            onChange={(event) =>
-                              updateWorkload(workload.id, "batchShare", event.target.value)
-                            }
-                          />
-                          <span className="workload-help">Requests that can wait up to 24 hours. Enter 0 for real time traffic.</span>
+                          <span className="workload-help">This guides which lower cost models we compare.</span>
                         </label>
                       </div>
                     </div>
+
+                    <details className="workload-advanced border-t border-[#EEF1F5] pt-5">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg border border-[#E3EAF3] bg-[#FAFBFD] px-4 py-3.5 text-sm font-semibold text-[#34445B]">
+                        <span>More savings details <span className="mt-1 block text-xs font-normal text-[#788497]">Optional. Skip this if you are not sure.</span></span>
+                        <span className="workload-advanced-icon" aria-hidden="true">+</span>
+                      </summary>
+                      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                        <label className={labelClass}>
+                          <span className="flex items-center justify-between gap-2"><span>How much of your input text repeats? (%)</span>{inferredBadge(workload.id, "repeatedPrefix")}</span>
+                          <input className={fieldClass + " workload-control"} type="number" min="0" max="100" placeholder="0 if unsure" value={workload.repeatedPrefix} onChange={(event) => updateWorkload(workload.id, "repeatedPrefix", event.target.value)} />
+                          <span className="workload-help">For example, the same instructions sent with every request. Enter 0 if you do not know.</span>
+                        </label>
+
+                        <label className={labelClass}>
+                          <span className="flex items-center justify-between gap-2"><span>How many requests can wait? (%)</span>{inferredBadge(workload.id, "batchShare")}</span>
+                          <input className={fieldClass + " workload-control"} type="number" min="0" max="100" placeholder="0 if unsure" value={workload.batchShare} onChange={(event) => updateWorkload(workload.id, "batchShare", event.target.value)} />
+                          <span className="workload-help">Some tasks can finish later instead of instantly. Enter 0 for live chat or when unsure.</span>
+                        </label>
+                      </div>
+                    </details>
                   </div>
                 </article>
               ))}
