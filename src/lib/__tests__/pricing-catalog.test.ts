@@ -70,6 +70,7 @@ describe("Pricing catalog", () => {
     expect(pricing?.outputPerMillion).toBe(7.5);
     expect(pricing?.batchMultiplier).toBe(0.5);
     expect(pricing?.qualityTiers).toEqual({});
+    expect(pricing?.deprecated).toBe(true);
   });
 
   it("supports the older Mistral Small model name", () => {
