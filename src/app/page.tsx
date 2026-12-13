@@ -328,7 +328,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t border-[#DADCE0] bg-white px-5 py-10 sm:px-8">
         <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-between gap-6 sm:flex-row">
-          <Logo />
+          <BrandLogo />
           <p className="text-center text-base text-[#6F7278]">
             © 2026 Optiq AI. Built for smarter AI spending.
           </p>
