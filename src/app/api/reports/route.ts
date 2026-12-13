@@ -107,8 +107,13 @@ async function sendReportEmail(
 
 export async function POST(request: Request) {
   if (!isServerSecurityConfigured()) {
+    const missing: string[] = [];
+    if (!process.env.DATABASE_URL?.trim()) missing.push("DATABASE_URL");
+    if ((process.env.RATE_LIMIT_HASH_SECRET?.trim().length ?? 0) < 32) {
+      missing.push("RATE_LIMIT_HASH_SECRET (at least 32 characters)");
+    }
     return NextResponse.json(
-      { error: "Report storage is not configured. Please try again later." },
+      { error: "Report storage cannot start. Configure: " + missing.join(", ") + "." },
       { status: 503 }
     );
   }
@@ -152,9 +157,14 @@ export async function POST(request: Request) {
   try {
     ipHash = hashRequestIp(request);
     appBaseUrl = getApplicationBaseUrl(request);
-  } catch {
+  } catch (error) {
+    const configurationError =
+      error instanceof Error && error.message.includes("APP_BASE_URL")
+        ? error.message
+        : "Report security configuration is invalid. Check RATE_LIMIT_HASH_SECRET and APP_BASE_URL.";
+    console.error("Report configuration check failed:", configurationError);
     return NextResponse.json(
-      { error: "Report security settings are incomplete." },
+      { error: configurationError },
       { status: 503 }
     );
   }
