@@ -489,7 +489,7 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
     sourceUrl: "https://docs.mistral.ai/models/model-cards/ministral-3-14b-25-12",
-    checkedAt: CHECKED_AT,
+    checkedAt: "2026-12-13",
     pricingNotes:
       "Ministral 3 14B official model card lists $0.20 input / $0.20 output. Cached input is $0.02 per MTok in the current Mistral pricing table. As no separate cache write rate is listed, first writes are modeled at the standard input rate; the 10% write frequency is an explicit conservative assumption.",
   },
@@ -504,7 +504,7 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
     sourceUrl: "https://docs.mistral.ai/models/model-cards/ministral-3-8b-25-12",
-    checkedAt: CHECKED_AT,
+    checkedAt: "2026-12-13",
     pricingNotes:
       "Ministral 3 8B official model card lists $0.15 input / $0.15 output. Cached input is $0.015 per MTok in the current Mistral pricing table. As no separate cache write rate is listed, first writes are modeled at the standard input rate; the 10% write frequency is an explicit conservative assumption.",
   },
@@ -519,7 +519,7 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
     cacheWriteFrequency: ASSUMED_CACHE_WRITE_FREQUENCY,
     batchMultiplier: 0.5,
     sourceUrl: "https://docs.mistral.ai/models/model-cards/ministral-3-3b-25-12",
-    checkedAt: CHECKED_AT,
+    checkedAt: "2026-12-13",
     pricingNotes:
       "Ministral 3 3B official model card lists $0.10 input / $0.10 output. Cached input is $0.01 per MTok in the current Mistral pricing table. As no separate cache write rate is listed, first writes are modeled at the standard input rate; the 10% write frequency is an explicit conservative assumption.",
   },
