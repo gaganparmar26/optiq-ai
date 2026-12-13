@@ -92,17 +92,25 @@ describe("Pricing catalog", () => {
     const model14b = getModelPricing("Mistral", "ministral-14b-2512");
 
     expect(model3b?.inputPerMillion).toBe(0.1);
+    expect(model3b?.cachedInputPerMillion).toBe(0.01);
+    expect(model3b?.cacheWritePerMillion).toBe(0.1);
     expect(model8b?.inputPerMillion).toBe(0.15);
+    expect(model8b?.cachedInputPerMillion).toBe(0.015);
+    expect(model8b?.cacheWritePerMillion).toBe(0.15);
     expect(model14b?.inputPerMillion).toBe(0.2);
+    expect(model14b?.cachedInputPerMillion).toBe(0.02);
+    expect(model14b?.cacheWritePerMillion).toBe(0.2);
   });
 
   it("uses current Gemini 3.6 Flash standard and batch prices", () => {
     const pricing = getModelPricing("Google", "gemini-3.6-flash");
 
-    expect(pricing?.inputPerMillion).toBe(1.5);
-    expect(pricing?.outputPerMillion).toBe(7.5);
+    expect(pricing?.inputPerMillion).toBe(0.75);
+    expect(pricing?.outputPerMillion).toBe(3.75);
     expect(pricing?.batchMultiplier).toBe(0.5);
     expect(pricing?.cachedInputPerMillion).toBeUndefined();
+    expect(pricing?.checkedAt).toBe("2026-12-13");
+    expect(pricing?.priceValidThrough).toBe("2026-12-31");
   });
 
   it("uses current Gemini 3.5 Flash standard and batch prices", () => {
@@ -169,7 +177,7 @@ describe("Pricing catalog", () => {
 
     for (const entry of allModels) {
       expect(entry.sourceUrl).toMatch(/^https:\/\//);
-      expect(entry.checkedAt).toBe("2026-12-12");
+      expect(entry.checkedAt).toMatch(/^2026-12-1[23]$/);
       expect(Number.isFinite(entry.inputPerMillion)).toBe(true);
       expect(Number.isFinite(entry.outputPerMillion)).toBe(true);
       expect(entry.inputPerMillion).toBeGreaterThanOrEqual(0);
