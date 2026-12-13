@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BarChart3, Plus, Trash2 } from "lucide-react";
+import BrandLogo from "@/components/brand-logo";
+import { ArrowRight, Plus, Trash2 } from "lucide-react";
 import {
   calculateCatalogWorkloadCost,
   type CostWorkload,
@@ -438,14 +439,7 @@ export default function AnalyzePage() {
     <main className="analyze-shell min-h-screen bg-[#F7F9FC]">
       <header className="sticky top-0 z-50 border-b border-[#E8EAED] bg-white/90 px-4 backdrop-blur-xl sm:px-8">
         <nav className="mx-auto flex h-16 max-w-[1100px] items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#159B68] text-white">
-              <BarChart3 size={20} strokeWidth={2.5} />
-            </span>
-            <span className="text-xl font-bold tracking-tight text-[#242A35]">
-              Optiq AI
-            </span>
-          </Link>
+          <BrandLogo />
           <Link
             href="/"
             className="rounded-full border border-[#DADCE0] px-5 py-2.5 text-base font-semibold text-[#202124] transition hover:border-[#1A73E8] hover:text-[#1A73E8]"
