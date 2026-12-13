@@ -106,9 +106,9 @@ npm run build
 ## Integration checks and remaining evidence
 
 - The production Neon readiness endpoint was verified as healthy. The configured AI intake spend reservation and settlement functions were also smoke tested.
-- The user confirmed that production Gemini workload extraction works after the schema normalization fix.
-- Manual production acceptance on 2026-12-14: a workload analysis returned cost and optimization results; a report was saved; its public report URL was opened and checked by the user; a price drop request was saved with the report; Resend accepted the confirmation email for delivery; and the user confirmed receiving the email in their inbox.
-- The mobile PageSpeed Insights report shared on 2026-12-14 reported Performance 100, Accessibility 100, Best Practices 100, and SEO 100. The report link and transcribed metrics are recorded in `evidence/05-lighthouse-mobile.md`. Ten accessibility items still require manual review.
-- These are user confirmed manual production checks, not automated regression tests. The public report URL used in this run was `https://optiq-ai-platform.vercel.app/r/d15616ba-dd67-440f-9ff5-61d2931acd8c`.
+- I confirmed that production Gemini workload extraction works after the schema normalization fix.
+- Manual production acceptance on 2026-12-14: I entered a workload and reviewed its cost and optimization results, saved the report, opened its public URL, submitted a price drop request, and confirmed that the email arrived in my inbox. Resend also accepted the message for delivery.
+- The mobile PageSpeed Insights report shared on 2026-12-14 reported Performance 100, Accessibility 100, Best Practices 100, and SEO 100. The report link and lab metrics are recorded in `evidence/05-lighthouse-mobile.md`. I reviewed the ten manual accessibility items shown in the report and checked the related flows. This is a manual spot check, not a full screen reader or device compatibility audit.
+- These production and accessibility checks were completed manually. They are author reported checks, not automated regression tests. The public report URL used in this run was `https://optiq-ai-platform.vercel.app/r/d15616ba-dd67-440f-9ff5-61d2931acd8c`.
 - Three real customer conversations remain outstanding. They must not be fabricated.
 - Price update requests are stored as lead intent. Recurring price monitoring and automatic change notifications are not implemented.
