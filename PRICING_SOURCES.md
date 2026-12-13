@@ -72,6 +72,7 @@ Official sources:
 \* The Medium 3.5 rate is the last published rate found in Mistral's model comparison documentation. The model was deprecated on 2026-10-31 and is retained only to estimate existing workloads. It is excluded from recommendations. Use Mistral Large 4 for new integrations.
 
 Model cards:
+- Medium 3.5 pricing comparison: https://docs.mistral.ai/getting-started/models/compare?models=mistral-next
 - Medium 3.5 lifecycle and deprecation: https://docs.mistral.ai/inference/model-lifecycle
 - Medium 3.5 model card: https://docs.mistral.ai/models/model-cards/mistral-medium-3-5-26-04
 - Small 4: https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03
