@@ -67,7 +67,7 @@ const providers = [
 function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#159B68] text-white">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1A73E8] text-white">
         <BarChart3 size={20} strokeWidth={2.5} />
       </span>
       <span className="text-xl font-bold tracking-tight text-[#242A35]">
@@ -81,24 +81,30 @@ export default function Home() {
   return (
     <main className="min-h-screen overflow-hidden">
       {/* Navigation */}
-      <header className="sticky top-0 z-50 border-b border-[#E6E1D9]/80 bg-[#F7F8FA]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-[#E6E1D9]/80 bg-white/95 backdrop-blur-xl">
         <nav className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-5 sm:px-8">
           <Logo />
 
           <div className="hidden items-center gap-9 md:flex">
-            <a href="#features" className="text-sm font-medium text-slate-600 transition hover:text-[#C17A50]">
+            <a href="#features" className="text-sm font-medium text-slate-600 transition hover:text-[#1A73E8]">
               Features
             </a>
-            <a href="#how-it-works" className="text-sm font-medium text-slate-600 transition hover:text-[#C17A50]">
+            <a href="#how-it-works" className="text-sm font-medium text-slate-600 transition hover:text-[#1A73E8]">
               How it works
             </a>
-            <a href="#providers" className="text-sm font-medium text-slate-600 transition hover:text-[#C17A50]">
+            <a href="#providers" className="text-sm font-medium text-slate-600 transition hover:text-[#1A73E8]">
               Providers
             </a>
+            <Link href="/privacy" className="text-sm font-medium text-slate-600 transition hover:text-[#1A73E8]">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="text-sm font-medium text-slate-600 transition hover:text-[#1A73E8]">
+              Terms &amp; Conditions
+            </Link>
           </div>
 
           <div className="flex items-center gap-3">
-            <a href="/analyze" className="inline-flex items-center gap-2 rounded-full bg-[#242A35] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#343B46]">
+            <a href="/analyze" className="inline-flex items-center gap-2 rounded-full bg-[#1A73E8] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1765CC]">
               Get started <ArrowRight size={16} />
             </a>
             <button aria-label="Open navigation" className="rounded-lg p-2 text-[#242A35] md:hidden">
@@ -113,7 +119,7 @@ export default function Home() {
         <div className="pointer-events-none absolute left-1/2 top-10 -z-10 h-[440px] w-[850px] -translate-x-1/2 rounded-full bg-stone-200/40 blur-[110px]" />
 
         <div className="mx-auto max-w-[900px] text-center">
-          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white/80 px-4 py-2 text-xs font-semibold tracking-wide text-[#C17A50] shadow-sm">
+          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#DADCE0] bg-white px-4 py-2 text-xs font-semibold tracking-wide text-[#1A73E8] shadow-sm">
             <Sparkles size={14} />
             INTELLIGENT AI COST OPTIMIZATION
             <ChevronRight size={14} />
@@ -122,7 +128,7 @@ export default function Home() {
           <h1 className="text-4xl font-semibold leading-[1.12] tracking-[-0.045em] text-[#242A35] sm:text-6xl lg:text-[76px]">
             Make your AI
             <br />
-            <span className="text-[#C17A50]">cost less.</span>
+            <span className="text-[#1A73E8]">cost less.</span>
             Do more.
           </h1>
 
@@ -132,7 +138,7 @@ export default function Home() {
           </p>
 
           <div id="analyze" className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <a href="/analyze" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#242A35] px-8 py-4 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(21,155,104,0.18)] transition hover:-translate-y-0.5 hover:bg-[#343B46] sm:w-auto">
+            <a href="/analyze" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1A73E8] px-8 py-4 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(26,115,232,0.20)] transition hover:-translate-y-0.5 hover:bg-[#1765CC] sm:w-auto">
               Analyze your AI costs <ArrowRight size={17} />
             </a>
             <a href="#features" className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#E1E7ED] bg-white px-8 py-4 text-sm font-semibold text-[#242A35] transition hover:border-orange-200 sm:w-auto">
@@ -150,7 +156,7 @@ export default function Home() {
           <div className="overflow-hidden rounded-2xl border border-[#E3E9EF] bg-white shadow-[0_25px_90px_rgba(23,37,84,0.09)]">
             <div className="flex items-center justify-between border-b border-[#EEF1F5] px-5 py-4 sm:px-7">
               <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#159B68]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#1A73E8]" />
                 <span className="text-sm font-semibold text-[#242A35]">Your AI cost overview</span>
               </div>
               <span className="rounded-full bg-stone-100 px-3 py-1.5 text-[10px] font-semibold text-stone-700">
@@ -159,19 +165,19 @@ export default function Home() {
             </div>
 
             <div className="grid gap-5 p-5 sm:grid-cols-3 sm:p-8">
-              <div className="rounded-xl border border-[#E6E1D9] bg-[#FAFBFC] p-5">
+              <div className="rounded-2xl border border-[#E8EAED] bg-white shadow-sm p-5">
                 <p className="text-xs font-medium text-slate-500">Current monthly spend</p>
                 <p className="mt-3 text-3xl font-semibold tracking-tight text-[#242A35]">$4,800</p>
                 <p className="mt-2 text-xs text-slate-400">Illustrative example</p>
               </div>
-              <div className="rounded-xl border border-stone-200 bg-stone-100/50 p-5">
+              <div className="rounded-2xl border border-[#D2E3FC] bg-[#F8FBFF] shadow-sm p-5">
                 <p className="text-xs font-medium text-stone-700">Optimized monthly spend</p>
                 <p className="mt-3 text-3xl font-semibold tracking-tight text-[#343B46]">$2,940</p>
                 <p className="mt-2 text-xs text-stone-700">Illustrative example</p>
               </div>
-              <div className="rounded-xl border border-[#E6E1D9] bg-[#FAFBFC] p-5">
+              <div className="rounded-2xl border border-[#E8EAED] bg-white shadow-sm p-5">
                 <p className="text-xs font-medium text-slate-500">Potential monthly savings</p>
-                <p className="mt-3 text-3xl font-semibold tracking-tight text-[#C17A50]">$1,860</p>
+                <p className="mt-3 text-3xl font-semibold tracking-tight text-[#1A73E8]">$1,860</p>
                 <p className="mt-2 text-xs text-slate-400">Illustrative example</p>
               </div>
             </div>
@@ -182,7 +188,7 @@ export default function Home() {
                   <p className="text-sm font-semibold text-[#242A35]">Optimization opportunities</p>
                   <p className="mt-1 text-xs text-slate-500">Example of the analysis we aim to provide</p>
                 </div>
-                <CircleDollarSign className="text-[#C17A50]" size={25} />
+                <CircleDollarSign className="text-[#1A73E8]" size={25} />
               </div>
               <div className="mt-6 space-y-4">
                 {[
@@ -193,10 +199,10 @@ export default function Home() {
                   <div key={item.name}>
                     <div className="mb-2 flex justify-between text-xs">
                       <span className="font-medium text-slate-600">{item.name}</span>
-                      <span className="font-semibold text-[#C17A50]">{item.value}</span>
+                      <span className="font-semibold text-[#1A73E8]">{item.value}</span>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-slate-200">
-                      <div className="h-full rounded-full bg-[#159B68]" style={{ width: item.width }} />
+                      <div className="h-full rounded-full bg-[#1A73E8]" style={{ width: item.width }} />
                     </div>
                   </div>
                 ))}
@@ -229,7 +235,7 @@ export default function Home() {
       <section id="features" className="px-5 py-24 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-[1100px]">
           <div className="max-w-[650px]">
-            <span className="text-xs font-bold tracking-[0.16em] text-[#C17A50]">WHAT YOU GET</span>
+            <span className="text-xs font-bold tracking-[0.16em] text-[#1A73E8]">WHAT YOU GET</span>
             <h2 className="mt-5 text-3xl font-semibold tracking-[-0.035em] text-[#242A35] sm:text-5xl">
               Everything you need to spend smarter on AI.
             </h2>
@@ -243,7 +249,7 @@ export default function Home() {
               const Icon = feature.icon;
               return (
                 <div key={feature.title} className="group">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-stone-200 bg-white text-[#C17A50] transition duration-300 group-hover:-translate-y-1 group-hover:bg-stone-100">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E8EAED] bg-white shadow-sm text-[#1A73E8] transition duration-300 group-hover:-translate-y-1 group-hover:bg-stone-100">
                     <Icon size={22} strokeWidth={1.8} />
                   </div>
                   <h3 className="mt-5 text-base font-semibold text-[#242A35]">
@@ -263,7 +269,7 @@ export default function Home() {
       <section id="how-it-works" className="bg-white px-5 py-24 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-[1100px]">
           <div className="text-center">
-            <span className="text-xs font-bold tracking-[0.16em] text-[#C17A50]">SIMPLE BY DESIGN</span>
+            <span className="text-xs font-bold tracking-[0.16em] text-[#1A73E8]">SIMPLE BY DESIGN</span>
             <h2 className="mt-5 text-3xl font-semibold tracking-[-0.035em] text-[#242A35] sm:text-5xl">
               From workload to savings.
             </h2>
@@ -279,7 +285,7 @@ export default function Home() {
               { n: "03", title: "Discover your savings", text: "See optimization opportunities and a clear breakdown of potential costs." },
             ].map((step) => (
               <div key={step.n} className="relative border-t border-[#E6E1D9] pt-7">
-                <span className="text-sm font-bold text-[#C17A50]">{step.n}</span>
+                <span className="text-sm font-bold text-[#1A73E8]">{step.n}</span>
                 <h3 className="mt-4 text-lg font-semibold text-[#242A35]">{step.title}</h3>
                 <p className="mt-3 text-sm leading-7 text-slate-500">{step.text}</p>
               </div>
@@ -290,7 +296,7 @@ export default function Home() {
 
       {/* CTA */}
       <section className="px-5 py-24 sm:px-8">
-        <div className="mx-auto max-w-[1100px] overflow-hidden rounded-3xl bg-[#172554] px-7 py-16 text-center sm:px-14 sm:py-20">
+        <div className="mx-auto max-w-[1100px] overflow-hidden rounded-3xl bg-[#174EA6] px-7 py-16 text-center sm:px-14 sm:py-20">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-orange-200">
             <Code2 size={24} />
           </div>
@@ -300,7 +306,7 @@ export default function Home() {
           <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-slate-300">
             Understand your costs, explore your options and make more informed decisions about your AI infrastructure.
           </p>
-          <a href="/analyze" className="mt-9 inline-flex items-center gap-2 rounded-full bg-[#242A35] px-8 py-4 text-sm font-semibold text-white transition hover:bg-[#343B46]">
+          <a href="/analyze" className="mt-9 inline-flex items-center gap-2 rounded-full bg-[#1A73E8] px-8 py-4 text-sm font-semibold text-white transition hover:bg-[#1765CC]">
             Start your free analysis <ArrowRight size={17} />
           </a>
         </div>
