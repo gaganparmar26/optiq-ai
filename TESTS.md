@@ -25,7 +25,7 @@ Covers OpenAI rates, Groq GPT OSS rates, Qwen Preview status, Google provider al
 
 These tests protect the dated price snapshot. They do not replace checking the provider pricing pages before a purchase or contract.
 
-## Recommendation engine — 6 tests
+## Recommendation engine — 7 tests
 
 File: `src/lib/__tests__/recommendation-engine.test.ts`
 
