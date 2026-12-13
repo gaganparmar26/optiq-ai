@@ -67,11 +67,11 @@ File: `src/lib/__tests__/report-storage.test.ts`
 
 Checks parameterized Neon persistence and handling of missing public report IDs.
 
-## Public report reads — 4 tests
+## Public report reads — 6 tests
 
 File: `src/lib/__tests__/public-reports.test.ts`
 
-Checks public report ID validation and safe public payload retrieval.
+Checks public report ID validation, safe public payload retrieval, and rejection of invalid or malformed public report requests.
 
 ## Report email — 4 tests
 
