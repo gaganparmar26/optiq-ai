@@ -111,7 +111,6 @@ export default function AnalyzePage() {
   const [leadLoading, setLeadLoading] = useState(false);
   const [leadError, setLeadError] = useState("");
   const [savedReportUrl, setSavedReportUrl] = useState("");
-  const [reportEmailSent, setReportEmailSent] = useState(false);
   const [reportEmailStatus, setReportEmailStatus] = useState<
     "accepted" | "not_configured" | "rejected" | "unavailable" | null
   >(null);
@@ -177,7 +176,6 @@ export default function AnalyzePage() {
     setLeadError("");
     setSavedReportUrl("");
     setReportEmailStatus(null);
-    setReportEmailSent(false);
 
     if (!leadEmail.trim()) {
       setLeadError("Enter your email address to save the report.");
@@ -235,7 +233,6 @@ export default function AnalyzePage() {
       }
 
       setSavedReportUrl(data.reportUrl);
-      setReportEmailSent(Boolean(data.emailSent));
       setReportEmailStatus(data.emailStatus || "unavailable");
     } catch (error) {
       setLeadError(
