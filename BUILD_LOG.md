@@ -52,6 +52,7 @@ Hours were not tracked reliably. No hours are invented in this log. Entries belo
 - Ran a manual production acceptance flow: submitted a workload and received cost analysis results, saved a report, opened its public report URL, saved a price drop request, and triggered the confirmation email.
 - The user confirmed that the confirmation email arrived in their inbox. Resend's UI also reported that it accepted the email for delivery.
 - Updated `TESTS.md` with the user confirmed production checks and the PageSpeed report details.
+- The user confirmed completing the remaining manual accessibility checks and reported that the tested interactions were working.
 
 **Learned:** A successful report save, public URL, and email delivery are separate checks. Resend acceptance alone does not guarantee inbox placement, so actual receipt was confirmed separately. A Lighthouse score of 100 does not remove the need for manual accessibility review.
 
