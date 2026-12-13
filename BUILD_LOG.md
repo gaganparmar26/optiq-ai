@@ -40,7 +40,7 @@ Hours were not tracked reliably. No hours are invented in this log. Entries belo
 
 **Stuck on:** Three genuine customer interviews, three real product screenshots, the demo video, Lighthouse measurement, a full production report/email acceptance test, and the remaining assignment window evidence are not complete. A recurring price monitoring job is not implemented.
 
-**Tomorrow:** Continue only with work completed on that date. Add another dated entry after checking the commit history and record accurate hours, shipped work, learning, blockers, and the next action.
+**Tomorrow:** Verify the production report and email flow, collect the mobile Lighthouse result, and record any remaining issues instead of treating a successful API response as proof that the full journey works.
 
 ## Day 3 — 2026-12-14
 
@@ -57,6 +57,8 @@ Hours were not tracked reliably. No hours are invented in this log. Entries belo
 - I confirmed that the confirmation email arrived in my inbox. Resend's UI also reported that it accepted the email for delivery.
 - Updated `TESTS.md` with the user confirmed production checks and the PageSpeed report details.
 - I reviewed the ten manual accessibility items shown in PageSpeed Insights and checked the related flows. The interactions I tested were working.
+- Compared `main` with `feat/neon-database-foundation` against their merge base. The feature branch's 14 unique commits changed documentation only; those versions are older than the production evidence and pricing corrections already on `main`, so no application code was merged from it.
+- Upgraded ESLint from the unsupported v9 line to v10.17.0, regenerated the lockfile on a clean GitHub Actions runner, and merged the change after the full CI workflow passed.
 
 **Learned:** A successful report save, public URL, and email delivery are separate checks. Resend acceptance alone does not guarantee inbox placement, so actual receipt was confirmed separately. A Lighthouse score of 100 does not remove the need for manual accessibility review.
 
