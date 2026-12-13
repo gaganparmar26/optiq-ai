@@ -147,9 +147,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   min-height: 44px;
   font-weight: 600;
 }
-.analyze-shell button.bg-\\[\\#1A73E8\\] {
-  background: #1A73E8;
-}
 .analyze-shell [role="alert"] {
   border-radius: 14px;
 }
