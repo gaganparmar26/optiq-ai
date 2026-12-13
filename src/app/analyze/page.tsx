@@ -114,6 +114,7 @@ export default function AnalyzePage() {
   const [reportEmailStatus, setReportEmailStatus] = useState<
     "accepted" | "not_configured" | "rejected" | "unavailable" | null
   >(null);
+  const [reportEmailMessage, setReportEmailMessage] = useState("");
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -176,6 +177,7 @@ export default function AnalyzePage() {
     setLeadError("");
     setSavedReportUrl("");
     setReportEmailStatus(null);
+    setReportEmailMessage("");
 
     if (!leadEmail.trim()) {
       setLeadError("Enter your email address to save the report.");
@@ -234,6 +236,7 @@ export default function AnalyzePage() {
 
       setSavedReportUrl(data.reportUrl);
       setReportEmailStatus(data.emailStatus || "unavailable");
+      setReportEmailMessage(data.emailMessage || "");
     } catch (error) {
       setLeadError(
         error instanceof Error ? error.message : "The report could not be saved."
@@ -1100,6 +1103,17 @@ export default function AnalyzePage() {
                                     ? "Resend rejected the email. Verify your API key and sending domain. Your report link is available below."
                                     : "The email provider could not be reached. Your report link is available below."}
                           </p>
+                          {reportEmailMessage && (
+                            <p
+                              role="status"
+                              aria-live="polite"
+                              className={reportEmailStatus === "accepted"
+                                ? "mt-2 text-sm text-[#287A4B]"
+                                : "mt-2 border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"}
+                            >
+                              {reportEmailMessage}
+                            </p>
+                          )}
                           {savings < 50 && reportEmailStatus === "accepted" && (
                             <p className="mt-2 text-sm text-[#5F6368]">
                               A confirmation message has also been sent to your email.
