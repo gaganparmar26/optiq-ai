@@ -117,13 +117,14 @@ describe("Pricing catalog", () => {
     expect(pricing?.priceValidThrough).toBe("2026-12-31");
   });
 
-  it("uses current Gemini 3.5 Flash standard and batch prices", () => {
+  it("keeps deprecated Gemini 3.5 Flash out of new recommendations", () => {
     const pricing = getModelPricing("Google", "gemini-3.5-flash");
 
     expect(pricing?.inputPerMillion).toBe(1.5);
     expect(pricing?.outputPerMillion).toBe(9);
-    expect(pricing?.batchMultiplier).toBe(0.5);
-    expect(pricing?.cachedInputPerMillion).toBeUndefined();
+    expect(pricing?.qualityTiers).toEqual({});
+    expect(pricing?.deprecated).toBe(true);
+    expect(pricing?.pricingNotes).toContain("automatically routed to Gemini 3.6 Flash");
   });
 
   it("does not list the superseded Gemini 3.8 Flash catalog entry", () => {
