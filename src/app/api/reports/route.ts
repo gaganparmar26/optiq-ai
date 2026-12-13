@@ -8,6 +8,7 @@ import {
 } from "@/lib/server-security";
 import { createReportAndLead } from "@/lib/report-storage";
 import { buildReportEmail } from "@/lib/report-email";
+import { buildResendRejectionMessage } from "@/lib/resend-error";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,17 +40,6 @@ type EmailResult = {
   status: EmailStatus;
   message: string;
 };
-
-function safeProviderMessage(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  const sanitized = value
-    .replace(/[\\r\\n\\t]+/g, " ")
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[email address]")
-    .replace(/[\\u0000-\\u001f\\u007f]/g, "")
-    .trim()
-    .slice(0, 320);
-  return sanitized || undefined;
-}
 
 async function sendReportEmail(
   email: string,
@@ -95,31 +85,32 @@ async function sendReportEmail(
   };
 
   if (!response.ok) {
-    // Preserve the actionable provider reason while masking any recipient email
-    // address that Resend may echo in its validation message.
-    const providerMessage =
-      safeProviderMessage(providerResult.message) ||
-      safeProviderMessage(providerResult.error);
     const providerName =
       typeof providerResult.name === "string" ? providerResult.name : undefined;
     const providerStatusCode =
       typeof providerResult.statusCode === "number"
         ? providerResult.statusCode
         : response.status;
+    const providerMessage =
+      typeof providerResult.message === "string"
+        ? providerResult.message
+        : providerResult.error;
+    const rejectionMessage = buildResendRejectionMessage(
+      response.status,
+      providerName,
+      providerMessage
+    );
 
+    // The helper masks recipient addresses and never logs the raw provider payload.
     console.error("Resend rejected report email:", {
       httpStatus: response.status,
       providerName,
       providerStatusCode,
-      providerMessage,
+      rejectionMessage,
     });
     return {
       status: "rejected",
-      message: [
-        `Resend rejected the email (HTTP ${response.status}${providerName ? ", " + providerName : ""}).`,
-        providerMessage || "Resend did not include a readable error message.",
-        "Check the sender domain and API key in the Resend dashboard.",
-      ].join(" "),
+      message: rejectionMessage,
     };
   }
 
