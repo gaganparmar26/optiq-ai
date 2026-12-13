@@ -100,6 +100,9 @@ describe("Pricing catalog", () => {
     expect(model14b?.inputPerMillion).toBe(0.2);
     expect(model14b?.cachedInputPerMillion).toBe(0.02);
     expect(model14b?.cacheWritePerMillion).toBe(0.2);
+    expect(model3b?.checkedAt).toBe("2026-12-13");
+    expect(model8b?.checkedAt).toBe("2026-12-13");
+    expect(model14b?.checkedAt).toBe("2026-12-13");
   });
 
   it("uses current Gemini 3.6 Flash standard and batch prices", () => {
