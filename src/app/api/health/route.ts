@@ -34,6 +34,12 @@ export async function GET() {
   };
 
   let databaseConnected = false;
+  const databaseFunctions = {
+    reserveAiIntake: false,
+    settleAiIntake: false,
+    checkIpRateLimit: false,
+    createReportAndLead: false,
+  };
 
   if (environment.databaseConfigured) {
     try {
@@ -42,6 +48,25 @@ export async function GET() {
         connected: number;
       }>;
       databaseConnected = rows[0]?.connected === 1;
+
+      if (databaseConnected) {
+        const routines = (await sql`
+          select routine_name
+          from information_schema.routines
+          where specific_schema = 'public'
+            and routine_name in (
+              'optiq_reserve_ai_intake',
+              'optiq_settle_ai_intake',
+              'optiq_check_ip_rate_limit',
+              'optiq_create_report_and_lead'
+            )
+        `) as Array<{ routine_name: string }>;
+        const available = new Set(routines.map((routine) => routine.routine_name));
+        databaseFunctions.reserveAiIntake = available.has("optiq_reserve_ai_intake");
+        databaseFunctions.settleAiIntake = available.has("optiq_settle_ai_intake");
+        databaseFunctions.checkIpRateLimit = available.has("optiq_check_ip_rate_limit");
+        databaseFunctions.createReportAndLead = available.has("optiq_create_report_and_lead");
+      }
     } catch (error) {
       console.error(
         "Optiq AI readiness database check failed:",
@@ -50,17 +75,27 @@ export async function GET() {
     }
   }
 
+  const aiDatabaseReady =
+    databaseFunctions.reserveAiIntake && databaseFunctions.settleAiIntake;
+  const reportDatabaseReady =
+    databaseFunctions.checkIpRateLimit && databaseFunctions.createReportAndLead;
+
   const services = {
     database: databaseConnected,
     aiIntake:
       databaseConnected &&
+      aiDatabaseReady &&
       environment.rateLimitSecretConfigured &&
       environment.geminiConfigured,
-    reportStorage: databaseConnected && environment.rateLimitSecretConfigured,
+    reportStorage:
+      databaseConnected &&
+      reportDatabaseReady &&
+      environment.rateLimitSecretConfigured,
     reportEmail:
       environment.resendApiKeyConfigured && environment.emailFromConfigured,
     reportCreation:
       databaseConnected &&
+      reportDatabaseReady &&
       environment.rateLimitSecretConfigured &&
       environment.appBaseUrlValid,
   };
@@ -75,6 +110,7 @@ export async function GET() {
     {
       ok: ready,
       services,
+      databaseFunctions,
       configuration: {
         databaseUrlConfigured: environment.databaseConfigured,
         rateLimitSecretConfigured: environment.rateLimitSecretConfigured,
