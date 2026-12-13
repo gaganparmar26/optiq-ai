@@ -7,7 +7,7 @@ npm ci
 npm run test
 ```
 
-The current suite contains **76 automated tests across 12 test files**.
+The current suite contains **78 automated tests across 12 test files**.
 
 ## Cost engine — 16 tests
 
