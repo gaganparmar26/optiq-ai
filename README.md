@@ -27,7 +27,7 @@ The following screenshots were captured from the deployed Optiq AI application. 
 
 ## Product demo
 
-Demo video: Pending upload.
+Demo video: [Watch the Optiq AI product demo](https://docs.google.com/videos/d/172ol8PqrUQNWoabf0s4cOtRcqdiY227kwG27-7WqapM/play?usp=sharing).
 
 ## Product flow
 
