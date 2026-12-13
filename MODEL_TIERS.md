@@ -12,20 +12,20 @@ The analyzer uses the tiers to find up to three lower cost alternatives that mee
 |---|---|---|---|
 | OpenAI | GPT 6.3 Astra | GPT 6.2 Sol; GPT 6.1 Terra | GPT 6 Luna |
 | Anthropic | Claude Fable 5.2; Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
-| Google Gemini | Gemini 3.6 Flash | Gemini 3.5 Flash | Gemini 3.5 Flash-Lite; Gemini 3.1 Flash-Lite |
+| Google Gemini | Gemini 3.6 Flash | Not assigned | Gemini 3.5 Flash-Lite; Gemini 3.1 Flash-Lite |
 | Mistral | Mistral Large 4 | Mistral Small 4; Ministral 3 14B | Ministral 3 8B; Ministral 3 3B |
 | DeepSeek | DeepSeek V4 Pro | DeepSeek V4.1 Flash | No third current first party API model is listed |
 | Groq | GPT OSS 120B | Not assigned | GPT OSS 20B |
 | Together AI | DeepSeek V4.1 Flash 1017 | MiniMax M3.1 Flash | GLM 5.3 Flash |
 
-Google Gemini 3.1 Pro and Groq Qwen 3.8 are listed for visibility but are Preview models and have no quality tier in the executable catalog. The recommender excludes them. Mistral Medium 3.5 was deprecated on 2026-10-31; it remains in the price catalog only to read existing workload estimates, is hidden from new workload choices, and has no recommendation tier. Mistral Large 4 is the current replacement for new integrations. DeepSeek's current API model list exposes two current model IDs, so the catalog does not invent a third first party model simply to fill a tier. Together AI is included separately because its hosted prices and service are different from DeepSeek's first party API.
+Google Gemini 3.1 Pro and Groq Qwen 3.8 are listed for visibility but are Preview models and have no quality tier in the executable catalog. The recommender excludes them. Mistral Medium 3.5 was deprecated on 2026-10-31; it remains in the price catalog only to read existing workload estimates, is hidden from new workload choices, and has no recommendation tier. Mistral Large 4 is the current replacement for new integrations. Gemini 3.5 Flash was deprecated on 2026-10-08 and Google routes requests using that identifier to Gemini 3.6 Flash. It is retained only as a historical catalog entry and is excluded from new choices and recommendations. DeepSeek's current API model list exposes two current model IDs, so the catalog does not invent a third first party model simply to fill a tier. Together AI is included separately because its hosted prices and service are different from DeepSeek's first party API.
 
 ## Task placements
 
 ### Chat
 
 - **Frontier:** GPT 6.3 Astra, Claude Fable 5.2, Claude Opus 5.5, Gemini 3.6 Flash, Mistral Large 4.
-- **Balanced:** GPT 6.2 Sol, GPT 6.1 Terra, Claude Sonnet 5.5, Gemini 3.5 Flash, DeepSeek V4.1 Flash, DeepSeek V4 Pro, Groq GPT OSS 120B, Together AI DeepSeek V4.1 Flash and MiniMax M3.1 Flash.
+- **Balanced:** GPT 6.2 Sol, GPT 6.1 Terra, Claude Sonnet 5.5, DeepSeek V4.1 Flash, DeepSeek V4 Pro, Groq GPT OSS 120B, Together AI DeepSeek V4.1 Flash and MiniMax M3.1 Flash.
 - **Economical:** GPT 6 Luna, Claude Haiku 5.5, Gemini 3.5 Flash-Lite and 3.1 Flash-Lite, Ministral 3 8B, Groq GPT OSS 20B, Together AI GLM 5.3 Flash.
 
 The vendor descriptions position Astra and the higher Claude models for demanding work, while Luna and Haiku target frequent or latency-sensitive requests. Gemini 3.6 is described as its most intelligent Flash model. The smaller Flash-Lite and OSS models are treated as economical candidates, not interchangeable replacements.
@@ -33,7 +33,7 @@ The vendor descriptions position Astra and the higher Claude models for demandin
 ### Classification and extraction
 
 - **Frontier:** GPT 6.3 Astra, Claude Opus 5.5.
-- **Balanced:** GPT 6.2 Sol, GPT 6.1 Terra, Claude Sonnet 5.5, Gemini 3.6 Flash, Gemini 3.5 Flash, Mistral Large 4, Mistral Small 4, DeepSeek V4.1 Flash, Groq GPT OSS 120B.
+- **Balanced:** GPT 6.2 Sol, GPT 6.1 Terra, Claude Sonnet 5.5, Gemini 3.6 Flash, Mistral Large 4, Mistral Small 4, DeepSeek V4.1 Flash, Groq GPT OSS 120B.
 - **Economical:** GPT 6 Luna, Claude Haiku 5.5, Gemini 3.5 Flash-Lite and 3.1 Flash-Lite, Ministral 3 3B, Groq GPT OSS 20B, Together AI GLM 5.3 Flash.
 
 Anthropic explicitly positions Haiku for classification, extraction, and routing. Google positions Flash-Lite for simple data processing. The other placements are cost and capability judgements that still need task-specific accuracy checks.
@@ -41,7 +41,7 @@ Anthropic explicitly positions Haiku for classification, extraction, and routing
 ### Summarisation
 
 - **Frontier:** GPT 6.3 Astra, Claude Fable 5.2, Claude Opus 5.5, Gemini 3.6 Flash, Mistral Large 4.
-- **Balanced:** GPT 6.2 Sol, Claude Sonnet 5.5, Gemini 3.5 Flash, DeepSeek V4.1 Flash, DeepSeek V4 Pro.
+- **Balanced:** GPT 6.2 Sol, Claude Sonnet 5.5, DeepSeek V4.1 Flash, DeepSeek V4 Pro.
 - **Economical:** GPT 6 Luna, Claude Haiku 5.5, Gemini 3.5 Flash-Lite and 3.1 Flash-Lite, Ministral 3 8B, Groq GPT OSS 20B.
 
 Long documents, factuality requirements, and context size matter more than the model label alone. Small models should only be used on summaries where omissions and unsupported statements have been measured.
@@ -49,7 +49,7 @@ Long documents, factuality requirements, and context size matter more than the m
 ### Code generation
 
 - **Frontier:** GPT 6.3 Astra, Claude Fable 5.2, Claude Opus 5.5, Gemini 3.6 Flash, Mistral Large 4, DeepSeek V4 Pro.
-- **Balanced:** GPT 6.2 Sol, GPT 6.1 Terra, Claude Sonnet 5.5, Gemini 3.5 Flash, Mistral Small 4, DeepSeek V4.1 Flash, Groq GPT OSS 120B.
+- **Balanced:** GPT 6.2 Sol, GPT 6.1 Terra, Claude Sonnet 5.5, Mistral Small 4, DeepSeek V4.1 Flash, Groq GPT OSS 120B.
 - **Economical:** Groq GPT OSS 20B, Ministral 3 14B.
 
 OpenAI positions Astra for coding and complex professional work; Anthropic positions Fable for demanding reasoning and Opus for long-running coding; Mistral lists Large 4 as a current general purpose model for demanding work; DeepSeek positions V4 Pro for difficult reasoning and coding. A code model should be checked on the team's own repository tasks before a downgrade.
@@ -57,7 +57,7 @@ OpenAI positions Astra for coding and complex professional work; Anthropic posit
 ### Retrieval augmented Q&A
 
 - **Frontier:** GPT 6.3 Astra, Claude Fable 5.2, Claude Opus 5.5, Gemini 3.6 Flash, Mistral Large 4, DeepSeek V4 Pro.
-- **Balanced:** GPT 6.2 Sol, Claude Sonnet 5.5, Gemini 3.5 Flash, Mistral Small 4, DeepSeek V4.1 Flash, Together AI DeepSeek V4.1 Flash.
+- **Balanced:** GPT 6.2 Sol, Claude Sonnet 5.5, Mistral Small 4, DeepSeek V4.1 Flash, Together AI DeepSeek V4.1 Flash.
 - **Economical:** GPT 6 Luna, Claude Haiku 5.5, Gemini 3.5 Flash-Lite, Ministral 3 14B and 8B, Groq GPT OSS 20B.
 
 Retrieval quality also depends on chunking, embedding choice, citations, and context construction. These tiers are starting candidates, not a measured RAG benchmark.
@@ -79,6 +79,7 @@ A small model is not automatically routed into an agentic workflow. Tool selecti
 - Claude Haiku 5.5: https://platform.claude.com/docs/en/models/haiku-5-5/overview
 - Anthropic pricing and model choice: https://platform.claude.com/docs/en/about-claude/pricing and https://platform.claude.com/docs/en/about-claude/models/choosing-a-model
 - Gemini models and pricing: https://ai.google.dev/gemini-api/docs/pricing
+- Gemini API release notes and deprecations: https://ai.google.dev/gemini-api/docs/changelog
 - Mistral model catalogue: https://docs.mistral.ai/models
 - Mistral model selection guide: https://docs.mistral.ai/models/model-selection-guide
 - Mistral model lifecycle and deprecation policy: https://docs.mistral.ai/inference/model-lifecycle
