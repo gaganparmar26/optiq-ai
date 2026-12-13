@@ -28,7 +28,7 @@ Google Gemini 3.1 Pro and Groq Qwen 3.8 are listed for visibility but are Previe
 - **Balanced:** GPT 6.2 Sol, GPT 6.1 Terra, Claude Sonnet 5.5, DeepSeek V4.1 Flash, DeepSeek V4 Pro, Groq GPT OSS 120B, Together AI DeepSeek V4.1 Flash and MiniMax M3.1 Flash.
 - **Economical:** GPT 6 Luna, Claude Haiku 5.5, Gemini 3.5 Flash-Lite and 3.1 Flash-Lite, Ministral 3 8B, Groq GPT OSS 20B, Together AI GLM 5.3 Flash.
 
-The vendor descriptions position Astra and the higher Claude models for demanding work, while Luna and Haiku target frequent or latency-sensitive requests. Gemini 3.6 is described as its most intelligent Flash model. The smaller Flash-Lite and OSS models are treated as economical candidates, not interchangeable replacements.
+The vendor descriptions position Astra and the higher Claude models for demanding work, while Luna and Haiku target frequent or latency-sensitive requests. Google describes Gemini 3.6 Flash as a previous generation Flash model that balances speed and multimodal capability across everyday and general agentic tasks. Its Frontier placements are Optiq AI's qualitative judgement, not a benchmark claim. The smaller Flash-Lite and OSS models are treated as economical candidates, not interchangeable replacements.
 
 ### Classification and extraction
 
