@@ -449,7 +449,7 @@ export default function AnalyzePage() {
         </nav>
       </header>
 
-      <div className="px-4 py-10 sm:px-8 sm:py-12">
+      <div className="px-4 py-8 sm:px-8 sm:py-10">
         <div className="mx-auto max-w-[1040px]">
           <div className="mb-9 mt-3">
             <p className="inline-flex items-center rounded-full border border-[#D2E3FC] bg-white px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#174EA6]">
