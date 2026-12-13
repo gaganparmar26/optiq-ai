@@ -2,9 +2,9 @@
 
 ## Hero
 
-**Headline:** Make Every AI Token Count.
+**Headline:** Understand Your AI Spend, Find Better Models, and Save More.
 
-**Subheadline:** Understand your LLM spend and explore cost saving options using your real workload and transparent pricing assumptions.
+**Subheadline:** Compare real workloads against dated provider pricing, understand each optimization assumption, and identify practical ways to lower recurring API costs without unnecessarily reducing output quality.
 
 **Primary CTA:** Analyze Your AI Costs
 
