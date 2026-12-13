@@ -129,48 +129,48 @@ export default function Home() {
       </header>
 
       {/* Hero */}
-      <section className="relative px-5 pb-20 pt-20 sm:px-8 sm:pt-28">
+      <section className="relative px-5 pb-16 pt-16 sm:px-8 sm:pt-20">
 
         <div className="mx-auto max-w-[900px] text-center">
-          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#DADCE0] bg-white px-4 py-2 text-lg font-semibold tracking-wide text-[#1A73E8] ">
+          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#DADCE0] bg-white px-4 py-2 text-sm font-semibold tracking-wide text-[#1A73E8]">
             <Sparkles size={14} />
             INTELLIGENT AI COST OPTIMIZATION
             <ChevronRight size={14} />
           </div>
 
-          <h1 className="text-5xl font-semibold leading-[1.10] tracking-[-0.045em] text-[#242A35] sm:text-7xl lg:text-[88px]">
+          <h1 className="text-4xl font-semibold leading-[1.10] tracking-[-0.04em] text-[#242A35] sm:text-6xl lg:text-[72px]">
             Make your AI
             <br />
             <span className="text-[#1A73E8]">cost less.</span>
             Do more.
           </h1>
 
-          <p className="mx-auto mt-7 max-w-[650px] text-lg leading-8 text-slate-600 sm:text-xl">
+          <p className="mx-auto mt-6 max-w-[640px] text-base leading-7 text-slate-600 sm:text-lg">
             Find smarter models, uncover hidden savings and optimize your LLM
             spending without compromising the quality of your AI products.
           </p>
 
-          <div id="analyze" className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <a href="/analyze" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1A73E8] px-8 py-4 text-lg font-semibold text-white  transition hover:-translate-y-0.5 hover:bg-[#1765CC] sm:w-auto">
+          <div id="analyze" className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a href="/analyze" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1A73E8] px-7 py-3.5 text-base font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#1765CC] sm:w-auto">
               Analyze your AI costs <ArrowRight size={17} />
             </a>
-            <a href="#features" className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#DADCE0] bg-white px-8 py-4 text-lg font-semibold text-[#242A35] transition hover:border-orange-200 sm:w-auto">
+            <a href="#features" className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#DADCE0] bg-white px-7 py-3.5 text-base font-semibold text-[#242A35] transition hover:border-[#AECBFA] sm:w-auto">
               Explore features <ArrowUpRight size={16} />
             </a>
           </div>
 
-          <p className="mt-5 text-base text-[#6F7278]">
+          <p className="mt-4 text-sm text-[#6F7278]">
             Free to use · No account required · Results in seconds
           </p>
         </div>
 
         {/* Product preview */}
-        <div className="mx-auto mt-20 max-w-[1050px]">
+        <div className="mx-auto mt-16 max-w-[1050px]">
           <div className="overflow-hidden border-y border-[#DADCE0] bg-white">
             <div className="flex items-center justify-between border-b border-[#EEF1F5] px-5 py-4 sm:px-7">
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#1A73E8]" />
-                <span className="text-lg font-semibold text-[#242A35]">Your AI cost overview</span>
+                <span className="text-base font-semibold text-[#242A35]">Your AI cost overview</span>
               </div>
               <span className="rounded-full bg-stone-100 px-3 py-1.5 text-[10px] font-semibold text-stone-700">
                 PRODUCT PREVIEW
@@ -179,27 +179,27 @@ export default function Home() {
 
             <div className="grid gap-5 p-5 sm:grid-cols-3 sm:p-8">
               <div className="border-r border-[#DADCE0] bg-white p-5">
-                <p className="text-base font-medium text-[#5F6368]">Current monthly spend</p>
-                <p className="mt-3 text-4xl font-semibold tracking-tight text-[#242A35]">$4,800</p>
-                <p className="mt-2 text-base text-[#6F7278]">Illustrative example</p>
+                <p className="text-sm font-medium text-[#5F6368]">Current monthly spend</p>
+                <p className="mt-3 text-3xl font-semibold tracking-tight text-[#242A35]">$4,800</p>
+                <p className="mt-2 text-sm text-[#6F7278]">Illustrative example</p>
               </div>
               <div className="border-r border-[#DADCE0] bg-white p-5">
-                <p className="text-base font-medium text-stone-700">Optimized monthly spend</p>
-                <p className="mt-3 text-4xl font-semibold tracking-tight text-[#343B46]">$2,940</p>
+                <p className="text-sm font-medium text-stone-700">Optimized monthly spend</p>
+                <p className="mt-3 text-3xl font-semibold tracking-tight text-[#343B46]">$2,940</p>
                 <p className="mt-2 text-base text-stone-700">Illustrative example</p>
               </div>
               <div className="border-r border-[#DADCE0] bg-white p-5">
-                <p className="text-base font-medium text-[#5F6368]">Potential monthly savings</p>
-                <p className="mt-3 text-4xl font-semibold tracking-tight text-[#1A73E8]">$1,860</p>
-                <p className="mt-2 text-base text-[#6F7278]">Illustrative example</p>
+                <p className="text-sm font-medium text-[#5F6368]">Potential monthly savings</p>
+                <p className="mt-3 text-3xl font-semibold tracking-tight text-[#1A73E8]">$1,860</p>
+                <p className="mt-2 text-sm text-[#6F7278]">Illustrative example</p>
               </div>
             </div>
 
             <div className="mx-5 mb-6 border-t border-[#E8EAED] bg-white p-5 sm:mx-8 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-lg font-semibold text-[#242A35]">Optimization opportunities</p>
-                  <p className="mt-1 text-base text-[#5F6368]">Example of the analysis we aim to provide</p>
+                  <p className="text-base font-semibold text-[#242A35]">Optimization opportunities</p>
+                  <p className="mt-1 text-sm text-[#5F6368]">Example of the analysis we aim to provide</p>
                 </div>
                 <CircleDollarSign className="text-[#1A73E8]" size={25} />
               </div>
@@ -210,7 +210,7 @@ export default function Home() {
                   { name: "Batch processing", value: "18%", width: "36%" },
                 ].map((item) => (
                   <div key={item.name}>
-                    <div className="mb-2 flex justify-between text-base">
+                    <div className="mb-2 flex justify-between text-sm">
                       <span className="font-medium text-slate-600">{item.name}</span>
                       <span className="font-semibold text-[#1A73E8]">{item.value}</span>
                     </div>
@@ -231,12 +231,12 @@ export default function Home() {
       {/* Providers */}
       <section id="providers" className="border-y border-[#E8EAED] bg-white/70 px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-[1050px] text-center">
-          <p className="text-lg font-semibold tracking-[0.14em] text-[#6F7278]">
+          <p className="text-xs font-semibold tracking-[0.14em] text-[#6F7278]">
             BUILT FOR THE AI ECOSYSTEM
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
             {providers.map((provider) => (
-              <span key={provider} className="text-lg font-semibold tracking-tight text-[#5F6368]">
+              <span key={provider} className="text-base font-medium tracking-tight text-[#5F6368]">
                 {provider}
               </span>
             ))}
@@ -245,11 +245,11 @@ export default function Home() {
       </section>
 
       {/* Features */}
-      <section id="features" className="px-5 py-24 sm:px-8 sm:py-28">
+      <section id="features" className="px-5 py-20 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-[1100px]">
           <div className="max-w-[650px]">
             <span className="text-base font-bold tracking-[0.16em] text-[#1A73E8]">WHAT YOU GET</span>
-            <h2 className="mt-5 text-4xl font-semibold tracking-[-0.035em] text-[#202124] sm:text-6xl">
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.035em] text-[#202124] sm:text-5xl">
               Everything you need to spend smarter on AI.
             </h2>
             <p className="mt-5 leading-8 text-[#5F6368]">
@@ -279,11 +279,11 @@ export default function Home() {
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="bg-white px-5 py-24 sm:px-8 sm:py-28">
+      <section id="how-it-works" className="bg-white px-5 py-20 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-[1100px]">
           <div className="text-center">
             <span className="text-base font-bold tracking-[0.16em] text-[#1A73E8]">SIMPLE BY DESIGN</span>
-            <h2 className="mt-5 text-4xl font-semibold tracking-[-0.035em] text-[#202124] sm:text-6xl">
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.035em] text-[#202124] sm:text-5xl">
               From workload to savings.
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-[#5F6368]">
@@ -308,18 +308,18 @@ export default function Home() {
       </section>
 
       {/* CTA */}
-      <section className="px-5 py-24 sm:px-8">
-        <div className="mx-auto max-w-[1100px] border-y border-[#DADCE0] bg-white px-7 py-20 text-center sm:px-14 sm:py-24">
+      <section className="px-5 py-20 sm:px-8">
+        <div className="mx-auto max-w-[1100px] border-y border-[#DADCE0] bg-white px-7 py-16 text-center sm:px-14 sm:py-20">
           <div className="mx-auto flex h-12 w-12 items-center justify-center text-[#1A73E8]">
             <Code2 size={24} />
           </div>
-          <h2 className="mx-auto mt-7 max-w-2xl text-4xl font-semibold tracking-tight text-[#174EA6] sm:text-6xl">
+          <h2 className="mx-auto mt-6 max-w-2xl text-3xl font-semibold tracking-tight text-[#174EA6] sm:text-5xl">
             Your AI bill deserves a smarter strategy.
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-slate-600">
             Understand your costs, explore your options and make more informed decisions about your AI infrastructure.
           </p>
-          <a href="/analyze" className="mt-9 inline-flex items-center gap-2 rounded-full bg-[#1A73E8] px-8 py-4 text-lg font-semibold text-white transition hover:bg-[#1765CC]">
+          <a href="/analyze" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#1A73E8] px-7 py-3.5 text-base font-semibold text-white transition hover:bg-[#1765CC]">
             Start your free analysis <ArrowRight size={17} />
           </a>
         </div>
