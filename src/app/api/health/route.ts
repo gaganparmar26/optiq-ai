@@ -16,7 +16,7 @@ export async function GET() {
       const parsed = new URL(databaseUrl);
       return {
         host: parsed.hostname,
-        database: decodeURIComponent(parsed.pathname.replace(/^\\//, "")),
+        database: decodeURIComponent(parsed.pathname.slice(1)),
         username: decodeURIComponent(parsed.username),
         pooled: parsed.hostname.includes("-pooler"),
         sslMode: parsed.searchParams.get("sslmode"),
