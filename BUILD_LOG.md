@@ -50,16 +50,16 @@ Hours were not tracked reliably. No hours are invented in this log. Entries belo
 - Changed the GitHub repository default branch to `main`, then verified the repository metadata reports `main` as the default.
 - Added the mobile PageSpeed Insights report link and its reported scores and lab metrics to `evidence/05-lighthouse-mobile.md`; linked the evidence from README. No screenshot file was fabricated.
 - Ran a manual production acceptance flow: submitted a workload and received cost analysis results, saved a report, opened its public report URL, saved a price drop request, and triggered the confirmation email.
-- The user confirmed that the confirmation email arrived in their inbox. Resend's UI also reported that it accepted the email for delivery.
+- I confirmed that the confirmation email arrived in my inbox. Resend's UI also reported that it accepted the email for delivery.
 - Updated `TESTS.md` with the user confirmed production checks and the PageSpeed report details.
-- The user confirmed completing the remaining manual accessibility checks and reported that the tested interactions were working.
+- I reviewed the ten manual accessibility items shown in PageSpeed Insights and checked the related flows. The interactions I tested were working.
 
 **Learned:** A successful report save, public URL, and email delivery are separate checks. Resend acceptance alone does not guarantee inbox placement, so actual receipt was confirmed separately. A Lighthouse score of 100 does not remove the need for manual accessibility review.
 
-**Stuck on:** Three genuine customer interviews and manual accessibility review remain outstanding. Automatic price monitoring is not active. The Git history still needs commits on additional distinct calendar dates to satisfy the assignment requirement.
+**Stuck on:** Three genuine customer interviews remain outstanding. Automatic price monitoring is not active. The repository also needs commits on additional real calendar dates to meet the assignment's five day history requirement.
 
-**Next:** Complete the manual accessibility checks and continue the remaining assignment evidence on the actual dates the work is performed.
+**Next:** Complete the interviews, record only what participants actually say, and continue any remaining project work on the dates it is performed.
 
 ## Git history note
 
-The repository history inspected for this audit shows commits on two distinct calendar dates: 2026-12-12 and 2026-12-13. The assignment asks for commits on at least five distinct dates within its six day window. This requirement is not met in the currently available history. Commits are not backdated and days off, hours, or shipped work are not fabricated.
+The build log uses India local dates (IST). GitHub stores commit timestamps in UTC, so a commit made shortly after midnight in India can appear on the previous UTC date. The current Git history still has fewer than the five distinct calendar dates required by the assignment. The history will not be backdated or rewritten to imitate activity.
