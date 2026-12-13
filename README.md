@@ -1,100 +1,111 @@
 # Optiq AI
 
-Optiq AI estimates the monthly cost of real LLM workloads and shows where model choice, prompt caching, batch processing, routing, or committed capacity may change the bill. It keeps the arithmetic in TypeScript, shows the assumptions behind each estimate, and lets a team save a shareable report.
+Optiq AI is a free LLM cost optimizer for engineers and founders. It estimates real workload costs, compares lower cost model options, and explains the effect of caching, batch processing, routing, and committed capacity. Visitors can use manual entry without an account or optionally turn plain English into editable workload rows with Gemini.
 
-## Current status
+**Production:** https://optiq-ai-platform.vercel.app/  
+**Workload analyzer:** https://optiq-ai-platform.vercel.app/analyze
 
-The main analysis flow, Gemini intake, deterministic calculator, task based model alternatives, contribution breakdown, server side report calculation, and dynamic report metadata are in the repository. The Neon database foundation and both API route migrations are included. A production deployment, screenshots, demo recording, Lighthouse audit, live price alert job, and the three required customer conversations have not been completed.
+## Product flow
 
-## Run locally
+1. Add one or more workload lines from supported providers.
+2. Enter monthly request volume, average input and output tokens, task type, quality requirement, repeated prefix share, and batch eligible share.
+3. Optionally describe the workload in plain English. Gemini returns structured fields for review; inferred values are marked and unknown values stay blank.
+4. Calculate current and optimized monthly cost, annual savings, model alternatives, and savings by lever.
+5. Save a report after seeing the results. Email is requested only at this point.
+6. Share a unique public report URL with dynamic Open Graph and Twitter/X link previews.
+
+No account is required. Manual entry and the deterministic cost calculator do not require Gemini.
+
+## Technology
+
+- Next.js App Router, React, and TypeScript
+- Tailwind CSS
+- Zod for input and model output validation
+- Neon PostgreSQL with the Neon serverless driver
+- Google Gemini API for optional workload extraction only
+- Resend for optional transactional email
+- Vitest and GitHub Actions
+
+## Quick start
 
 Requirements: Node.js 22 or newer and npm.
 
-    git clone https://github.com/gaganparmar26/optiq-ai.git
-    cd optiq-ai
-    npm ci
-
-### Configure Neon PostgreSQL
-
-Create the Optiq AI project in Neon and use the `optiq_ai` database in the Singapore region. Copy the pooled connection string from the Neon console and set it as `DATABASE_URL` in `.env.local`. Do not commit the connection string or expose it through a `NEXT_PUBLIC_*` variable.
-
-Apply the SQL in `neon/schema.sql` once in the Neon SQL Editor. It creates the private report and lead tables, IP rate limit table, daily Gemini budget table, and atomic database functions used by the server routes.
-
-The server only Neon client is in `src/lib/neon.ts`. The AI intake endpoint, persistent rate limiter, and report creation endpoint use Neon. Report creation calls a PostgreSQL function that saves public report data and private lead details atomically. The application no longer depends on Supabase.
-
-### Configure environment variables
-
-Copy `.env.example` to `.env.local` and fill in the values:
-
-    DATABASE_URL=your_neon_pooled_connection_string
-    GEMINI_API_KEY=your_gemini_api_key
-    RATE_LIMIT_HASH_SECRET=use_a_random_secret_at_least_32_characters
-    RESEND_API_KEY=
-    EMAIL_FROM=
-    APP_BASE_URL=http://localhost:3000
-
-Keep `.env.local` private. Generate a new random value for `RATE_LIMIT_HASH_SECRET`; do not reuse a password or an API key. Resend is optional.
-
-The manual workload form and calculator work without external credentials. AI intake and report saving require Neon configuration. In production, set `APP_BASE_URL` to the deployed HTTPS origin.
-
-### Start the application
-
-    npm run dev
+```bash
+git clone https://github.com/gaganparmar26/optiq-ai.git
+cd optiq-ai
+npm ci
+cp .env.example .env.local
+npm run dev
+```
 
 Open http://localhost:3000.
 
-### Quality checks
+### Environment variables
 
-    npm run lint
-    npx tsc --noEmit
-    npm run test
-    npm run build
+| Variable | Required for | Purpose |
+|---|---|---|
+| `DATABASE_URL` | AI intake and saved reports | Pooled Neon PostgreSQL connection string |
+| `RATE_LIMIT_HASH_SECRET` | AI intake and saved reports | Random secret with at least 32 characters for HMAC IP hashing |
+| `GEMINI_API_KEY` | AI intake | Server side Gemini API access |
+| `RESEND_API_KEY` | Email delivery only | Resend API key |
+| `EMAIL_FROM` | Email delivery only | Verified sender identity |
+| `APP_BASE_URL` | Production report links and metadata | Canonical HTTPS application origin |
 
-## What is in the MVP
+Use the Neon production branch and the `neondb` database. Apply `neon/schema.sql` once to the Optiq AI Neon database. Do not reuse another application's database credentials. Keep `.env.local` private and never prefix server secrets with `NEXT_PUBLIC_`.
 
-- Multiple workload rows for OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Groq, and Together AI, with monthly request volume, average input/output tokens, task, quality requirement, repeated prefix share, and batch eligible share.
-- Browser persistence for workload inputs.
-- Plain English workload extraction through a server side Gemini route. Extracted values are reviewed in the form, inferred values are marked, and unknown values stay blank.
-- A TypeScript cost engine that compares a full model downgrade with an assumed 20% easy request routing scenario. It chooses one strategy rather than stacking both.
-- Prompt caching, batch rates, and the assignment's assumed 20% committed capacity discount. Traffic buckets are separated to avoid counting the same discount twice.
-- Monthly and annual totals, per workload alternatives with quality tier, reason and trade off, and a savings contribution chart.
-- A Neon backed report and lead route. Public reports contain workload and cost details, not the visitor's email, company, or role.
-- Dynamic Open Graph and Twitter metadata for report URLs.
+The manual form and cost calculator work without the database or Gemini. AI intake fails closed when the Neon spend guard cannot be checked, and the manual form remains available.
 
-## Important assumptions
+### Deploy
 
-Model tiers are qualitative placements based on provider documentation and engineering judgement, not measured scores from one cross provider benchmark. They are shown as candidates, not a guarantee that a cheaper model will behave the same on production traffic. Test model changes on your own evaluation set.
+The `main` branch deploys through Vercel. Set the production environment variables, apply the Neon schema, and push to `main`.
 
-The routing scenario assumes 20% of requests are simple enough for a lower cost model. Optiq AI does not inspect or classify each live request. The 20% committed capacity discount is an assignment assumption, not an actual Meterline offer. Cache write frequency is an explicit scenario assumption. Prices are a dated snapshot; check `PRICING_SOURCES.md` before relying on them for a real contract or invoice.
+Production: https://optiq-ai-platform.vercel.app/
 
-The price alert form stores the visitor's request and contact details privately. A recurring price monitoring job is not included yet, so no automatic alert delivery is promised.
+The public readiness endpoint is `/api/health`. It returns service readiness booleans only and does not expose database hostnames, database names, usernames, credentials, or raw SQL errors.
 
-## Screenshots and demo
+## Quality checks
 
-The submission still needs three real screenshots and a short demo recording. Capture the running product after the Neon database and API route migration are configured:
+```bash
+npm ci
+npm run lint
+npx tsc --noEmit
+npm run test
+npm run build
+```
 
-- `docs/screenshots/landing.png`
-- `docs/screenshots/workload-analysis.png`
-- `docs/screenshots/shareable-report.png`
+GitHub Actions runs all five checks on pushes to `main` and pull requests targeting `main`. The current automated suite has **76 tests across 12 test files**; see [TESTS.md](TESTS.md).
 
-**Demo video:** Not recorded yet.
+## Cost model and guardrails
 
-## Deployment
+The dated provider catalog is in `src/lib/pricing-catalog.ts`. Official price URLs, model identifiers, and checked dates are recorded in [PRICING_SOURCES.md](PRICING_SOURCES.md). Qualitative task tiers and the judgement behind each placement are documented in [MODEL_TIERS.md](MODEL_TIERS.md).
 
-**Production URL:** Not deployed yet.
+The cost engine compares a full model downgrade with a scenario that routes an assumed 20% of easy requests to an economical model. It chooses one strategy rather than stacking both. It then calculates cache savings for regular traffic where cache pricing is available, applies batch pricing only to the separate batch eligible traffic bucket, and applies the assignment's assumed 20% committed capacity discount only to regular traffic after caching. Batch traffic does not receive the commitment discount as well. Cache write frequency is an explicit 10% assumption, not a measured reuse rate.
 
-Before launch, configure the Neon database and Resend sender, set production environment variables, deploy the app, and record mobile Lighthouse results. No deployment URL or Lighthouse score is claimed in this repository.
+The Gemini route has a 5,000 character input limit, a 12 KB request body limit, a 1,024 output token limit, a 60 second timeout, a persistent per IP rate limit of 10 requests per minute, and a shared $5 daily budget. Neon reserves the estimated upper bound before the Gemini request and settles actual usage afterward. Missing usage metadata consumes the full reservation. These controls apply to calls through this application's Gemini route, not other uses of the same API key.
 
 ## Five implementation decisions
 
-1. **AI stops at intake.** Gemini turns prose into editable workload data. Prices, costs, discounts, and recommendations stay in deterministic code.
-2. **Missing values stay missing.** The form does not silently invent request volume, quality requirement, or cache share when the prompt leaves them out.
-3. **No numeric benchmark is invented.** Task tiers use provider documentation and judgement. The interface shows their basis and trade off rather than presenting an unsupported score.
-4. **Discounts use separate traffic buckets.** Batch traffic does not also receive the regular traffic commitment discount or prompt cache estimate.
-5. **Fail closed around AI spend and private data.** Gemini calls require an atomic PostgreSQL reservation before a request is sent. Reports are recalculated on the server and personal lead fields are stored separately from public report payloads.
+1. **AI stops at extraction.** Gemini creates editable workload rows. Prices, costs, discounts, model selection, and savings remain deterministic TypeScript.
+2. **Unknown data stays unknown.** Missing request counts, token counts, model names, or quality requirements are not silently fabricated.
+3. **No fake benchmark scores.** Model tiers are qualitative, based on provider documentation and explicit judgement. Visitors are asked to validate alternatives on their own evaluation set.
+4. **Optimization buckets are separated.** Downgrade and routing are alternatives. Batch eligible traffic is separate from regular traffic, so batch and commitment discounts are not double counted.
+5. **Public and private report data are separated.** The server recalculates all report totals. Public report payloads do not contain email, company, role, or spend band.
 
-## Assignment notes
+## Submission evidence and limitations
 
-The repository includes `ARCHITECTURE.md`, `BUILD_LOG.md`, `RETRO.md`, `TESTS.md`, `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, and `METRICS.md`.
+The codebase and production deployment exist, and the user has confirmed that production Gemini extraction works. The following assignment evidence is not yet complete:
 
-The customer conversation file is a template, not completed evidence. Fill it only after speaking to three real LLM API buyers. Build log hours and self ratings must also be completed by the author from their own records.
+- Three real customer conversations. [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) is an intentionally blank template; interviews and direct quotes must not be invented.
+- Three genuine product screenshots and a demo video link. No placeholder images are presented as real product captures.
+- Mobile Lighthouse measurements. The assignment targets are Performance 85+, Accessibility 90+, and Best Practices 90+; no score is claimed without a run.
+- A complete manual production acceptance test covering report creation, public report access, and actual inbox rendering.
+- A recurring price monitoring job. Price update requests are saved as lead intent, but automatic monitoring and alert delivery are not implemented.
+- Git history on at least five distinct calendar days. The currently inspected history contains commits on 2026-12-12 and 2026-12-13 only. Commits are not backdated and missing days are not fabricated.
+
+Do not submit the repository as fully compliant until these evidence requirements are completed.
+
+## Assignment files
+
+Engineering: [ARCHITECTURE.md](ARCHITECTURE.md), [BUILD_LOG.md](BUILD_LOG.md), [RETRO.md](RETRO.md), [TESTS.md](TESTS.md), [PRICING_SOURCES.md](PRICING_SOURCES.md), [MODEL_TIERS.md](MODEL_TIERS.md), [PROMPTS.md](PROMPTS.md).
+
+Product and business: [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md), [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), [LANDING_COPY.md](LANDING_COPY.md), [METRICS.md](METRICS.md).
