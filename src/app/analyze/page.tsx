@@ -367,10 +367,10 @@ export default function AnalyzePage() {
         item.inputTokens === "" ||
         item.outputTokens === "" ||
         !item.task ||
-        !item.quality ||
+        !item.quality
       ) {
         setAnalysisError(
-          "Complete every workload field. For missing AI values, choose the correct value or enter 0 for percentages."
+          "Please complete the provider, model, monthly requests, token averages, task and quality preference. The extra savings details are optional."
         );
         return;
       }
