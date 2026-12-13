@@ -12,7 +12,7 @@ The analyzer uses the tiers to find up to three lower cost alternatives that mee
 |---|---|---|---|
 | OpenAI | GPT 6.3 Astra | GPT 6.2 Sol; GPT 6.1 Terra | GPT 6 Luna |
 | Anthropic | Claude Fable 5.2; Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
-| Google Gemini | Gemini 3.1 Pro Preview; Gemini 3.6 Flash | Gemini 3.5 Flash | Gemini 3.5 Flash-Lite; Gemini 3.1 Flash-Lite |
+| Google Gemini | Gemini 3.6 Flash | Gemini 3.5 Flash | Gemini 3.5 Flash-Lite; Gemini 3.1 Flash-Lite |
 | Mistral | Mistral Large 4 | Mistral Small 4; Ministral 3 14B | Ministral 3 8B; Ministral 3 3B |
 | DeepSeek | DeepSeek V4 Pro | DeepSeek V4.1 Flash | No third current first party API model is listed |
 | Groq | GPT OSS 120B | Qwen 3.8 27B (Preview) | GPT OSS 20B |
