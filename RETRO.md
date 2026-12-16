@@ -1,6 +1,6 @@
 # Project Retrospective
 
-> Draft self assessment prepared from the repository evidence available on 2026-12-14. The author should review the scores and wording before submission and change anything they cannot personally defend.
+> Draft self assessment prepared from the repository evidence available on 2026-12-16. The author should review the scores and wording before submission and change anything they cannot personally defend.
 
 ## 1. The hardest bug and how it was found
 
@@ -30,8 +30,8 @@ One important failure during development was an earlier suggested replacement of
 
 These are conservative suggested scores based on the evidence currently recorded. The author should keep them only if they match their own assessment and can explain the evidence in an interview.
 
-- **Discipline: 7/10** — The core product, deployment, and documentation progressed across the recorded work days. The inspected Git history currently spans two UTC calendar dates, 12 and 13 December 2026, below the assignment's five day target.
-- **Code quality: 8/10** — The project has a deterministic cost engine, schema validation, privacy boundaries, and an 82 test automated suite with CI. Provider pricing accuracy and remaining production edge cases still require ongoing review.
+- **Discipline: 7/10** — The core product, deployment, and documentation progressed across the recorded work days. The inspected Git history currently contains commits on three India calendar dates, 13, 14, and 16 December 2026, below the assignment's five day target.
+- **Code quality: 8/10** — The project has a deterministic cost engine, schema validation, privacy boundaries, and an 85 test automated suite with CI. Provider pricing accuracy and remaining production edge cases still require ongoing review.
 - **Design sense: 8/10** — The deployed product has a complete analysis and report flow, documented product screenshots, and a reported mobile Lighthouse score of 100 for Accessibility. The manual checks were also reported complete by the author, though broader device and assistive technology coverage is not independently recorded.
 - **Problem solving: 8/10** — Production database connectivity and Gemini response normalization issues were isolated and fixed with regression coverage rather than bypassing validation or spend controls.
 - **Product thinking: 9/10** — The product gives a team a practical path from workload details to cost estimates, optimization options, and a shareable report. The price drop request also captures a clear follow up need. The main gap is validation: the three required customer conversations are still outstanding, and automatic price monitoring is not implemented.
