@@ -163,12 +163,39 @@ export async function POST(request: Request) {
     `) as Array<{ result: Reservation }>;
     reservation = rows[0]?.result as Reservation;
   } catch (error) {
-    console.error(
-      "AI budget reservation failed:",
-      error instanceof Error ? error.message : "Unknown error"
-    );
+    const pgCode =
+      typeof error === "object" && error !== null && "code" in error &&
+      typeof (error as { code?: unknown }).code === "string"
+        ? (error as { code: string }).code
+        : undefined;
+    const reason =
+      pgCode === "25006" ? "read_only_database" :
+      pgCode === "42501" ? "database_permission_denied" :
+      pgCode === "28P01" ? "database_authentication_failed" :
+      pgCode === "3D000" ? "database_not_found" :
+      pgCode === "42883" ? "spend_guard_function_missing" :
+      pgCode === "42P01" ? "spend_guard_table_missing" :
+      "database_connection_or_query_failed";
+
+    console.error("AI budget reservation failed:", {
+      reason,
+      postgresCode: pgCode ?? "unavailable",
+      errorName: error instanceof Error ? error.name : "UnknownError",
+    });
+    const errorMessage =
+      reason === "read_only_database"
+        ? "The production database connection is read only. Set DATABASE_URL to the Neon read write endpoint."
+        : reason === "database_permission_denied"
+          ? "The production database role cannot write to the AI spend guard tables. Check the Neon DATABASE_URL role permissions."
+          : reason === "database_authentication_failed"
+            ? "Neon database authentication failed. Refresh DATABASE_URL in the Vercel Production environment."
+            : reason === "database_not_found"
+              ? "DATABASE_URL points to a database that does not exist. Check the Neon production database name."
+              : reason === "spend_guard_function_missing" || reason === "spend_guard_table_missing"
+                ? "The Neon production schema is incomplete. Apply the current neon/schema.sql to the production database."
+                : "AI intake cannot reach the Neon spend guard. Check the Vercel Production DATABASE_URL and Neon connection settings.";
     return NextResponse.json(
-      { error: "AI intake is unavailable because the spend guard could not be checked. Use the manual form." },
+      { error: errorMessage, code: reason },
       { status: 503 }
     );
   }
