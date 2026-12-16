@@ -112,7 +112,7 @@ npm run test
 npm run build
 ```
 
-GitHub Actions runs all five checks on pushes to `main` and pull requests targeting `main`. The current automated suite has **82 tests across 13 test files**; see [TESTS.md](TESTS.md).
+GitHub Actions runs all five checks on pushes to `main` and pull requests targeting `main`. The current automated suite has **85 tests across 13 test files**; see [TESTS.md](TESTS.md).
 
 ## Cost model and guardrails
 
@@ -137,10 +137,10 @@ The screenshots above are captures of the deployed application. The production s
 The remaining assignment gaps are:
 
 - **Customer conversations:** Three real 10 to 15 minute interviews are still needed. [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) contains note templates only. No names, quotes, or customer findings have been invented.
-- **Git history:** The assignment asks for commits on at least five distinct calendar days within the six day window. The history currently falls short. Commit dates will not be backdated or rewritten to imitate activity.
+- **Git history:** The inspected history contains commits on three India calendar dates (13, 14, and 16 December 2026), below the assignment's five distinct day requirement. Commit dates will not be backdated or rewritten to imitate activity.
 - **Price monitoring:** Price update requests are stored as lead intent, but recurring price checks and automatic change alerts are not implemented. This is a product limitation, not completed functionality.
 
-The product and automated checks are in place, but the repository should not be described as fully compliant until the interview and Git history requirements are satisfied.
+The latest `main` commit has a green GitHub Actions run and both Vercel deployment status checks report success. The live custom-domain response should still be opened in a browser before submission. The repository is not fully compliant until the three real customer conversations and five-day Git history requirements are satisfied; the sixth build-log day must also be recorded after that day's real work.
 
 ## Assignment files
 
