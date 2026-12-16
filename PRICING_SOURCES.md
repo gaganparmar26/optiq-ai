@@ -3,7 +3,7 @@
 **Project:** Optiq AI  
 **Currency:** USD  
 **Unit:** USD per 1 million tokens (MTok)  
-**Catalog review:** 2026-12-14. The active model identifiers and listed rates were checked against the linked official provider pages on this date. A dated snapshot is not a live price feed.
+**Catalog review:** 2026-12-16. Current active model identifiers and listed rates were spot-checked against the linked official provider pages on this date. A dated snapshot is not a live price feed.
 
 These rates are stored in `src/lib/pricing-catalog.ts`. This is a dated snapshot, not a live feed. Check the linked provider page before using the estimate for a purchase or contract.
 
@@ -47,14 +47,19 @@ Official sources:
 
 | Model ID | Standard input | Standard output | Batch input | Batch output | Cache/storage note | Status |
 |---|---:|---:|---:|---:|---|---|
-| `gemini-3.6-flash` | $0.75 through 2026-12-31; $1.50 from 2027-01-01 | $3.75 through 2026-12-31; $7.50 from 2027-01-01 | 50% of standard | $0.075 cache tokens and $0.50 per MTok hour storage through 2026-12-31; both increase from 2027-01-01 | Current |
-| `gemini-3.5-flash` | $1.50 | $9.00 | $0.75 | $4.50 | $0.15 cache tokens plus $1 per MTok hour storage | Deprecated 2026-10-08; requests route to Gemini 3.6 Flash |
-| `gemini-3.5-flash-lite` | $0.30 | $2.50 | $0.15 | $1.25 | $0.03 cache tokens plus $1 per MTok hour storage | Current |
-| `gemini-3.1-flash-lite` | $0.25 | $1.50 | $0.125 | $0.75 | $0.025 cache tokens plus $1 per MTok hour storage | Current |
-| `gemini-3.1-pro-preview` up to 200k | $2.00 | $12.00 | $1.00 | $6.00 | $0.20 cache tokens plus $4.50 per MTok hour storage | Preview; not recommended |
-| `gemini-3.1-pro-preview` over 200k | $4.00 | $18.00 | $2.00 | $9.00 | $0.40 cache tokens plus $4.50 per MTok hour storage | Preview; not recommended |
+| `gemini-4-carbon` | $4.00 | $20.00 | $2.00 | $10.00 | $0.20 implicit cached input; no explicit cache creation; cache writes change from 2027-01-12 | Current flagship |
+| `gemini-4-neon` | $3.00 | $15.00 | $1.50 | $7.50 | $0.15 implicit cached input; no explicit cache creation; cache writes change from 2027-01-12 | Current |
+| `gemini-4-hydrogen` | $1.50 | $7.50 | $0.75 | $3.75 | $0.075 implicit cached input; no explicit cache creation; cache writes change from 2027-01-12 | Current |
+| `gemini-3.6-flash` | $0.75 through 2026-12-31; $1.50 from 2027-01-01 | $3.75 through 2026-12-31; $7.50 from 2027-01-01 | 50% of standard | $0.075 implicit cached input through 2026-12-31; cache behavior also depends on storage | Previous-generation model; current API identifier |
+| `gemini-3.5-flash` | $1.50 | $9.00 | $0.75 | $4.50 | Historical cache and storage pricing | Deprecated 2026-10-08; requests route to Gemini 3.6 Flash |
+| `gemini-3.5-flash-lite` | $0.30 | $2.50 | $0.15 | $1.25 | $0.03 implicit cached input plus storage charge | Current |
+| `gemini-3.1-flash-lite` | $0.25 | $1.50 | $0.125 | $0.75 | $0.025 implicit cached input plus storage charge | Current |
+| `gemini-3.1-pro-preview` up to 200k | $2.00 | $12.00 | $1.00 | $6.00 | $0.20 cached input plus $4.50 per MTok hour storage | Preview; not recommended |
+| `gemini-3.1-pro-preview` over 200k | $4.00 | $18.00 | $2.00 | $9.00 | $0.40 cached input plus $4.50 per MTok hour storage | Preview; not recommended |
 
-Gemini 3.5 Flash was deprecated on 2026-10-08. Google's release notes say requests using that identifier are automatically routed to Gemini 3.6 Flash. Its row is retained only as a historical reference, and the executable catalog excludes it from new workload choices and recommendations. Use Gemini 3.6 Flash for new workloads. Gemini cache use also incurs storage charges, and the form does not ask how long cached tokens are retained. The calculator therefore disables prompt caching savings for Google rather than ignoring storage cost. Gemini 3.6 Flash has a temporary reduced standard rate through 2026-12-31; the catalog currently uses that rate and records the validity date. Update the price before 2027-01-01. Gemini 3.1 Pro is Preview and is not assigned an automatic recommendation tier. Its price selection uses the average input token count as a simple approximation; a workload that mixes prompts below and above 200,000 tokens needs more detail for exact billing.
+Google's release notes record Gemini 4 Carbon and Neon as generally available, with Hydrogen positioned for faster everyday coding and agentic workflows. On 2026-12-15, Gemini 4 Argon was deprecated and existing requests route to Carbon pricing; new workloads should select Carbon or Neon. Gemini 4 Carbon's Standard price is $4 / $20 per MTok, Neon is $3 / $15, and Hydrogen is $1.50 / $7.50. The matching Batch prices are half of Standard. Gemini 4 caching currently uses implicit cached input only; the app cannot control or verify cache hits, so the calculator does not estimate repeat-prefix savings for these models. Google announced that from 2027-01-12 cache writes on Gemini 4 cost 1.25x the service tier's base input rate and the read discount is 0.05x with a default 5-minute TTL. The calculator does not model that future cache-write path.
+
+Gemini 3.6 Flash is described as a previous-generation Flash model. Its reduced Standard rate is valid through 2026-12-31 and becomes $1.50 / $7.50 on 2027-01-01; update the dated catalog before that date. Gemini 3.5 Flash was deprecated on 2026-10-08 and requests route to Gemini 3.6 Flash. Its row is historical only and excluded from new workload choices and recommendations. Google cache use can include storage charges, and the app does not ask about retention time; it therefore disables prompt caching savings for Google rather than presenting implicit cache savings as guaranteed. Gemini 3.1 Pro is Preview and is not assigned an automatic recommendation tier. Its price selection uses average input tokens as an approximation; mixed prompts around 200,000 tokens require a distribution input for exact billing.
 
 ## Mistral
 
