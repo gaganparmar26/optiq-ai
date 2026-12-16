@@ -88,6 +88,7 @@ Hours were not tracked reliably. No hours are invented in this log. Entries belo
 - Verified the current `main` branch remains the repository default and reviewed the latest GitHub Actions result: dependency installation, npm audit, lint, TypeScript, all 85 tests across 13 files, and the production build passed.
 - Refreshed the provider pricing review date to 2026-12-16 and added current Gemini 4 Carbon, Neon, and Hydrogen prices and qualitative task tiers after checking Google's official pricing and release notes.
 - Added regression tests for the three current Gemini 4 models and updated the test inventory to 85 tests across 13 files.
+- Recorded the three family and friend product reviews as informal non-qualifying feedback in `CUSTOMER_CONVERSATIONS.md`; kept the required paid API user interview templates blank rather than inventing buyer evidence.
 - Verified that the latest `main` commit has successful GitHub Actions and both Vercel deployment status checks. The deployment checks report completion; a direct live-domain response check could not be completed in this audit.
 
 **Learned:** A branch should be merged based on its changes and current base, not simply because it exists. A green GitHub Actions build verifies the repository checks, but it does not prove that Vercel deployed the same commit.
