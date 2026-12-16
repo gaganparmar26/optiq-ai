@@ -18,6 +18,10 @@ Use these as neutral prompts. Ask follow up questions based on the participant's
 
 Record the participant's own wording for direct quotes. Ask permission before recording or attributing quotes. Separate observed facts from your interpretation, and write down one product decision only when the conversation genuinely changes your understanding.
 
+## Non-qualifying informal feedback
+
+Three informal product reviews were collected from the founder's sister, brother, and friend. They do not pay for LLM APIs, so these reviews do not count toward the assignment's required conversations with developers, founders, or engineering leads who pay for LLM APIs. No monthly spend, direct quotes, or buyer findings are claimed for these reviews. They may be treated as informal usability feedback only. The three qualifying customer interviews remain outstanding.
+
 ## Interview 1
 
 - Date:
