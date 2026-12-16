@@ -136,11 +136,11 @@ The screenshots above are captures of the deployed application. The production s
 
 The remaining assignment gaps are:
 
-- **Customer conversations:** Three real 10 to 15 minute interviews are still needed. [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) contains note templates only. No names, quotes, or customer findings have been invented.
+- **Customer conversations:** Three interview notes have now been added to [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), with dates, roles, spend estimates, direct quotes, and product takeaways. The founder interview is recorded as a paying API user. Confirm that Y.P. or their team pays the API bill and that the QA Analyst role is accepted under the brief; also confirm that A.G. manages or pays the API bills for the client projects. Do not count all three as fully qualified until these details are confirmed.
 - **Git history:** The inspected history contains commits on three India calendar dates (13, 14, and 16 December 2026), below the assignment's five distinct day requirement. Commit dates will not be backdated or rewritten to imitate activity.
 - **Price monitoring:** Price update requests are stored as lead intent, but recurring price checks and automatic change alerts are not implemented. This is a product limitation, not completed functionality.
 
-The latest `main` commit has a green GitHub Actions run and both Vercel deployment status checks report success. The live custom-domain response should still be opened in a browser before submission. The repository is not fully compliant until the three real customer conversations and five-day Git history requirements are satisfied; the sixth build-log day must also be recorded after that day's real work.
+The latest `main` commit has a green GitHub Actions run and both Vercel deployment status checks report success. The live custom-domain response should still be opened in a browser before submission. The repository is not fully compliant until three qualifying paid API user conversations and the five day Git history requirement are satisfied; the sixth build log entry must also be recorded after that day's actual work.
 
 ## Assignment files
 
