@@ -8,7 +8,7 @@ import {
 } from "@/lib/server-security";
 import { createReportAndLead } from "@/lib/report-storage";
 import { buildReportEmail } from "@/lib/report-email";
-import { getGmailSmtpErrorMessage, sendGmailSmtpMessage } from "@/lib/gmail-smtp";
+import { buildResendRejectionMessage } from "@/lib/resend-error";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,37 +46,81 @@ async function sendReportEmail(
   reportUrl: string,
   intent: "report" | "meterline_call" | "price_alert"
 ): Promise<EmailResult> {
-  const gmailUser = process.env.GMAIL_USER?.trim();
-  const appPassword = process.env.GMAIL_APP_PASSWORD?.trim();
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.EMAIL_FROM?.trim();
 
-  if (!gmailUser || !appPassword) {
+  if (!apiKey || !from) {
     return {
       status: "not_configured",
-      message: "Report saved, but email is not configured. Add GMAIL_USER and GMAIL_APP_PASSWORD to the Vercel Production environment, then redeploy.",
+      message: "Report saved, but email is not configured. Add RESEND_API_KEY and EMAIL_FROM to the Vercel Production environment, then redeploy.",
     };
   }
 
   const appBaseUrl = new URL(reportUrl).origin;
   const emailContent = buildReportEmail(reportUrl, appBaseUrl, intent);
 
-  try {
-    await sendGmailSmtpMessage(email, emailContent);
-    console.info("Gmail SMTP accepted report email:", {
-      recipientDomain: email.split("@").at(-1),
-    });
-    return {
-      status: "accepted",
-      message: "Gmail accepted the email for delivery. Inbox placement is not guaranteed; check the recipient's spam folder if it does not arrive.",
-    };
-  } catch (error) {
-    console.error("Gmail SMTP report email failed:", {
-      errorName: error instanceof Error ? error.name : "UnknownError",
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + apiKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to: [email],
+      subject: emailContent.subject,
+      text: emailContent.text,
+      html: emailContent.html,
+    }),
+    signal: AbortSignal.timeout(12_000),
+    cache: "no-store",
+  });
+
+  const providerResult = await response.json().catch(() => ({})) as {
+    id?: unknown;
+    name?: unknown;
+    statusCode?: unknown;
+    message?: unknown;
+    error?: unknown;
+  };
+
+  if (!response.ok) {
+    const providerName =
+      typeof providerResult.name === "string" ? providerResult.name : undefined;
+    const providerStatusCode =
+      typeof providerResult.statusCode === "number"
+        ? providerResult.statusCode
+        : response.status;
+    const providerMessage =
+      typeof providerResult.message === "string"
+        ? providerResult.message
+        : providerResult.error;
+    const rejectionMessage = buildResendRejectionMessage(
+      response.status,
+      providerName,
+      providerMessage
+    );
+
+    // The helper masks recipient addresses and never logs the raw provider payload.
+    console.error("Resend rejected report email:", {
+      httpStatus: response.status,
+      providerName,
+      providerStatusCode,
+      rejectionMessage,
     });
     return {
       status: "rejected",
-      message: getGmailSmtpErrorMessage(error),
+      message: rejectionMessage,
     };
   }
+
+  console.info("Resend accepted report email:", {
+    emailId: typeof providerResult.id === "string" ? providerResult.id : undefined,
+  });
+  return {
+    status: "accepted",
+    message: "Resend accepted the email for delivery. Inbox placement is not guaranteed; check the Resend Emails activity page if it does not arrive.",
+  };
 }
 
 export async function POST(request: Request) {
