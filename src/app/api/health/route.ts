@@ -34,6 +34,8 @@ export async function GET() {
   };
 
   let databaseConnected = false;
+  let databaseReadOnly = false;
+  let databaseWriteReady = false;
   const databaseFunctions = {
     reserveAiIntake: false,
     settleAiIntake: false,
@@ -44,10 +46,29 @@ export async function GET() {
   if (environment.databaseConfigured) {
     try {
       const sql = getNeonSql();
-      const rows = (await sql`select 1 as connected`) as Array<{
+      const connectionRows = (await sql`
+        select
+          1 as connected,
+          pg_is_in_recovery() as read_only,
+          (
+            has_table_privilege(current_user, 'public.optiq_daily_llm_budget', 'INSERT')
+            and has_table_privilege(current_user, 'public.optiq_daily_llm_budget', 'SELECT')
+            and has_table_privilege(current_user, 'public.optiq_daily_llm_budget', 'UPDATE')
+            and has_table_privilege(current_user, 'public.optiq_llm_intake_requests', 'INSERT')
+            and has_table_privilege(current_user, 'public.optiq_llm_intake_requests', 'SELECT')
+            and has_table_privilege(current_user, 'public.optiq_llm_intake_requests', 'UPDATE')
+          ) as spend_tables_writable
+      `) as Array<{
         connected: number;
+        read_only: boolean;
+        spend_tables_writable: boolean;
       }>;
-      databaseConnected = rows[0]?.connected === 1;
+      databaseConnected = connectionRows[0]?.connected === 1;
+      databaseReadOnly = connectionRows[0]?.read_only ?? false;
+      databaseWriteReady =
+        databaseConnected &&
+        !databaseReadOnly &&
+        connectionRows[0]?.spend_tables_writable === true;
 
       if (databaseConnected) {
         const routines = (await sql`
@@ -66,6 +87,10 @@ export async function GET() {
         databaseFunctions.settleAiIntake = available.has("optiq_settle_ai_intake");
         databaseFunctions.checkIpRateLimit = available.has("optiq_check_ip_rate_limit");
         databaseFunctions.createReportAndLead = available.has("optiq_create_report_and_lead");
+        databaseWriteReady =
+          databaseWriteReady &&
+          databaseFunctions.reserveAiIntake &&
+          databaseFunctions.settleAiIntake;
       }
     } catch (error) {
       console.error(
@@ -76,7 +101,9 @@ export async function GET() {
   }
 
   const aiDatabaseReady =
-    databaseFunctions.reserveAiIntake && databaseFunctions.settleAiIntake;
+    databaseWriteReady &&
+    databaseFunctions.reserveAiIntake &&
+    databaseFunctions.settleAiIntake;
   const reportDatabaseReady =
     databaseFunctions.checkIpRateLimit && databaseFunctions.createReportAndLead;
 
@@ -113,6 +140,8 @@ export async function GET() {
       databaseFunctions,
       configuration: {
         databaseUrlConfigured: environment.databaseConfigured,
+        databaseReadOnly,
+        databaseWriteReady,
         rateLimitSecretConfigured: environment.rateLimitSecretConfigured,
         geminiApiKeyConfigured: environment.geminiConfigured,
         resendApiKeyConfigured: environment.resendApiKeyConfigured,
