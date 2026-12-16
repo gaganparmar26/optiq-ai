@@ -66,6 +66,37 @@ Hours were not tracked reliably. No hours are invented in this log. Entries belo
 
 **Next:** Complete the interviews, record only what participants actually say, and continue any remaining project work on the dates it is performed.
 
+## Day 4 — 2026-12-15
+
+**Hours worked:** Not reliably recorded.
+
+**Shipped today:** No day-specific work can be verified from the repository history or the notes currently available for this date. This entry is intentionally not filled with guessed tasks. Add any work you actually completed offline before submission.
+
+**Learned:** No reliable day-specific learning note is available for this date.
+
+**Stuck on:** The available record does not establish whether this was a work day or a day off. Confirm the actual activity before submitting this entry.
+
+**Tomorrow:** Continue the assignment review and record the work completed on the next actual work day.
+
+## Day 5 — 2026-12-16
+
+**Hours worked:** Not reliably recorded.
+
+**Shipped today:**
+- Reopened the original eight-page assignment brief and checked the repository against its exact deliverables and evaluation requirements.
+- Compared `main` with `feat/neon-database-foundation`. The feature branch contains 14 unique commits across documentation files, but is 143 commits behind `main`. Its changes are older documentation rather than missing application functionality, so the branch was not merged.
+- Verified the current `main` branch remains the repository default and reviewed the latest GitHub Actions result: dependency installation, npm audit, lint, TypeScript, all 82 tests across 13 files, and the production build passed.
+- Confirmed that both Vercel deployment checks still report a build rate limit. The latest code therefore has not been verified in a new production deployment.
+- Updated the build log status to keep the remaining interview, deployment, pricing, and Git-history requirements visible.
+
+**Learned:** A branch should be merged based on its changes and current base, not simply because it exists. A green GitHub Actions build verifies the repository checks, but it does not prove that Vercel deployed the same commit.
+
+**Stuck on:** The Vercel build rate limit is unresolved. Three qualifying conversations with people who pay for LLM APIs are still required. The current Git history does not meet the five distinct calendar day requirement. The final day of the six-day window has not yet occurred.
+
+**Tomorrow:** Complete and record the final day's real work, retry production deployment only when the Vercel limit allows it, and update the submission evidence with the resulting deployment status.
+
 ## Git history note
 
-The build log uses India local dates (IST). GitHub stores commit timestamps in UTC, so a commit made shortly after midnight in India can appear on the previous UTC date. The inspected repository history contains commits on two UTC calendar dates, 12 and 13 December 2026. In India local time those commits fall on 13 and 14 December. This is below the assignment's five distinct calendar day requirement. The history will not be backdated or rewritten to imitate activity.
+The build log uses India local dates (IST). GitHub stores commit timestamps in UTC. The inspected repository history contains commit timestamps on two UTC calendar dates, 12 and 13 December 2026, which correspond to 13 and 14 December in India. This remains below the assignment's requirement of commits on at least five distinct calendar days. Commit dates will not be backdated or rewritten.
+
+**Day 6 — 2026-12-17:** This date has not occurred as of 16 December 2026. Add its entry only after the actual day's work is complete. Do not submit this log as a completed six-day record until that entry is written with accurate hours, shipped work, learning, blockers, and next action.
