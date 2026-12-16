@@ -85,18 +85,19 @@ Hours were not tracked reliably. No hours are invented in this log. Entries belo
 **Shipped today:**
 - Reopened the original eight-page assignment brief and checked the repository against its exact deliverables and evaluation requirements.
 - Compared `main` with `feat/neon-database-foundation`. The feature branch contains 14 unique commits across documentation files, but is 143 commits behind `main`. Its changes are older documentation rather than missing application functionality, so the branch was not merged.
-- Verified the current `main` branch remains the repository default and reviewed the latest GitHub Actions result: dependency installation, npm audit, lint, TypeScript, all 82 tests across 13 files, and the production build passed.
-- Confirmed that both Vercel deployment checks still report a build rate limit. The latest code therefore has not been verified in a new production deployment.
-- Updated the build log status to keep the remaining interview, deployment, pricing, and Git-history requirements visible.
+- Verified the current `main` branch remains the repository default and reviewed the latest GitHub Actions result: dependency installation, npm audit, lint, TypeScript, all 85 tests across 13 files, and the production build passed.
+- Refreshed the provider pricing review date to 2026-12-16 and added current Gemini 4 Carbon, Neon, and Hydrogen prices and qualitative task tiers after checking Google's official pricing and release notes.
+- Added regression tests for the three current Gemini 4 models and updated the test inventory to 85 tests across 13 files.
+- Verified that the latest `main` commit has successful GitHub Actions and both Vercel deployment status checks. The deployment checks report completion; a direct live-domain response check could not be completed in this audit.
 
 **Learned:** A branch should be merged based on its changes and current base, not simply because it exists. A green GitHub Actions build verifies the repository checks, but it does not prove that Vercel deployed the same commit.
 
-**Stuck on:** The Vercel build rate limit is unresolved. Three qualifying conversations with people who pay for LLM APIs are still required. The current Git history does not meet the five distinct calendar day requirement. The final day of the six-day window has not yet occurred.
+**Stuck on:** Three qualifying conversations with people who pay for LLM APIs are still required. The inspected Git history contains commits on three India calendar dates (2026-12-13, 2026-12-14, and 2026-12-16), below the five-day requirement. Although both Vercel status checks report successful deployment, the live custom-domain response still needs a manual browser check. The sixth project day has not yet occurred.
 
-**Tomorrow:** Complete and record the final day's real work, retry production deployment only when the Vercel limit allows it, and update the submission evidence with the resulting deployment status.
+**Tomorrow:** Complete and record the sixth day's actual work, verify the live production URL in a browser, and update the submission evidence. Do not invent interviews or alter commit dates.
 
 ## Git history note
 
-The build log uses India local dates (IST). GitHub stores commit timestamps in UTC. The inspected repository history contains commit timestamps on two UTC calendar dates, 12 and 13 December 2026, which correspond to 13 and 14 December in India. This remains below the assignment's requirement of commits on at least five distinct calendar days. Commit dates will not be backdated or rewritten.
+The build log uses India local dates (IST). GitHub stores commit timestamps in UTC. The inspected repository history contains commit timestamps on three UTC calendar dates (12, 13, and 16 December 2026), corresponding to three India calendar dates: 13, 14, and 16 December. This remains below the assignment's requirement of commits on at least five distinct calendar days. Commit dates will not be backdated or rewritten.
 
 **Day 6 — 2026-12-17:** This date has not occurred as of 16 December 2026. Add its entry only after the actual day's work is complete. Do not submit this log as a completed six-day record until that entry is written with accurate hours, shipped work, learning, blockers, and next action.
