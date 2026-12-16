@@ -20,7 +20,7 @@ Record the participant's own wording for direct quotes. Ask permission before re
 
 ## Non-qualifying informal feedback
 
-Three informal product reviews were collected from the founder's sister, brother, and friend. They do not pay for LLM APIs, so these reviews do not count toward the assignment's required conversations with developers, founders, or engineering leads who pay for LLM APIs. No monthly spend, direct quotes, or buyer findings are claimed for these reviews. They may be treated as informal usability feedback only. The three qualifying customer interviews remain outstanding.
+Three informal product reviews were collected from the founder's sister, brother, and friend. They do not pay for LLM APIs, so these reviews do not count toward the assignment's required conversations with developers, founders, or engineering leads who pay for LLM APIs. No monthly spend, direct quotes, or buyer findings are claimed for these reviews. They may be treated as informal usability feedback only. These informal reviews are separate from the three interview notes below and do not count toward the paid API user requirement.
 
 ## Interview 1: Y.P.
 
