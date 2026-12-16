@@ -7,7 +7,7 @@ npm ci
 npm run test
 ```
 
-The current suite contains **85 automated tests across 13 test files**.
+The current suite contains **88 automated tests across 13 test files**.
 
 ## Cost engine — 16 tests
 
@@ -85,11 +85,11 @@ File: `src/lib/__tests__/server-security.test.ts`
 
 Checks server configuration requirements and HMAC IP hashing behaviour.
 
-## Resend rejection handling — 3 tests
+## Gmail SMTP — 6 tests
 
-File: `src/lib/__tests__/resend-error.test.ts`
+File: `src/lib/__tests__/gmail-smtp.test.ts`
 
-Checks the Resend test sender restriction, verified sending domain guidance, preservation of ordinary provider error text, recipient address masking, and newline sanitization.
+Checks multipart plain text and HTML message construction, UTF 8 body encoding, sender and recipient header safety, App Password rejection guidance, and temporary SMTP failure handling.
 
 ## CI
 
