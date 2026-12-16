@@ -2,7 +2,7 @@
 
 ## System overview
 
-Optiq AI is a Next.js App Router application. The browser collects workload inputs and displays analysis results. Server routes handle optional Gemini extraction, request throttling, report persistence, private lead data, and Resend email. Cost calculations are deterministic TypeScript and report totals are recalculated on the server before saving.
+Optiq AI is a Next.js App Router application. The browser collects workload inputs and displays analysis results. Server routes handle optional Gemini extraction, request throttling, report persistence, private lead data, and Gmail SMTP email. Cost calculations are deterministic TypeScript and report totals are recalculated on the server before saving.
 
 ## System diagram
 
@@ -25,7 +25,7 @@ flowchart TD
     DB --> URL[Unique public report URL]
     URL --> PAGE[Public report page]
     PAGE --> OG[Dynamic Open Graph and Twitter image]
-    DB --> MAIL[Optional branded Resend email]
+    DB --> MAIL[Optional branded Gmail SMTP email]
 ```
 
 ## 1. Workload input
@@ -73,7 +73,7 @@ When a visitor saves a report, `POST /api/reports` validates input with Zod and 
 - The public report route selects only `public_payload`; it does not query the private lead table.
 - Report URLs use UUID identifiers. Anyone with the unique URL can view the workload volumes, model names, and cost information.
 - Dynamic metadata and the OG route generate report previews for Open Graph and Twitter/X.
-- Resend is optional. When configured, the app sends a branded responsive HTML email and a plain text alternative. A saved price update request is not described as active monitoring; a capacity request is not described as a confirmed meeting.
+- Gmail SMTP is optional. When configured with a Google App Password, the app sends a branded responsive HTML email and a plain text alternative to the visitor's entered recipient address. A saved price update request is not described as active monitoring; a capacity request is not described as a confirmed meeting.
 
 The database connection is created in server only code. Database credentials are not sent to the browser. The application does not expose Neon tables through a browser database client. Access to private lead fields is restricted to trusted server code using the private connection string.
 
@@ -115,7 +115,7 @@ These controls cover calls made through this application's Gemini route and key,
 
 ## 7. Health and operational visibility
 
-`GET /api/health` checks the database connection and minimum configuration for AI intake, report storage, and email. It returns service readiness only and does not disclose internal hostnames, database names, usernames, credentials, or raw SQL errors.
+`GET /api/health` checks the database connection and minimum configuration for AI intake, report storage, and Gmail SMTP email. It returns service readiness only and does not disclose internal hostnames, database names, usernames, credentials, or raw SQL errors.
 
 ## 8. Why this stack
 
@@ -125,7 +125,7 @@ These controls cover calls made through this application's Gemini route and key,
 - **Zod:** validates untrusted AI output and report requests at server boundaries.
 - **Neon PostgreSQL:** stores report payloads, private lead data, persistent rate limits, and atomic AI budget reservations.
 - **Gemini:** handles only plain English extraction; cost arithmetic remains deterministic.
-- **Resend:** provides optional transactional email.
+- **Gmail SMTP:** sends optional transactional email through the sender's Google account using a server side App Password.
 - **Vitest and GitHub Actions:** protect calculation rules and run lint, type checking, tests, and the production build on pushes to `main`.
 
 ## 9. Scale considerations: 10,000 reports per day
