@@ -122,7 +122,7 @@ The cost engine compares a full model downgrade with a scenario that routes an a
 
 The Gemini route has a 5,000 character input limit, a 12 KB request body limit, a 1,024 output token limit, a 60 second timeout, a persistent per IP rate limit of 10 requests per minute, and a shared $5 daily budget. Neon reserves the estimated upper bound before the Gemini request and settles actual usage afterward. Missing usage metadata consumes the full reservation. These controls apply to calls through this application's Gemini route, not other uses of the same API key.
 
-## Five implementation decisions
+## Decisions
 
 1. **AI stops at extraction.** Gemini creates editable workload rows. Prices, costs, discounts, model selection, and savings remain deterministic TypeScript.
 2. **Unknown data stays unknown.** Missing request counts, token counts, model names, or quality requirements are not silently fabricated.
@@ -140,7 +140,7 @@ The remaining assignment gaps are:
 - **Git history:** The inspected history contains commits on three India calendar dates (13, 14, and 16 December 2026), below the assignment's five distinct day requirement. Commit dates will not be backdated or rewritten to imitate activity.
 - **Optional bonus not built:** Price update requests are stored as lead intent, but recurring price checks and automatic change alerts are not implemented. The brief lists automatic price change alerts as a bonus, not one of the six required MVP features.
 
-The latest CI run should be checked after the final documentation updates. Open the live custom domain in a browser and test the analyzer before submission. The repository also has commits on only three distinct India calendar dates, below the five day requirement. This history cannot be repaired honestly by backdating commits. Add the sixth build log entry only after the actual sixth day of work.
+The latest `main` commit passes GitHub Actions, and both Vercel deployment status checks report success. A direct browser check of the public site could not be completed from this environment, so open the landing page and analyzer once before submission. The repository has commits on only three distinct India calendar dates, below the five day requirement. Do not backdate commits. Add the sixth build log entry after the actual sixth day of work.
 
 ## Assignment files
 
