@@ -52,8 +52,8 @@ describe("Public report payload", () => {
     expect(report.assumptions.routingEasyRequestSharePct).toBe(20);
     expect(report.assumptions.committedCapacityDiscountPct).toBe(20);
     expect(report.assumptions.cacheWriteFrequencyPct).toBe(10);
-    expect(report.assumptions.pricesCheckedOn).toBe("2026-12-14");
-    expect(report.lines[0].pricingCheckedAt).toBe("2026-12-14");
+    expect(report.assumptions.pricesCheckedOn).toBe("2026-12-16");
+    expect(report.lines[0].pricingCheckedAt).toBe("2026-12-16");
   });
 
   it("refuses to publish a report when a model has no catalog price", () => {
