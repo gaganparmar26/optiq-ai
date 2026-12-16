@@ -115,7 +115,7 @@ These controls cover calls made through this application's Gemini route and key,
 
 ## 7. Health and operational visibility
 
-`GET /api/health` checks the database connection and minimum configuration for AI intake, report storage, and Gmail SMTP email. It returns service readiness only and does not disclose internal hostnames, database names, usernames, credentials, or raw SQL errors.
+`GET /api/health` checks the database connection and minimum configuration for AI intake, report storage, and email. It returns service readiness only and does not disclose internal hostnames, database names, usernames, credentials, or raw SQL errors.
 
 ## 8. Why this stack
 
