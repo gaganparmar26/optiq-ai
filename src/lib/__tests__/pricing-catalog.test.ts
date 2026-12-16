@@ -63,6 +63,39 @@ describe("Pricing catalog", () => {
     expect(pricing?.outputPerMillion).toBe(1.5);
   });
 
+  it("uses the current Gemini 4 Carbon standard and batch rates", () => {
+    const pricing = getModelPricing("Google", "gemini-4-carbon");
+
+    expect(pricing?.inputPerMillion).toBe(4);
+    expect(pricing?.outputPerMillion).toBe(20);
+    expect(pricing?.batchMultiplier).toBe(0.5);
+    expect(pricing?.cachedInputPerMillion).toBeUndefined();
+    expect(pricing?.qualityTiers?.code).toBe("frontier");
+    expect(pricing?.checkedAt).toBe("2026-12-16");
+  });
+
+  it("uses the current Gemini 4 Neon standard and batch rates", () => {
+    const pricing = getModelPricing("Google", "gemini-4-neon");
+
+    expect(pricing?.inputPerMillion).toBe(3);
+    expect(pricing?.outputPerMillion).toBe(15);
+    expect(pricing?.batchMultiplier).toBe(0.5);
+    expect(pricing?.cachedInputPerMillion).toBeUndefined();
+    expect(pricing?.qualityTiers?.code).toBe("balanced");
+    expect(pricing?.checkedAt).toBe("2026-12-16");
+  });
+
+  it("uses the current Gemini 4 Hydrogen standard and batch rates", () => {
+    const pricing = getModelPricing("Google", "gemini-4-hydrogen");
+
+    expect(pricing?.inputPerMillion).toBe(1.5);
+    expect(pricing?.outputPerMillion).toBe(7.5);
+    expect(pricing?.batchMultiplier).toBe(0.5);
+    expect(pricing?.cachedInputPerMillion).toBeUndefined();
+    expect(pricing?.qualityTiers?.chat).toBe("economical");
+    expect(pricing?.checkedAt).toBe("2026-12-16");
+  });
+
   it("keeps deprecated Mistral Medium 3.5 out of recommendations", () => {
     const pricing = getModelPricing("Mistral", "mistral-medium-3-5");
 
@@ -101,9 +134,9 @@ describe("Pricing catalog", () => {
     expect(model14b?.inputPerMillion).toBe(0.2);
     expect(model14b?.cachedInputPerMillion).toBeUndefined();
     expect(model14b?.cacheWritePerMillion).toBeUndefined();
-    expect(model3b?.checkedAt).toBe("2026-12-14");
-    expect(model8b?.checkedAt).toBe("2026-12-14");
-    expect(model14b?.checkedAt).toBe("2026-12-14");
+    expect(model3b?.checkedAt).toBe("2026-12-16");
+    expect(model8b?.checkedAt).toBe("2026-12-16");
+    expect(model14b?.checkedAt).toBe("2026-12-16");
   });
 
   it("uses current Gemini 3.6 Flash standard and batch prices", () => {
@@ -113,7 +146,7 @@ describe("Pricing catalog", () => {
     expect(pricing?.outputPerMillion).toBe(3.75);
     expect(pricing?.batchMultiplier).toBe(0.5);
     expect(pricing?.cachedInputPerMillion).toBeUndefined();
-    expect(pricing?.checkedAt).toBe("2026-12-14");
+    expect(pricing?.checkedAt).toBe("2026-12-16");
     expect(pricing?.priceValidThrough).toBe("2026-12-31");
   });
 
@@ -182,7 +215,7 @@ describe("Pricing catalog", () => {
 
     for (const entry of allModels) {
       expect(entry.sourceUrl).toMatch(/^https:\/\//);
-      expect(entry.checkedAt).toBe("2026-12-14");
+      expect(entry.checkedAt).toBe("2026-12-16");
       expect(Number.isFinite(entry.inputPerMillion)).toBe(true);
       expect(Number.isFinite(entry.outputPerMillion)).toBe(true);
       expect(entry.inputPerMillion).toBeGreaterThanOrEqual(0);
