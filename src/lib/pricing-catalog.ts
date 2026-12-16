@@ -53,9 +53,21 @@ const MODEL_TASK_TIERS: Record<string, Partial<Record<TaskType, QualityTier>>> =
   "claude-haiku-5-5": {
     chat: "economical", classification: "economical", summarisation: "economical",
   },
-  "gemini-3.6-flash": {
-    chat: "frontier", classification: "balanced", summarisation: "frontier",
+  "gemini-4-carbon": {
+    chat: "frontier", classification: "frontier", summarisation: "frontier",
     code: "frontier", rag: "frontier", agentic: "frontier",
+  },
+  "gemini-4-neon": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "balanced", rag: "balanced", agentic: "balanced",
+  },
+  "gemini-4-hydrogen": {
+    chat: "economical", classification: "economical", summarisation: "economical",
+    code: "economical", rag: "economical", agentic: "economical",
+  },
+  "gemini-3.6-flash": {
+    chat: "balanced", classification: "balanced", summarisation: "balanced",
+    code: "balanced", rag: "balanced", agentic: "balanced",
   },
   "gemini-3.5-flash-lite": {
     chat: "economical", classification: "economical", summarisation: "economical",
@@ -111,7 +123,7 @@ const MODEL_TASK_TIERS: Record<string, Partial<Record<TaskType, QualityTier>>> =
   },
 };
 
-const CHECKED_AT = "2026-12-14";
+const CHECKED_AT = "2026-12-16";
 const ASSUMED_CACHE_WRITE_FREQUENCY = 10;
 
 export const PRICING_CATALOG: PricingCatalogEntry[] = [
@@ -376,6 +388,42 @@ export const BENCHMARK_MODEL_PRICING: PricingCatalogEntry[] = [
   },
 
   // Google
+  {
+    provider: "Google",
+    model: "gemini-4-carbon",
+    qualityTiers: MODEL_TASK_TIERS["gemini-4-carbon"],
+    inputPerMillion: 4,
+    outputPerMillion: 20,
+    batchMultiplier: 0.5,
+    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    checkedAt: CHECKED_AT,
+    pricingNotes:
+      "Gemini 4 Carbon Standard paid tier is $4 input / $20 output per MTok; Batch is $2 / $10. Google charges implicit cached input at $0.20, but does not support explicit cache creation controls for this model. Optiq AI does not claim repeat-prefix savings for implicit caching. From 2027-01-12, cache write pricing changes to 1.25x base input; this optimizer does not model that future cache-write path.",
+  },
+  {
+    provider: "Google",
+    model: "gemini-4-neon",
+    qualityTiers: MODEL_TASK_TIERS["gemini-4-neon"],
+    inputPerMillion: 3,
+    outputPerMillion: 15,
+    batchMultiplier: 0.5,
+    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    checkedAt: CHECKED_AT,
+    pricingNotes:
+      "Gemini 4 Neon Standard paid tier is $3 input / $15 output per MTok; Batch is $1.50 / $7.50. Google lists $0.15 for implicit cached input only. Since the input form cannot control or verify implicit cache hits, caching savings are not modeled. From 2027-01-12, cache write pricing changes to 1.25x base input; this optimizer does not model that future cache-write path.",
+  },
+  {
+    provider: "Google",
+    model: "gemini-4-hydrogen",
+    qualityTiers: MODEL_TASK_TIERS["gemini-4-hydrogen"],
+    inputPerMillion: 1.5,
+    outputPerMillion: 7.5,
+    batchMultiplier: 0.5,
+    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    checkedAt: CHECKED_AT,
+    pricingNotes:
+      "Gemini 4 Hydrogen Standard paid tier is $1.50 input / $7.50 output per MTok; Batch is $0.75 / $3.75. Google lists $0.075 for implicit cached input only. Since the input form cannot control or verify implicit cache hits, caching savings are not modeled. From 2027-01-12, cache write pricing changes to 1.25x base input; this optimizer does not model that future cache-write path.",
+  },
   {
     provider: "Google",
     model: "gemini-3.5-flash-lite",
