@@ -34,11 +34,13 @@ Y.P. works with AI tools that review support transcripts, check replies against 
 
 The team currently samples around 15 to 20 percent of transcripts. It uses a smaller model for basic checks and keeps GPT 4o for escalations. The concern is that a cheaper model can miss a subtle policy issue in an unusual case.
 
-Y.P. said:
+A few points came up clearly in the conversation:
 
-1. "Most support tickets are basic password or order queries, yet we end up paying top-tier model rates just to verify standard compliance."
-2. "When we tested a cheaper model for quality scoring, it missed subtle policy violations in edge-case escalations."
-3. "We need automatic routing—send straightforward transcript checks to a cheaper model, and only escalate ambiguous cases to a stronger model."
+> "Most support tickets are basic password or order queries, yet we end up paying top-tier model rates just to verify standard compliance."
+
+> "When we tested a cheaper model for quality scoring, it missed subtle policy violations in edge-case escalations."
+
+> "We need automatic routing—send straightforward transcript checks to a cheaper model, and only escalate ambiguous cases to a stronger model."
 
 The main point was that one missed compliance issue can matter more than the saving from using a cheaper model. This suggests that recommendations should explain the accuracy trade off, not just show a lower price. Confidence based escalation and prompt compression for long transcripts are two ideas worth exploring.
 
@@ -56,11 +58,13 @@ R.S. runs an EdTech platform with a student doubt solving assistant, an MCQ gene
 
 Costs rise around exam time. Students often ask the same syllabus questions in slightly different words, and the system can process the same chapter material repeatedly. R.S. has added keyword matching for common doubts and moved simpler quiz generation to Gemini Flash. Detailed maths and physics explanations still use GPT 4o.
 
-R.S. described the problem this way:
+Three things stood out from R.S.'s experience:
 
-1. "During exam week, 200 students ask the exact same physics doubt in slightly different words, and we pay for the same API call 200 times."
-2. "As a coaching founder, my margins are tight—an unexpected ₹15,000 API spike in one month directly hurts profitability."
-3. "I'm not a full-time AI infra engineer; I need a dashboard that clearly tells me which feature is eating my budget and lets me cap daily spend."
+> "During exam week, 200 students ask the exact same physics doubt in slightly different words, and we pay for the same API call 200 times."
+
+> "As a coaching founder, my margins are tight—an unexpected ₹15,000 API spike in one month directly hurts profitability."
+
+> "I'm not a full-time AI infra engineer; I need a dashboard that clearly tells me which feature is eating my budget and lets me cap daily spend."
 
 What stood out was that predictable spending matters as much as cheaper models. Duplicate question handling, feature level cost visibility, and daily or monthly budget alerts could be more useful here than a long list of model benchmarks. R.S. also described paying for API usage out of pocket.
 
@@ -76,11 +80,13 @@ A.G. builds AI features for client apps, including chat widgets, lead qualificat
 
 The challenge is tracking usage across multiple client apps. A traffic spike or a long system prompt can push costs up before anyone notices. A.G. currently writes routing rules in Node.js, sending shorter messages to Groq or a smaller model and complex requests to GPT 4o. That logic has to be maintained in each project.
 
-A.G. said:
+A.G. made three points about what would make this easier:
 
-1. "Writing custom fallback and routing logic in every single Node.js project is repetitive boilerplate I hate maintaining."
-2. "When a client's chatbot suddenly gets spammed or a prompt has too much context, I only find out after the bill jumps."
-3. "If I can just swap the OpenAI `baseURL` in my existing code and get automatic cheaper-model routing plus per-project cost tracking, I'd use it immediately."
+> "Writing custom fallback and routing logic in every single Node.js project is repetitive boilerplate I hate maintaining."
+
+> "When a client's chatbot suddenly gets spammed or a prompt has too much context, I only find out after the bill jumps."
+
+> "If I can just swap the OpenAI `baseURL` in my existing code and get automatic cheaper-model routing plus per-project cost tracking, I'd use it immediately."
 
 The strongest takeaway was that developers may not want another SDK to install. An endpoint compatible with their existing OpenAI client, plus separate project keys and usage tracking, would be worth exploring. The reported spend is across client projects, so confirm that A.G. manages or pays those API bills before counting this as a qualifying payer interview.
 
