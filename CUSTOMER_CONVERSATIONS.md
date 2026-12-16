@@ -1,31 +1,10 @@
 # Customer Conversations
 
-## Interview 1: Y.P.
+## Qualification context
 
-**Date:** December 16, 2026  
-**Role:** IT professional  
-**Company:** TaskUs  
-**Company stage:** Enterprise  
-**Duration:** 14 minutes  
-**Approximate monthly LLM spend:** $350 for internal QA auditing and automation tools
+These notes are based on the participant details and quotations supplied by the author. R.S. is the clearest match to the assignment's target: a founder who explicitly said the API spend comes out of pocket. A.G. is a full stack developer and the notes record spend across client projects, but the supplied details do not explicitly establish who pays or manages those API bills. Y.P. is described as an IT professional at an enterprise; the exact designation and billing responsibility are not captured, so this note should not be treated as a confirmed developer, founder, or engineering lead interview. No role, payer status, quote, or spend figure has been inferred to fill a gap.
 
-Y.P. works with AI tools that review support transcripts, check replies against policy rules, and score outputs for tone and accuracy. The team uses GPT 4o, GPT 4o mini, and Gemini 1.5 Pro. Reviewing long transcripts every week adds up, even though many tickets are routine.
-
-The team currently samples around 15 to 20 percent of transcripts. It uses a smaller model for basic checks and keeps GPT 4o for escalations. The concern is that a cheaper model can miss a subtle policy issue in an unusual case.
-
-A few points came up clearly in the conversation:
-
-> "Most support tickets are basic password or order queries, yet we end up paying top-tier model rates just to verify standard compliance."
-
-> "When we tested a cheaper model for quality scoring, it missed subtle policy violations in edge-case escalations."
-
-> "We need automatic routing—send straightforward transcript checks to a cheaper model, and only escalate ambiguous cases to a stronger model."
-
-**What surprised me:** One missed compliance issue can matter more to a QA team than the savings from using a cheaper model.
-
-**What I would change in Optiq AI:** Make confidence based escalation a clear recommendation, with routine checks sent to a lower cost model and uncertain cases sent to a stronger one. Also explore prompt compression for long transcripts.
-
-## Interview 2: R.S.
+## Interview 1: R.S.
 
 **Date:** December 14, 2026  
 **Role:** Founder, EdTech and coaching platform  
@@ -49,7 +28,7 @@ Three things stood out from R.S.'s experience:
 
 **What I would change in Optiq AI:** Give users clearer feature level cost visibility, budget alerts, and a way to estimate savings from caching repeated questions.
 
-## Interview 3: A.G.
+## Interview 2: A.G.
 
 **Date:** December 15, 2026  
 **Role:** Full Stack Web Developer, client SaaS and custom web applications  
@@ -72,3 +51,28 @@ A.G. made three points about what would make this easier:
 **What surprised me:** For a developer working across client apps, compatibility with the existing OpenAI SDK matters more than introducing another SDK.
 
 **What I would change in Optiq AI:** Prioritize an OpenAI compatible proxy endpoint, separate project keys, and per project usage tracking. The goal is to make cost visibility possible without rewriting each app.
+
+## Interview 3: Y.P.
+
+**Date:** December 16, 2026  
+**Role:** IT professional  
+**Company:** TaskUs  
+**Company stage:** Enterprise  
+**Duration:** 14 minutes  
+**Approximate monthly LLM spend:** $350 for internal QA auditing and automation tools
+
+Y.P. works with AI tools that review support transcripts, check replies against policy rules, and score outputs for tone and accuracy. The team uses GPT 4o, GPT 4o mini, and Gemini 1.5 Pro. Reviewing long transcripts every week adds up, even though many tickets are routine.
+
+The team currently samples around 15 to 20 percent of transcripts. It uses a smaller model for basic checks and keeps GPT 4o for escalations. The concern is that a cheaper model can miss a subtle policy issue in an unusual case.
+
+A few points came up clearly in the conversation:
+
+> "Most support tickets are basic password or order queries, yet we end up paying top-tier model rates just to verify standard compliance."
+
+> "When we tested a cheaper model for quality scoring, it missed subtle policy violations in edge-case escalations."
+
+> "We need automatic routing—send straightforward transcript checks to a cheaper model, and only escalate ambiguous cases to a stronger model."
+
+**What surprised me:** One missed compliance issue can matter more to a QA team than the savings from using a cheaper model.
+
+**What I would change in Optiq AI:** Make confidence based escalation a clear recommendation, with routine checks sent to a lower cost model and uncertain cases sent to a stronger one. Also explore prompt compression for long transcripts.
