@@ -136,7 +136,7 @@ The screenshots above are captures of the deployed application. The production s
 
 The remaining assignment gaps are:
 
-- **Customer conversations:** Three real interview notes are recorded in [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md). The assignment asks for developers, founders, or engineering leads who pay for LLM APIs. R.S. is a founder and said the API spend comes out of pocket. A.G. is a full stack developer, but confirm that he pays or manages the API bill for the client projects. Y.P. is a Quality Analyst, which does not match the roles listed in the brief, so add one more qualifying conversation or replace that interview.
+- **Customer conversations:** Three real interview notes are recorded in [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md). The assignment asks for developers, founders, or engineering leads who pay for LLM APIs. R.S. is a founder and said the API spend comes out of pocket. A.G. is a full stack developer, but confirm that he pays or manages the API bill for the client projects. Y.P. works in IT at TaskUs; confirm the exact designation before deciding whether the role fits the brief's developer or engineering lead criteria.
 - **Git history:** The inspected history contains commits on three India calendar dates (13, 14, and 16 December 2026), below the assignment's five distinct day requirement. Commit dates will not be backdated or rewritten to imitate activity.
 - **Optional bonus not built:** Price update requests are stored as lead intent, but recurring price checks and automatic change alerts are not implemented. The brief lists automatic price change alerts as a bonus, not one of the six required MVP features.
 
