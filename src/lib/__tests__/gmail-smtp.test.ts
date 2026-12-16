@@ -64,7 +64,7 @@ describe("Gmail SMTP message delivery", () => {
     );
 
     expect(message).toContain("Gmail rejected the App Password");
-    expect(message).toContain("not your normal Gmail password");
+    expect(message).toContain("Do not use your normal Gmail password.");
   });
 
   it("explains the extra security requirement for authentication errors", () => {
