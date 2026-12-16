@@ -51,7 +51,7 @@ No account is required. Manual entry and the deterministic cost calculator do no
 - Zod for input and model output validation
 - Neon PostgreSQL with the Neon serverless driver
 - Google Gemini API for optional workload extraction only
-- Gmail SMTP for optional transactional email
+- Resend for optional transactional email
 - ESLint 10, Vitest 5.1.2, and GitHub Actions; CI runs the npm dependency audit before lint, type checking, tests, and the production build.
 
 ## Quick start
@@ -75,20 +75,20 @@ Open http://localhost:3000.
 | `DATABASE_URL` | AI intake and saved reports | Pooled Neon PostgreSQL connection string |
 | `RATE_LIMIT_HASH_SECRET` | AI intake and saved reports | Random secret with at least 32 characters for HMAC IP hashing |
 | `GEMINI_API_KEY` | AI intake | Server side Gemini API access |
-| `GMAIL_USER` | Email delivery only | Gmail or Google Workspace sender address |
-| `GMAIL_APP_PASSWORD` | Email delivery only | Google App Password for SMTP authentication, not the normal account password |
+| `RESEND_API_KEY` | Email delivery only | Resend API key |
+| `EMAIL_FROM` | Email delivery only | Verified sender identity |
 | `APP_BASE_URL` | Production report links and metadata | Canonical HTTPS application origin |
 
-#### Gmail SMTP sender setup
+#### Resend production sender setup
 
-The report email uses Gmail SMTP, so a separate sending domain is not required for this assignment.
+Resend's `onboarding@resend.dev` testing sender is restricted to the Resend account owner's own email address. It cannot deliver report emails to arbitrary users. For production delivery:
 
-1. Open your [Google Account security settings](https://myaccount.google.com/security) and turn on 2 Step Verification.
-2. Create a Google [App Password](https://myaccount.google.com/apppasswords). Use the generated App Password, not your normal Google account password.
-3. In Vercel Production environment variables, set `GMAIL_USER` to the sender Gmail address and `GMAIL_APP_PASSWORD` to the generated App Password. Keep both values server side and never commit them.
-4. Redeploy the application after saving the variables.
+1. Open [Resend Domains](https://resend.com/domains) and add a domain or sending subdomain that you own and control.
+2. Copy the exact DNS records Resend displays and add them at your DNS host. Do not guess record values or replace an existing SPF record without checking your current mail setup.
+3. Wait until Resend marks the domain's **sending** capability as verified.
+4. In Vercel Production environment variables, set `EMAIL_FROM` to a sender on that verified domain, for example `Optiq AI <reports@mail.yourdomain.com>`. The domain after `@` must match the verified sending domain. Redeploy after changing the variable.
 
-The email is sent as `Optiq AI <GMAIL_USER>` to the recipient address entered in the report form. Gmail SMTP uses `smtp.gmail.com` over TLS on port 465. Vercel permits outbound SMTP except port 25, and the report request awaits delivery before responding. Gmail sending limits and spam filtering still apply; successful SMTP acceptance does not guarantee inbox placement.
+A working `RESEND_API_KEY` and a non-empty `EMAIL_FROM` are not proof that the sender domain is verified. The application reports the provider's reason when Resend rejects a message.
 
 Use the Neon production branch and the `neondb` database. Apply `neon/schema.sql` once to the Optiq AI Neon database. Do not reuse another application's database credentials. Keep `.env.local` private and never prefix server secrets with `NEXT_PUBLIC_`.
 
