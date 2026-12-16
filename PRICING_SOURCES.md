@@ -141,4 +141,4 @@ These are Together AI hosted rates, not prices charged by the models' first part
 - The flat 20% committed capacity reduction is the assignment's Meterline assumption, not a published offer.
 - The routing scenario assumes 20% of the workload can be handled by a smaller model. The app does not inspect production request difficulty.
 - The calculator does not include every modality, region, taxes, search grounding fees, cache storage charges, or provider-specific service tier modifiers.
-- The provider pages linked above were reviewed on 2026-12-14. The catalog is still a snapshot; check the source page before using an estimate for a purchase or contract. Update this file and `src/lib/pricing-catalog.ts` together when a price changes or a model is deprecated.
+- The provider pages linked above were reviewed on 2026-12-16. The catalog is still a snapshot; check the source page before using an estimate for a purchase or contract. Update this file and `src/lib/pricing-catalog.ts` together when a price changes or a model is deprecated.
