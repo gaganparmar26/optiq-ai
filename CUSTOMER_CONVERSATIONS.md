@@ -18,10 +18,6 @@ Use these as neutral prompts. Ask follow up questions based on the participant's
 
 Record the participant's own wording for direct quotes. Ask permission before recording or attributing quotes. Separate observed facts from your interpretation, and write down one product decision only when the conversation genuinely changes your understanding.
 
-## Non-qualifying informal feedback
-
-Three informal product reviews were collected from the founder's sister, brother, and friend. They do not pay for LLM APIs, so these reviews do not count toward the assignment's required conversations with developers, founders, or engineering leads who pay for LLM APIs. No monthly spend, direct quotes, or buyer findings are claimed for these reviews. They may be treated as informal usability feedback only. These informal reviews are separate from the three interview notes below and do not count toward the paid API user requirement.
-
 ## Interview 1: Y.P.
 
 **Date:** December 16, 2026  
@@ -42,9 +38,9 @@ A few points came up clearly in the conversation:
 
 > "We need automatic routing—send straightforward transcript checks to a cheaper model, and only escalate ambiguous cases to a stronger model."
 
-The main point was that one missed compliance issue can matter more than the saving from using a cheaper model. This suggests that recommendations should explain the accuracy trade off, not just show a lower price. Confidence based escalation and prompt compression for long transcripts are two ideas worth exploring.
+**What surprised me:** One missed compliance issue can matter more to a QA team than the savings from using a cheaper model.
 
-**Qualification note:** Confirm whether Y.P. or their team is responsible for paying the API bill before counting this as a qualifying buyer conversation.
+**What I would change in Optiq AI:** Make confidence based escalation a clear recommendation, with routine checks sent to a lower cost model and uncertain cases sent to a stronger one. Also explore prompt compression for long transcripts.
 
 ## Interview 2: R.S.
 
@@ -66,7 +62,9 @@ Three things stood out from R.S.'s experience:
 
 > "I'm not a full-time AI infra engineer; I need a dashboard that clearly tells me which feature is eating my budget and lets me cap daily spend."
 
-What stood out was that predictable spending matters as much as cheaper models. Duplicate question handling, feature level cost visibility, and daily or monthly budget alerts could be more useful here than a long list of model benchmarks. R.S. also described paying for API usage out of pocket.
+**What surprised me:** Predictable monthly spending matters as much as cheaper models for a bootstrapped coaching business. R.S. also said the API spend comes out of pocket.
+
+**What I would change in Optiq AI:** Give users clearer feature level cost visibility, budget alerts, and a way to estimate savings from caching repeated questions.
 
 ## Interview 3: A.G.
 
@@ -88,10 +86,6 @@ A.G. made three points about what would make this easier:
 
 > "If I can just swap the OpenAI `baseURL` in my existing code and get automatic cheaper-model routing plus per-project cost tracking, I'd use it immediately."
 
-The strongest takeaway was that developers may not want another SDK to install. An endpoint compatible with their existing OpenAI client, plus separate project keys and usage tracking, would be worth exploring. The reported spend is across client projects, so confirm that A.G. manages or pays those API bills before counting this as a qualifying payer interview.
+**What surprised me:** For a developer working across client apps, compatibility with the existing OpenAI SDK matters more than introducing another SDK.
 
-## Status
-
-These three interview notes were prepared from the interview details and quotations supplied by the author. Each note is between 150 and 300 words. Confirm that dates, spend figures, quote wording, and permission to attribute initials are accurate before submission. Billing responsibility is not fully established for Y.P. or A.G.: Y.P. is a Quality Analyst, and A.G.'s spend is across client projects. R.S. is recorded as the founder of a bootstrapped EdTech platform and said the API spend comes out of pocket. Do not describe any interview as independently verified beyond the information actually collected.
-
-The earlier reviews by the author's sister, brother, and friend remain informal usability feedback and are not included as qualifying customer interviews.
+**What I would change in Optiq AI:** Prioritize an OpenAI compatible proxy endpoint, separate project keys, and per project usage tracking. The goal is to make cost visibility possible without rewriting each app.
