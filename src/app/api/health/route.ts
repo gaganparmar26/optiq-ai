@@ -14,8 +14,8 @@ export async function GET() {
     rateLimitSecretConfigured:
       (process.env.RATE_LIMIT_HASH_SECRET?.trim().length ?? 0) >= 32,
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
-    resendApiKeyConfigured: Boolean(process.env.RESEND_API_KEY?.trim()),
-    emailFromConfigured: Boolean(process.env.EMAIL_FROM?.trim()),
+    gmailUserConfigured: Boolean(process.env.GMAIL_USER?.trim()),
+    gmailAppPasswordConfigured: Boolean(process.env.GMAIL_APP_PASSWORD?.trim()),
     appBaseUrlConfigured: Boolean(process.env.APP_BASE_URL?.trim()),
     appBaseUrlValid: (() => {
       try {
@@ -119,7 +119,7 @@ export async function GET() {
       reportDatabaseReady &&
       environment.rateLimitSecretConfigured,
     reportEmail:
-      environment.resendApiKeyConfigured && environment.emailFromConfigured,
+      environment.gmailUserConfigured && environment.gmailAppPasswordConfigured,
     reportCreation:
       databaseConnected &&
       reportDatabaseReady &&
@@ -144,8 +144,8 @@ export async function GET() {
         databaseWriteReady,
         rateLimitSecretConfigured: environment.rateLimitSecretConfigured,
         geminiApiKeyConfigured: environment.geminiConfigured,
-        resendApiKeyConfigured: environment.resendApiKeyConfigured,
-        emailFromConfigured: environment.emailFromConfigured,
+        gmailUserConfigured: environment.gmailUserConfigured,
+        gmailAppPasswordConfigured: environment.gmailAppPasswordConfigured,
         appBaseUrlConfigured: environment.appBaseUrlConfigured,
         appBaseUrlValid: environment.appBaseUrlValid,
       },
