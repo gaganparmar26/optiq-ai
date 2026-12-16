@@ -3,8 +3,9 @@
 ## Interview 1: Y.P.
 
 **Date:** December 16, 2026  
-**Role:** IT professional, TaskUs  
+**Role:** IT professional  
 **Company:** TaskUs  
+**Company stage:** Enterprise  
 **Duration:** 14 minutes  
 **Approximate monthly LLM spend:** $350 for internal QA auditing and automation tools
 
