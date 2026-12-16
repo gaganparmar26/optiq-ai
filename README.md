@@ -140,7 +140,7 @@ The remaining assignment gaps are:
 - **Git history:** The inspected history contains commits on three India calendar dates (13, 14, and 16 December 2026), below the assignment's five distinct day requirement. Commit dates will not be backdated or rewritten to imitate activity.
 - **Optional bonus not built:** Price update requests are stored as lead intent, but recurring price checks and automatic change alerts are not implemented. The brief lists automatic price change alerts as a bonus, not one of the six required MVP features.
 
-The latest `main` commit passes GitHub Actions, and both Vercel deployment status checks report success. A direct browser check of the public site could not be completed from this environment, so open the landing page and analyzer once before submission. The repository has commits on only three distinct India calendar dates, below the five day requirement. Do not backdate commits. Add the sixth build log entry after the actual sixth day of work.
+Before submission, check that the latest `main` commit has green GitHub Actions and Vercel checks, then open the landing page and analyzer in a browser. A direct browser check could not be completed from this environment. Add the Day 6 build log entry after the actual work on 17 December. The repository's five day Git history requirement remains unmet; do not backdate commits.
 
 ## Assignment files
 
