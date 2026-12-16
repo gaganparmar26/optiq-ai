@@ -3,8 +3,8 @@
 ## Interview 1: Y.P.
 
 **Date:** December 16, 2026  
-**Role:** Quality Analyst, CX and AI Output Evaluation  
-**Company stage:** Mid market / Enterprise  
+**Role:** IT professional, TaskUs  
+**Company:** TaskUs  
 **Duration:** 14 minutes  
 **Approximate monthly LLM spend:** $350 for internal QA auditing and automation tools
 
