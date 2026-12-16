@@ -95,12 +95,12 @@ Hours were not tracked reliably. No hours are invented in this log. Entries belo
 
 **Learned:** A branch should be merged based on its changes and current base, not simply because it exists. A green GitHub Actions build verifies the repository checks, but it does not prove that Vercel deployed the same commit.
 
-**Stuck on:** Three interview notes are now recorded. The founder interview is described as out of pocket API use. The full stack developer's role matches the brief, but confirm that he pays or manages the client API bill. Y.P. clarified that the role is in IT at TaskUs, not Quality Analyst. Confirm the exact designation before deciding whether it fits the brief's target roles. The inspected Git history contains commits on three India calendar dates (2026-12-13, 2026-12-14, and 2026-12-16), below the five-day requirement. Although both Vercel status checks report successful deployment, the live custom-domain response still needs a manual browser check. The sixth project day has not yet occurred.
+**Stuck on:** Three interview notes are now recorded. The founder interview is described as out of pocket API use. The full stack developer's role matches the brief, but confirm that he pays or manages the client API bill. Y.P. clarified that the role is in IT at TaskUs, not Quality Analyst. Confirm the exact designation before deciding whether it fits the brief's target roles. The inspected Git history contains commits on three India calendar dates (2026-12-13, 2026-12-14, and 2026-12-16), below the five-day requirement. The latest Vercel status checks fail with `upgradeToPro=build-rate-limit`, so the latest code is not confirmed as deployed. The live custom-domain response still needs a manual browser check. The sixth project day has not yet occurred.
 
-**Tomorrow:** Complete and record the sixth day's actual work, verify the live production URL in a browser, and update the submission evidence. Do not invent interviews or alter commit dates.
+**Submission today:** Submit the repository with the outstanding interview eligibility, five-day Git history, and Vercel deployment limit disclosed. The live production URL points to the last confirmed deployment, not necessarily the latest `main` commit. Do not invent interviews or alter commit dates.
 
 ## Git history note
 
 The build log uses India local dates (IST). GitHub stores commit timestamps in UTC. The inspected repository history contains commit timestamps on three UTC calendar dates (12, 13, and 16 December 2026), corresponding to three India calendar dates: 13, 14, and 16 December. This remains below the assignment's requirement of commits on at least five distinct calendar days. Commit dates will not be backdated or rewritten.
 
-**Day 6 — 2026-12-17:** This date has not occurred as of 16 December 2026. Add its entry only after the actual day's work is complete. Do not submit this log as a completed six-day record until that entry is written with accurate hours, shipped work, learning, blockers, and next action.
+**Day 6 — 2026-12-17:** Not completed as of the submission date (16 December 2026). No work or hours are claimed for this day.
